@@ -213,9 +213,11 @@ export function buildPostflopAdvice(
     (t) => t !== input.actingToken && !input.players[t].isAllIn
   ).length;
 
-  // The last seat in sorted order acts last postflop (the button; in
-  // heads-up the big blind acts last in this game's dealing order).
-  const heroInPosition = input.actingToken === input.sortedUsers[n - 1];
+  // The last seat in sorted order acts last postflop — that is the button.
+  // Two handed the button is the small blind itself, so seat 0 closes every
+  // postflop street rather than the last seat.
+  const buttonToken = n === 2 ? input.sortedUsers[0] : input.sortedUsers[n - 1];
+  const heroInPosition = input.actingToken === buttonToken;
 
   const preflopActions = input.actionHistory.filter((a) => a.round === 0);
   const raises = preflopActions.filter(

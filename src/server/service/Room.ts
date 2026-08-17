@@ -858,6 +858,22 @@ export class Game {
     }
     this.waitThen("nextRound", 1000, () => this.nextRound());
   }
+  /**
+   * Who opens a postflop street.
+   *
+   * Normally that is the small blind, the first seat left of the button. Two
+   * handed is the exception: there the small blind *is* the button, so it acts
+   * first before the flop and last after it, and the big blind leads every
+   * postflop street.
+   */
+  private firstToActPostflop(activeUsers: Token[]): Token {
+    if (this.sortedUsers.length === 2) {
+      const bigBlind = this.sortedUsers[1];
+      if (activeUsers.includes(bigBlind)) return bigBlind;
+    }
+    return activeUsers[0];
+  }
+
   nextRound(): void {
     if (this.round === GameRound.River) {
       console.log("already river turn, goto settle");
@@ -1008,7 +1024,7 @@ export class Game {
       this.waitThen("nextRound", 1000, () => this.nextRound());
     } else {
       activeUsers.forEach((t) => (userMap[t].needAction = true));
-      const token = activeUsers[0];
+      const token = this.firstToActPostflop(activeUsers);
       this.roundLeader = token;
       this.setActingUser(token);
     }

@@ -458,7 +458,9 @@ describe("postflop advice from game state", () => {
     };
   }
 
-  it("builds flop advice for the heads-up big blind (in position)", () => {
+  // Two handed the small blind holds the button, so it is the big blind that
+  // plays out of position after the flop.
+  it("builds flop advice for the heads-up big blind (out of position)", () => {
     const advice = buildPostflopAdvice(
       makeState({
         seats: ["SB", "BB"],
@@ -486,7 +488,7 @@ describe("postflop advice from game state", () => {
     );
     assert.ok(advice);
     assert.strictEqual(advice!.street, "flop");
-    assert.strictEqual(advice!.heroPosition, "IP");
+    assert.strictEqual(advice!.heroPosition, "OOP");
     assert.strictEqual(advice!.heroPositionLabel, "BB");
     assert.strictEqual(advice!.heroHandKey, "99");
   });
