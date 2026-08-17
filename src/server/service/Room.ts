@@ -1281,23 +1281,25 @@ export class Game {
     const user = userMap[token];
     const currentBet = this.maxPreBet();
     const facingBet = currentBet > user.bets[this.round];
-    const byAction: Partial<Record<BotAction, BotStrategyChoice>> = {};
+    // Keyed by action *and* size: a solved strategy bets several sizes at the
+    // same node (a third of pot and three quarters), and merging them would
+    // collapse the sizing distribution onto whichever size came first.
+    const byChoice: Record<string, BotStrategyChoice> = {};
     choices.forEach((choice) => {
       let action = choice.action;
       if (!facingBet && (action === "fold" || action === "call")) action = "check";
       if (facingBet && action === "check") action = "fold";
       if (facingBet && action === "bet") action = "raise";
       if (!facingBet && action === "raise") action = "bet";
-      const existing = byAction[action];
+      const key = `${action}:${choice.sizeChips ?? ""}`;
+      const existing = byChoice[key];
       if (existing) {
         existing.probability += choice.probability;
       } else if (choice.probability > 0) {
-        byAction[action] = { ...choice, action };
+        byChoice[key] = { ...choice, action };
       }
     });
-    const normalized = Object.keys(byAction).map(
-      (action) => byAction[action as BotAction]!
-    );
+    const normalized = Object.keys(byChoice).map((key) => byChoice[key]);
     return normalized.length > 0
       ? normalized
       : [{ action: facingBet ? "fold" : "check", probability: 1 }];
