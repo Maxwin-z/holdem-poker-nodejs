@@ -96,6 +96,30 @@ class SeatRoutingProvider implements BotStrategyProvider {
   }
 }
 
+
+/**
+ * Advance the hand when nobody has an action pending.
+ *
+ * Timers are frozen, so the table cannot deal its own turn and river: those
+ * transitions are scheduled behind setTimeout. Driving them by hand is what
+ * makes this a full hand rather than flop betting followed by an immediate
+ * three-card showdown.
+ */
+function advanceStreet(game: Game): boolean {
+  if (game.isSettling) return false;
+  // An all-in runout asks the table how many times to deal. Nobody is left to
+  // answer with timers frozen, so answer once on everyone's behalf.
+  game.sortedUsers.forEach((token) => {
+    if (userMap[token] && !userMap[token].settleTimes) userMap[token].settleTimes = 1;
+  });
+  try {
+    game.nextRound();
+  } catch {
+    return false;
+  }
+  return true;
+}
+
 // ------------------------------------------------------------------- match
 
 interface HandResult {
@@ -145,23 +169,20 @@ async function playOneHand(
   clearTimeout(game.actingUserTimer);
   if (game.round === 0) game.nextRound();
 
-  // Postflop: let the two engines play it out.
-  for (let guard = 0; guard < 60 && !game.isSettling; guard += 1) {
-    clearTimeout(game.botActionTimer);
-    clearTimeout(game.actingUserTimer);
+  // Postflop: let the two engines play flop, turn and river out.
+  for (let guard = 0; guard < 200 && !game.isSettling; guard += 1) {
     const acting = game.sortedUsers.find((t) => userMap[t].isActing);
-    if (!acting) break;
-    try {
-      await game.performBotAction(acting);
-    } catch {
-      break;
+    if (acting) {
+      try {
+        await game.performBotAction(acting);
+      } catch {
+        break;
+      }
+      continue;
     }
+    if (!advanceStreet(game)) break;
   }
-  clearTimeout(game.botActionTimer);
-  clearTimeout(game.actingUserTimer);
   if (!game.isSettling) game.settle();
-  clearTimeout(game.botActionTimer);
-  clearTimeout(game.actingUserTimer);
 
   return {
     btnBb: (userMap[btn].stack - BUY_IN) / BB,

@@ -194,6 +194,30 @@ async function runFreeSession(seed: number, hands: number) {
   return { played, libraryBb, incumbentBb };
 }
 
+
+/**
+ * Advance the hand when nobody has an action pending.
+ *
+ * Timers are frozen, so the table cannot deal its own turn and river: those
+ * transitions are scheduled behind setTimeout. Driving them by hand is what
+ * makes this a full hand rather than flop betting followed by an immediate
+ * three-card showdown.
+ */
+function advanceStreet(game: Game): boolean {
+  if (game.isSettling) return false;
+  // An all-in runout asks the table how many times to deal. Nobody is left to
+  // answer with timers frozen, so answer once on everyone's behalf.
+  game.sortedUsers.forEach((token) => {
+    if (userMap[token] && !userMap[token].settleTimes) userMap[token].settleTimes = 1;
+  });
+  try {
+    game.nextRound();
+  } catch {
+    return false;
+  }
+  return true;
+}
+
 // ----------------------------------------------------------------- mirror
 
 /**
@@ -221,14 +245,17 @@ async function playMirrorDeal(seed: number, libraryOnEven: boolean): Promise<num
     userMap[t].stack = BUY_IN;
   });
 
-  for (let guard = 0; guard < 120 && !game.isSettling; guard += 1) {
+  for (let guard = 0; guard < 300 && !game.isSettling; guard += 1) {
     const acting = game.sortedUsers.find((t) => userMap[t].isActing);
-    if (!acting) break;
-    try {
-      await game.performBotAction(acting);
-    } catch {
-      return null;
+    if (acting) {
+      try {
+        await game.performBotAction(acting);
+      } catch {
+        return null;
+      }
+      continue;
     }
+    if (!advanceStreet(game)) break;
   }
   if (!game.isSettling) game.settle();
 
