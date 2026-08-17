@@ -264,6 +264,41 @@ describe("gto-library scenario matcher", () => {
     });
   });
 
+  it("labels a borrowed six-max solve as approximate, not solved", async () => {
+    // The seats and the pot type match S1, but the ranges are a two-handed
+    // game's. Presenting that as a solve is the same class of error as the
+    // unpermuted flush draw: plausible output, wrong provenance.
+    process.env.GTO_ALLOW_POSITIONAL_BORROW = "1";
+    const tokens = ["sb", "bb", "utg", "mp", "co", "btn"];
+    const players: BotStrategyRequest["players"] = {};
+    tokens.forEach((token) => {
+      const live = token === "bb" || token === "btn";
+      players[token] = {
+        bet: 0,
+        totalBets: live ? 5 : token === "sb" ? 1 : 0,
+        stack: 200,
+        isFolded: !live,
+        isAllIn: false,
+        hands: cards("Ah2h"),
+      };
+    });
+    const decision = matchScenario(
+      srpRequest({
+        sortedUsers: tokens,
+        players,
+        actingToken: "bb",
+        actionHistory: [
+          { round: 0, type: "raise", token: "btn", amount: 5 },
+          { round: 0, type: "call", token: "bb", amount: 5 },
+        ],
+      }),
+      METAS
+    );
+    delete process.env.GTO_ALLOW_POSITIONAL_BORROW;
+    assert.isTrue(decision.ok, JSON.stringify(decision));
+    if (decision.ok) assert.isTrue(decision.borrowed);
+  });
+
   it("refuses the same betting line at a six-max table", () => {
     // Identical preflop action, but the button is a third seat, so the small
     // blind leads after the flop and the two seats hold the opposite positions

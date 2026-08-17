@@ -239,8 +239,10 @@ function buildLibraryAdvice(
     recommendedSizeChips: best.sizeChips,
     recommendedSizeBB:
       best.sizeChips !== undefined ? best.sizeChips / request.bbChips : undefined,
-    dataSource: `gto-library-v1 ${match.scenario}`,
-    trust: "solved",
+    dataSource: `gto-library-v1 ${match.scenario}${match.borrowed ? " (borrowed)" : ""}`,
+    // 借用来的解不能标成 "solved"。位置与底池类型对得上，但范围是别的局面的，
+    // 把它呈现成精确解正是这个项目一路在躲的那类错误。
+    trust: match.borrowed ? "solved-approx" : "solved",
     notes: [
       `预计算解 ${match.scenario}（${match.flop} → 同构类 ${response.canon_flop}）`,
       `求解器频率：${sizeBreakdown}`,
