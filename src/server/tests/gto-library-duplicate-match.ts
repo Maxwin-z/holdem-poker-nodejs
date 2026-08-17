@@ -81,6 +81,27 @@ function restoreRandom() {
 }
 
 
+
+/**
+ * The table narrates every action, board and bot decision to stdout. Over
+ * thousands of hands that dominates the run: the 9000-pair match wrote 247MB
+ * of it, while the library's own cold tree loads accounted for about 6% of the
+ * wall clock. Silence it during play and keep a handle for the summary.
+ */
+const say = console.log.bind(console);
+function silenceTable() {
+  const original = { log: console.log, warn: console.warn, error: console.error };
+  const noop = () => {};
+  console.log = noop;
+  console.warn = noop;
+  console.error = noop;
+  return () => {
+    console.log = original.log;
+    console.warn = original.warn;
+    console.error = original.error;
+  };
+}
+
 // ------------------------------------------------------------ seat routing
 
 /** Sends each seat's decisions to whichever engine that seat is playing. */
@@ -241,7 +262,7 @@ async function playDeal(
 
 function summarise(label: string, diffs: number[]) {
   if (diffs.length === 0) {
-    console.log(`  ${label}: 无样本`);
+    say(`  ${label}: 无样本`);
     return;
   }
   const n = diffs.length;
@@ -254,7 +275,7 @@ function summarise(label: string, diffs: number[]) {
   const ci = 1.96 * se * 100;
   const verdict =
     ci === 0 ? "" : per100 - ci > 0 ? "  ← 显著为正" : per100 + ci < 0 ? "  ← 显著为负" : "  ← 跨 0，不显著";
-  console.log(
+  say(
     `  ${label.padEnd(22)} n=${String(n).padStart(5)}  ` +
       `${per100 >= 0 ? "+" : ""}${per100.toFixed(2)} bb/100  ` +
       `95% CI [${(per100 - ci).toFixed(2)}, ${(per100 + ci).toFixed(2)}]${verdict}`
@@ -274,8 +295,9 @@ async function main() {
   const incumbent = new CurrentGtoStrategyProvider();
   const library = new LibraryStrategyProvider(client, incumbent, false);
   const thawTimers = freezeTimers();
+  const unsilence = silenceTable();
 
-  console.log(
+  say(
     `\n重复对局：六人桌 BTN 开池 2.5bb / BB 跟注，翻后 库 vs 现网模型\n` +
       `每副牌打两遍（引擎换座），共 ${PAIRS} 对\n`
   );
@@ -328,23 +350,24 @@ async function main() {
     }
   }
 
+  unsilence();
   thawTimers();
   restoreRandom();
 
-  console.log("\n结果（正数 = 库赢现网模型）:\n");
+  say("\n结果（正数 = 库赢现网模型）:\n");
   summarise("全部牌对", paired);
   summarise("库实际接管的牌对", pairedServed);
   summarise("库未出手（对照组）", pairedUnserved);
-  console.log("");
+  say("");
   summarise("库在按钮位（有位置）", buttonEdges);
   summarise("库在大盲位（无位置）", blindEdges);
-  console.log(
+  say(
     `\n  库实际出手的牌对: ${served}/${paired.length} ` +
       `(${paired.length ? ((served / paired.length) * 100).toFixed(1) : "0"}%)  ` +
       `丢弃 ${discarded} 对（发牌顺序不符）`
   );
   const controlOk = pairedUnserved.every((d) => Math.abs(d) < 1e-9);
-  console.log(
+  say(
     `  对照组（两边都是现网模型）应当**恒等于 0**：${controlOk ? "✅ 通过" : "❌ 不为 0，配对没抵消牌运"}\n`
   );
 

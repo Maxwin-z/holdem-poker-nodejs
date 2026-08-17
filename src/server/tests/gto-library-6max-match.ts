@@ -31,15 +31,39 @@ const MODE = (process.argv[2] || "free") as "free" | "mirror";
 const COUNT = Number(process.argv[3] || (MODE === "free" ? 100 : 1500));
 const ROUNDS = Number(process.argv[4] || 3);
 /**
- * Reset every stack to 100bb before each hand. A cash table lets stacks drift,
- * which walks the pot away from the depth each scenario was solved at and the
- * gate — correctly — stops answering. A trainer normally redeals at a fixed
- * depth, so this shows what the same table looks like under that design.
+ * Free mode lets stacks drift, the way a cash table does.
+ *
+ * Redealing at a fixed depth changes coverage completely — with stacks drifting
+ * the depth gate refuses nearly everything (0 of 228 postflop decisions over 60
+ * hands, against 19 of 230 pinned). That question is answered by mirror mode,
+ * which pins every deal to 100bb *and* controls for card luck. A pinned variant
+ * of this continuous loop was tried and removed: it span without completing a
+ * hand, and a few hundred continuous hands cannot separate two strategies anyway.
  */
-const RESET_STACKS = process.env.RESET_STACKS === "1";
 const SMALL_BLIND = 10;
 const BB = SMALL_BLIND * 2;
 const BUY_IN = SMALL_BLIND * 200; // 100bb
+
+
+/**
+ * The table narrates every action, board and bot decision to stdout. Over
+ * thousands of hands that dominates the run — the 9000-pair match wrote 247MB
+ * of it, against roughly 6% of the wall clock spent on the library's own cold
+ * tree loads. Silence it during play, keep a handle for the summary.
+ */
+const say = console.log.bind(console);
+function silenceTable() {
+  const original = { log: console.log, warn: console.warn, error: console.error };
+  const noop = () => {};
+  console.log = noop;
+  console.warn = noop;
+  console.error = noop;
+  return () => {
+    console.log = original.log;
+    console.warn = original.warn;
+    console.error = original.error;
+  };
+}
 
 // ------------------------------------------------------------------ plumbing
 
@@ -140,23 +164,10 @@ async function runFreeSession(seed: number, hands: number) {
 
   let played = 0;
   let guard = 0;
-  let pinnedFor = -1;
-  // With stacks pinned, profit has to be banked per hand: the stack itself is
-  // reset before the next deal, so it no longer carries the running total.
-  const banked: Record<string, number> = {};
-  tokens.forEach((t) => {
-    banked[t] = 0;
-  });
   while (played < hands && guard < hands * 6000) {
     guard += 1;
     const game: Game = room.game;
     if (!game) break;
-    if (RESET_STACKS && pinnedFor !== played && game.round === 0 && !game.isSettling) {
-      pinnedFor = played;
-      game.sortedUsers.forEach((t) => {
-        userMap[t].stack = BUY_IN;
-      });
-    }
     const acting = game.sortedUsers.find((t) => userMap[t].isActing);
     if (acting && userMap[acting].isBot && !game.isSettling) {
       clearTimeout(game.botActionTimer);
@@ -172,11 +183,6 @@ async function runFreeSession(seed: number, hands: number) {
     if (game.isSettling && game.nextGameTime > 0) {
       const pot = game.sortedUsers.reduce((s, t) => s + (userMap[t]?.totalBets || 0), 0);
       if (pot > 0) {
-        if (RESET_STACKS) {
-          game.sortedUsers.forEach((t) => {
-            banked[t] += (userMap[t].stack - BUY_IN) / BB;
-          });
-        }
         played += 1;
         while (room.game === game && game.isSettling && played === before + 1) {
           await tick();
@@ -186,11 +192,10 @@ async function runFreeSession(seed: number, hands: number) {
     }
   }
 
-  const net = (t: string) => (RESET_STACKS ? banked[t] : profitBb(room, t));
-  const libraryBb = libraryTokens.reduce((sum, t) => sum + net(t), 0);
+  const libraryBb = libraryTokens.reduce((sum, t) => sum + profitBb(room, t), 0);
   const incumbentBb = tokens
     .filter((t) => !libraryTokens.includes(t))
-    .reduce((sum, t) => sum + net(t), 0);
+    .reduce((sum, t) => sum + profitBb(room, t), 0);
   return { played, libraryBb, incumbentBb };
 }
 
@@ -284,12 +289,12 @@ async function main() {
     process.exit(1);
   }
 
+  const unsilence = silenceTable();
   if (MODE === "free") {
     const restore = controlTimers(false);
-    console.log(
+    say(
       `\n六人桌 3 对 3：座位 0/2/4 = GTO 库，1/3/5 = 现网模型\n` +
-        `${ROUNDS} 轮 × 每轮 ${COUNT} 手，盲注 ${SMALL_BLIND}/${BB}，买入 100bb` +
-        `${RESET_STACKS ? "，每手重置筹码到 100bb（陪练式）" : "，筹码连续累计（现金桌式）"}\n`
+        `${ROUNDS} 轮 × 每轮 ${COUNT} 手，盲注 ${SMALL_BLIND}/${BB}，买入 100bb，筹码连续累计\n`
     );
     const perRound: number[] = [];
     for (let r = 0; r < ROUNDS; r += 1) {
@@ -300,7 +305,7 @@ async function main() {
       // Three library seats each play every hand.
       const per100 = (result.libraryBb / (result.played * 3)) * 100;
       perRound.push(per100);
-      console.log(
+      say(
         `  第 ${r + 1} 轮  ${String(result.played).padStart(3)} 手  ` +
           `GTO ${result.libraryBb >= 0 ? "+" : ""}${result.libraryBb.toFixed(1)}bb  ` +
           `现网 ${result.incumbentBb >= 0 ? "+" : ""}${result.incumbentBb.toFixed(1)}bb  ` +
@@ -308,7 +313,7 @@ async function main() {
           `[零和校验 ${Math.abs(result.libraryBb + result.incumbentBb) < 0.01 ? "✅" : "❌"}]  ` +
           `库接管 ${telemetry.totalHits}/${decisions} 个翻后决策`
       );
-      console.log(
+      say(
         `           未命中原因 ${JSON.stringify(telemetry.missesByReason)}` +
           (telemetry.totalQueryFailures
             ? `  查询失败 ${JSON.stringify(telemetry.queryFailures)}`
@@ -316,13 +321,13 @@ async function main() {
       );
     }
     const s = stats(perRound)!;
-    console.log(
+    say(
       `\n  三轮平均 ${s.mean >= 0 ? "+" : ""}${s.mean.toFixed(1)} bb/100，轮间标准差 ${s.sd.toFixed(1)}`
     );
     // A six-max player's results swing about 90bb/100; three seats over N hands
     // gives this much room for luck alone.
     const swing = 90 / Math.sqrt((COUNT * ROUNDS * 3) / 100);
-    console.log(
+    say(
       `  ⚠️ 这个样本量（${COUNT * ROUNDS} 手 × 3 座 = ${COUNT * ROUNDS * 3} 人次）的\n` +
         `     纯运气波动就有约 ±${(1.96 * swing).toFixed(0)} bb/100 —— 比任何真实差距都大。\n` +
         `     要在这个量级上读出胜负，需要约 2 万手。用 mirror 模式看真实差距。`
@@ -330,7 +335,7 @@ async function main() {
     restore();
   } else {
     const restore = controlTimers(true);
-    console.log(
+    say(
       `\n六人桌 3 对 3（镜像配对）：同一副牌打两遍，两组引擎交换座位\n` +
         `${COUNT} 对牌，筹码每手钉回 100bb\n`
     );
@@ -354,20 +359,21 @@ async function main() {
     const per100 = (s.mean / 3) * 100;
     const ci = ((1.96 * s.se) / 3) * 100;
     const zero = diffs.filter((d) => d === 0).length;
-    console.log(`\n结果（正数 = GTO 库赢现网模型）:\n`);
-    console.log(
+    say(`\n结果（正数 = GTO 库赢现网模型）:\n`);
+    say(
       `  配对差值   n=${s.n}  ${per100 >= 0 ? "+" : ""}${per100.toFixed(2)} bb/100  ` +
         `95% CI [${(per100 - ci).toFixed(2)}, ${(per100 + ci).toFixed(2)}]` +
         (per100 - ci > 0 ? "  ← 显著为正" : per100 + ci < 0 ? "  ← 显著为负" : "  ← 跨 0，不显著")
     );
-    console.log(
+    say(
       `  完全相同的牌对: ${zero}/${s.n} (${((zero / s.n) * 100).toFixed(1)}%)  ` +
         `—— 库没出手或出手未改变结果，配对精确抵消`
     );
-    console.log(`  丢弃 ${discarded} 对\n`);
+    say(`  丢弃 ${discarded} 对\n`);
     restore();
   }
 
+  unsilence();
   restoreRandom();
   resetGtoLibraryClient();
   process.exit(0);
