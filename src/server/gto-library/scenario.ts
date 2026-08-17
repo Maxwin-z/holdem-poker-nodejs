@@ -14,7 +14,7 @@ export type RejectReason =
   | "not-heads-up-table"
   | "not-two-players"
   | "preflop-line-unsupported"
-  | "pot-out-of-tolerance"
+  | "spr-out-of-tolerance"
   | "stack-out-of-tolerance"
   | "missing-board"
   | "missing-hand";
@@ -29,7 +29,7 @@ export interface ScenarioMatch {
   expectedPlayer: "OOP" | "IP";
   /** True when a larger table is being served from the two-handed solve. */
   borrowed: boolean;
-  observed: { potBb: number; effectiveStackBb: number; openBb: number };
+  observed: { potBb: number; effectiveStackBb: number; spr: number; openBb: number };
 }
 
 export interface ScenarioMiss {
@@ -47,7 +47,22 @@ export type ScenarioDecision = ScenarioMatch | ScenarioMiss;
  * §5.3 showed that borrowing a neighbouring scenario moved BB's check frequency
  * by 39 points, so a near miss is worse than a heuristic fallback.
  */
-const POT_TOLERANCE = 0.2;
+/**
+ * What actually has to match is the **stack-to-pot ratio**, not the pot and the
+ * stack separately. The solved tree's shape is fixed by how many pot-sized bets
+ * fit behind, and the bet menu is quoted as fractions of the pot, so two spots
+ * with equal SPR play the same game whatever their absolute size.
+ *
+ * Banding the two quantities independently was wrong: the errors compound in
+ * the ratio, and a ±20% pot with a ±15% stack admitted SPR from −29% to +44%
+ * of the solved value. Six-max dead money makes this concrete — a folded small
+ * blind turns a 5bb pot into 5.5bb and drags SPR from 19.5 down to 17.7.
+ *
+ * The stack is still checked in big blinds, but for a different reason: it
+ * decides which preflop ranges reach the flop at all, and those are baked into
+ * the tree.
+ */
+const SPR_TOLERANCE = 0.1;
 const STACK_TOLERANCE = 0.15;
 const OPEN_BB = { min: 2.0, max: 3.0 };
 const THREE_BET_BB = { min: 8, max: 12 };
@@ -144,18 +159,23 @@ export function matchScenario(
   const effectiveStackBb =
     Math.min(...live.map((token) => players[token].stack - (contributions[token] || 0))) / bbChips;
 
-  if (!withinTolerance(potBb, meta.starting_pot_bb, POT_TOLERANCE)) {
-    return {
-      ok: false,
-      reason: "pot-out-of-tolerance",
-      detail: `${potBb.toFixed(2)}bb vs ${meta.starting_pot_bb}bb (${line.scenario})`,
-    };
-  }
   if (!withinTolerance(effectiveStackBb, meta.effective_stack_bb, STACK_TOLERANCE)) {
     return {
       ok: false,
       reason: "stack-out-of-tolerance",
       detail: `${effectiveStackBb.toFixed(2)}bb vs ${meta.effective_stack_bb}bb (${line.scenario})`,
+    };
+  }
+
+  const spr = effectiveStackBb / potBb;
+  const solvedSpr = meta.effective_stack_bb / meta.starting_pot_bb;
+  if (!withinTolerance(spr, solvedSpr, SPR_TOLERANCE)) {
+    return {
+      ok: false,
+      reason: "spr-out-of-tolerance",
+      detail:
+        `SPR ${spr.toFixed(2)} vs ${solvedSpr.toFixed(2)} ` +
+        `(底池 ${potBb.toFixed(2)}bb / 后手 ${effectiveStackBb.toFixed(2)}bb, ${line.scenario})`,
     };
   }
 
@@ -174,7 +194,7 @@ export function matchScenario(
     history,
     expectedPlayer: actingToken === oop ? "OOP" : "IP",
     borrowed: sortedUsers.length !== 2,
-    observed: { potBb, effectiveStackBb, openBb: line.openBb },
+    observed: { potBb, effectiveStackBb, spr, openBb: line.openBb },
   };
 }
 

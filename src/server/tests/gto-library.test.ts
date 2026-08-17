@@ -230,8 +230,10 @@ describe("gto-library scenario matcher", () => {
       assert.equal(decision.scenario, "S1");
       assert.equal(decision.expectedPlayer, "OOP");
       assert.isTrue(decision.borrowed);
-      // The folded small blind's post is dead money the tree never modelled.
+      // The folded small blind's post is dead money the tree never modelled:
+      // it lifts the pot to 5.5bb and pulls SPR from 19.5 down to 17.7.
       assert.closeTo(decision.observed.potBb, 5.5, 0.01);
+      assert.closeTo(decision.observed.spr, 97.5 / 5.5, 0.01);
     });
 
     it("still refuses the blind war, where the opener acts first", () => {
@@ -269,6 +271,40 @@ describe("gto-library scenario matcher", () => {
     const decision = matchScenario(sixMaxRequest(), METAS);
     assert.isFalse(decision.ok);
     if (!decision.ok) assert.equal(decision.reason, "not-heads-up-table");
+  });
+
+  it("rejects a pot whose stack-to-pot ratio drifted, even at the right depth", () => {
+    // Button versus big blind, but two players limped and folded. Both live
+    // stacks are still the solved 97.5bb, yet the dead money doubles the pot
+    // and halves SPR — a different game on the same nominal depth.
+    const tokens = ["sb", "bb", "utg", "mp", "co", "btn"];
+    const players: BotStrategyRequest["players"] = {};
+    const dead: Record<string, number> = { sb: 1, utg: 5, mp: 5, co: 0 };
+    tokens.forEach((token) => {
+      const live = token === "bb" || token === "btn";
+      players[token] = {
+        bet: 0,
+        totalBets: live ? 5 : dead[token],
+        stack: 200,
+        isFolded: !live,
+        isAllIn: false,
+        hands: cards("Ah2h"),
+      };
+    });
+    const heavy = srpRequest({
+      sortedUsers: tokens,
+      players,
+      actingToken: "bb",
+      actionHistory: [
+        { round: 0, type: "raise", token: "btn", amount: 5 },
+        { round: 0, type: "call", token: "bb", amount: 5 },
+      ],
+    });
+    process.env.GTO_ALLOW_POSITIONAL_BORROW = "1";
+    const decision = matchScenario(heavy, METAS);
+    delete process.env.GTO_ALLOW_POSITIONAL_BORROW;
+    assert.isFalse(decision.ok);
+    if (!decision.ok) assert.equal(decision.reason, "spr-out-of-tolerance");
   });
 
   it("measures the pot as it stood on the flop, not as it stands now", () => {
