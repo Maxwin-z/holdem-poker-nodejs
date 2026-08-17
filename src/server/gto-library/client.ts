@@ -223,6 +223,28 @@ export class GtoLibraryClient {
       : null;
   }
 
+  /**
+   * Per-combo reach weights for both players at the node the history leads to,
+   * in canonical space. A re-solve must start from these, not from the preflop
+   * ranges: by the turn, the flop actions have already filtered both sides.
+   */
+  async weights(
+    flop: string,
+    scenario: string,
+    history: Array<{ action: string } | { card: string }>
+  ): Promise<{ oop: number[]; ip: number[]; node: number; canonFlop: string } | null> {
+    const response = (await this.send({ op: "weights", flop, scenario, history })) as
+      LibraryQueryResponse & { oop?: number[]; ip?: number[]; canon_flop?: string };
+    return response.ok && response.oop && response.ip
+      ? {
+          oop: response.oop,
+          ip: response.ip,
+          node: response.node ?? 0,
+          canonFlop: response.canon_flop || flop,
+        }
+      : null;
+  }
+
   shutdown() {
     this.pending.forEach((p) => nativeClearTimeout(p.timer));
     this.pending.clear();

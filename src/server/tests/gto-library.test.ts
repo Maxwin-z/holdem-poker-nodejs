@@ -463,6 +463,32 @@ describe("gto-library sidecar (requires the mounted library)", function (this: M
     }
   });
 
+  it("tracks the range that actually reached a node, filtered by each player's own actions", async function (this: Mocha.Context) {
+    if (!available) return this.skip();
+    const root = await client.weights("3c2c2d", "S1", []);
+    assert.ok(root);
+    const nonZero = (w: number[]) => w.filter((x) => x > 0).length;
+    // At the root every combo of each solved range is live.
+    assert.equal(nonZero(root!.oop), 651);
+    assert.equal(nonZero(root!.ip), 830);
+
+    const afterCheck = await client.weights("3c2c2d", "S1", [{ action: "Check" }]);
+    assert.ok(afterCheck);
+    const sum = (w: number[]) => w.reduce((a, b) => a + b, 0);
+    // Checking filters the checker and leaves the opponent untouched: the
+    // opponent's reach is their own doing, not ours.
+    assert.isBelow(sum(afterCheck!.oop), 651);
+    assert.closeTo(sum(afterCheck!.ip), 830, 0.01);
+
+    const afterBet = await client.weights("3c2c2d", "S1", [
+      { action: "Check" },
+      { action: "Bet(33)" },
+    ]);
+    assert.ok(afterBet);
+    assert.closeTo(sum(afterBet!.oop), sum(afterCheck!.oop), 0.01);
+    assert.isBelow(sum(afterBet!.ip), 830);
+  });
+
   it("reports out-of-range hands instead of inventing a strategy", async function (this: Mocha.Context) {
     if (!available) return this.skip();
     // 72o never reaches a 4-bet pot: BB holds only ten combos there.

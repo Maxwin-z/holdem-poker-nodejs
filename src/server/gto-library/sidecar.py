@@ -72,6 +72,91 @@ def apply_perm_hand(hand, perm):
     return apply_perm_card(hand[:2], perm) + apply_perm_card(hand[2:], perm)
 
 
+
+RANKS_ALL, SUITS_ALL = "23456789TJQKA", "cdhs"
+
+
+def card_id(text):
+    """'Ah' → postflop-solver 的 Card 编码：rank*4 + suit，c/d/h/s = 0/1/2/3。
+
+    与 vendor/postflop-solver/src/range.rs 的 char_to_suit + rank<<2|suit 一致，
+    已用它自己的 doctest（flop_from_str("2c3d4h") == [0,5,10]）对过。
+    """
+    return RANKS_ALL.index(text[0].upper()) * 4 + SUITS_ALL.index(text[1].lower())
+
+
+def pair_index(a, b):
+    """两张牌 → Range::raw_data 的下标（card_pair_to_index，1326 项）。"""
+    if a > b:
+        a, b = b, a
+    return a * (101 - a) // 2 + b - 1
+
+
+class ReachTracker:
+    """沿着实际动作走一遍翻牌树，算出每个组合到达该节点的权重。
+
+    重解**必须**用到达范围，不能用翻前范围：走到转牌时，双方在翻牌上的动作
+    已经把各自的范围筛过一轮了。拿翻前范围去解转牌子博弈，等于假装那些动作
+    没发生过 —— 和花色不置换、座位对调是同一类静默错误。
+
+    到达权重 = 初始权重 × 该玩家**自己**每个决策点上所选动作的频率。
+    对手的动作不乘进来（那是对手的到达概率，不是我方的）；发牌节点则把含有
+    该张牌的组合清零。
+
+    ⚠️ 一个刻意的不对称：追踪器走的是**翻译后**的动作（树内档位），而重解拿到
+    的是**真实**底池与后手筹码。这正是 LIBRARY_V1 §5.2 说的「当街用映射的策略，
+    下一街起用真实数字重解」。
+    """
+
+    def __init__(self, tree, bot):
+        self.tree = tree
+        # bot 模块持有 KIND_* 常量与 translate（动作档位映射），不另起一份实现。
+        self.bot = bot
+
+    def weights_at(self, history):
+        """返回 (oop_weights, ip_weights)，各 1326 项，未到达处为 0。"""
+        tree, bot = self.tree, self.bot
+        # 每一方从自己的全范围出发；库导出的组合表就是该剧本的到达范围。
+        reach = []
+        for side in (0, 1):
+            w = [0.0] * 1326
+            for combo in tree.combos[side]:
+                w[pair_index(card_id(combo[:2]), card_id(combo[2:]))] = 1.0
+            reach.append(w)
+
+        node = 0
+        for step in history:
+            kind = tree.kind(node)
+            if kind == bot.KIND_CHANCE:
+                card = card_id(step)
+                match = [c for lab, c in tree.children(node) if lab == card]
+                if not match:
+                    raise ValueError(f"节点 {node} 不可能发出 {step}")
+                # 发出去的牌把持有它的组合全部清零。
+                for side in (0, 1):
+                    for a in range(52):
+                        if a != card:
+                            reach[side][pair_index(card, a)] = 0.0
+                node = match[0]
+                continue
+            if kind != bot.KIND_PLAYER:
+                raise ValueError(f"节点 {node} 已是终局，无法继续 {step}")
+            actions = tree.actions(node)
+            idx, _ = bot.translate(step, actions)
+            if idx is None:
+                raise ValueError(f"节点 {node} 无法映射动作 {step}")
+            player = tree.player(node)
+            # 只有行动方的范围被自己的动作频率筛选。
+            for combo in tree.combos[player]:
+                slot = pair_index(card_id(combo[:2]), card_id(combo[2:]))
+                if reach[player][slot] <= 0:
+                    continue
+                f = tree.freqs(node, combo)
+                reach[player][slot] *= f[idx] if f else 0.0
+            node = tree.children(node)[idx][1]
+        return reach, node
+
+
 class Sidecar:
     def __init__(self, lib_dir, pipeline_scripts, cache_size=12):
         self.bot = _load_bot_module(pipeline_scripts)
@@ -147,6 +232,34 @@ class Sidecar:
             "ip": [to_real(c) for c in tree.combos[1]],
         }
 
+    def weights(self, req):
+        """到达范围：给牌面+剧本+动作历史，返回双方每个组合的到达权重。
+
+        坐标系是**规范形**（牌面已归一）—— 重解也在规范空间里做，缓存因此能
+        让同构的真实牌面共用一个解，而且不需要任何反向映射。
+        """
+        canon, perm = canon_with_perm(req["flop"])
+        tree, _, _ = self.lib.load(canon, req["scenario"])
+        if tree is None:
+            raise ValueError(f"{req['flop']} / {req['scenario']} 不在库里")
+        history = []
+        for step in req.get("history", []):
+            if isinstance(step, dict):
+                history.append(apply_perm_card(step["card"], perm)
+                               if "card" in step else step["action"])
+            else:
+                history.append(step)
+        reach, node = ReachTracker(tree, self.bot).weights_at(history)
+        return {
+            "canon_flop": canon,
+            "perm": perm,
+            "node": node,
+            "oop": reach[0],
+            "ip": reach[1],
+            "oop_sum": sum(reach[0]),
+            "ip_sum": sum(reach[1]),
+        }
+
     def handle(self, req):
         op = req.get("op", "query")
         if op == "ping":
@@ -157,6 +270,8 @@ class Sidecar:
             return {"ok": True, "stats": dict(self.stats)}
         if op == "combos":
             return {"ok": True, **self.combos(req)}
+        if op == "weights":
+            return {"ok": True, **self.weights(req)}
         if op == "query":
             self.stats["queries"] += 1
             r = self.query(req)
