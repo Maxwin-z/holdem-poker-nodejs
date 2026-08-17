@@ -43,22 +43,22 @@ const METAS: Record<ScenarioId, ScenarioMeta> = {
   },
 };
 
-/** A 6-max table folded around to the blinds, SB opens 2.5x, BB calls. */
+/** A heads-up table: SB (the button) opens 2.5x, BB calls. */
 function srpRequest(overrides: Partial<BotStrategyRequest> = {}): BotStrategyRequest {
-  const tokens = ["sb", "bb", "utg", "mp", "co", "btn"];
+  const tokens = ["sb", "bb"];
   const players: BotStrategyRequest["players"] = {};
   tokens.forEach((token) => {
     players[token] = {
       bet: 0,
-      totalBets: 0,
+      totalBets: 5,
       stack: 200, // 100bb
-      isFolded: !["sb", "bb"].includes(token),
+      isFolded: false,
       isAllIn: false,
       hands: [],
     };
   });
-  players.sb = { ...players.sb, totalBets: 5, hands: cards("AhKh") };
-  players.bb = { ...players.bb, totalBets: 5, hands: cards("Ah2h") };
+  players.sb.hands = cards("AhKh");
+  players.bb.hands = cards("Ah2h");
 
   return {
     round: 1,
@@ -70,10 +70,6 @@ function srpRequest(overrides: Partial<BotStrategyRequest> = {}): BotStrategyReq
     raiseCount: 1,
     minimumRaiseTo: 0,
     actionHistory: [
-      { round: 0, type: "fold", token: "utg" },
-      { round: 0, type: "fold", token: "mp" },
-      { round: 0, type: "fold", token: "co" },
-      { round: 0, type: "fold", token: "btn" },
       { round: 0, type: "raise", token: "sb", amount: 5 },
       { round: 0, type: "call", token: "bb", amount: 5 },
     ],
@@ -83,8 +79,34 @@ function srpRequest(overrides: Partial<BotStrategyRequest> = {}): BotStrategyReq
   };
 }
 
+/**
+ * The same betting line at a six-max table. The button is a third seat, so the
+ * small blind acts first after the flop — the opposite of the solved game.
+ */
+function sixMaxRequest(): BotStrategyRequest {
+  const tokens = ["sb", "bb", "utg", "mp", "co", "btn"];
+  const players: BotStrategyRequest["players"] = {};
+  tokens.forEach((token) => {
+    players[token] = {
+      bet: 0,
+      totalBets: ["sb", "bb"].includes(token) ? 5 : 0,
+      stack: 200,
+      isFolded: !["sb", "bb"].includes(token),
+      isAllIn: false,
+      hands: [],
+    };
+  });
+  players.sb.hands = cards("AhKh");
+  players.bb.hands = cards("Ah2h");
+  return {
+    ...srpRequest(),
+    sortedUsers: tokens,
+    players,
+  };
+}
+
 describe("gto-library scenario matcher", () => {
-  it("matches a folded-around single raised pot as S1 with BB out of position", () => {
+  it("matches a heads-up single raised pot as S1 with BB out of position", () => {
     const decision = matchScenario(srpRequest(), METAS);
     assert.isTrue(decision.ok, JSON.stringify(decision));
     if (!decision.ok) return;
@@ -143,21 +165,6 @@ describe("gto-library scenario matcher", () => {
       if (!decision.ok) assert.equal(decision.reason, reason);
     });
 
-    // Three players still live: the library is heads-up only.
-    const multiway = srpRequest();
-    multiway.players.btn.isFolded = false;
-    const multiwayDecision = matchScenario(multiway, METAS);
-    assert.isFalse(multiwayDecision.ok);
-    if (!multiwayDecision.ok) assert.equal(multiwayDecision.reason, "not-two-players");
-
-    // Button versus big blind is a different preflop range, not an S1 pot.
-    const btnVsBb = srpRequest();
-    btnVsBb.players.sb.isFolded = true;
-    btnVsBb.players.btn.isFolded = false;
-    const btnDecision = matchScenario(btnVsBb, METAS);
-    assert.isFalse(btnDecision.ok);
-    if (!btnDecision.ok) assert.equal(btnDecision.reason, "not-blind-vs-blind");
-
     // A limp pot has no solved scenario (LIBRARY_V1 §5.3).
     const limp = srpRequest({
       actionHistory: [
@@ -179,6 +186,38 @@ describe("gto-library scenario matcher", () => {
     const decision = matchScenario(short, METAS);
     assert.isFalse(decision.ok);
     if (!decision.ok) assert.equal(decision.reason, "stack-out-of-tolerance");
+  });
+
+  it("refuses the same betting line at a six-max table", () => {
+    // Identical preflop action, but the button is a third seat, so the small
+    // blind leads after the flop and the two seats hold the opposite positions
+    // to the ones the trees were solved for.
+    const decision = matchScenario(sixMaxRequest(), METAS);
+    assert.isFalse(decision.ok);
+    if (!decision.ok) assert.equal(decision.reason, "not-heads-up-table");
+  });
+
+  it("measures the pot as it stood on the flop, not as it stands now", () => {
+    // On the turn the pot has grown, but the scenario is defined by the pot
+    // the flop was dealt into.
+    const turn = srpRequest({
+      round: 2,
+      boardCards: cards("KhQh4h9s"),
+      actionHistory: [
+        { round: 0, type: "raise", token: "sb", amount: 5 },
+        { round: 0, type: "call", token: "bb", amount: 5 },
+        { round: 1, type: "check", token: "bb", amount: 0 },
+        { round: 1, type: "bet", token: "sb", amount: 3 },
+        { round: 1, type: "call", token: "bb", amount: 3 },
+      ],
+    });
+    turn.players.sb.totalBets = 8;
+    turn.players.bb.totalBets = 8;
+    const decision = matchScenario(turn, METAS);
+    assert.isTrue(decision.ok, JSON.stringify(decision));
+    if (!decision.ok) return;
+    assert.closeTo(decision.observed.potBb, 5, 0.01);
+    assert.closeTo(decision.observed.effectiveStackBb, 97.5, 0.01);
   });
 });
 

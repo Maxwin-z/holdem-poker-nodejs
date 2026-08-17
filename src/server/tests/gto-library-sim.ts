@@ -24,8 +24,14 @@ import { setBotStrategyProvider } from "../bot/strategy-registry";
 import { getLibraryTelemetry, resetLibraryTelemetry } from "../gto-library/telemetry";
 
 const HANDS = Number(process.argv[2] || 200);
-const SMALL_BLIND = 1;
-const BUY_IN = 200; // 100bb
+/**
+ * Solver bet sizes are quoted at 20 chips per big blind, so a table whose big
+ * blind is only 2 chips cannot express them: a third-pot bet of 1.65bb rounds
+ * to 3 chips and comes back as a different size. Raising the blind gives the
+ * table enough resolution to play the solved sizes exactly.
+ */
+const SMALL_BLIND = Number(process.env.SIM_SMALL_BLIND || 10);
+const BUY_IN = SMALL_BLIND * 200; // 100bb
 
 interface HandOutcome {
   hand: number;
@@ -61,6 +67,19 @@ function chipsInPlay(room: ReturnType<typeof createRoom>): number {
 }
 
 /**
+ * Bots below five big blinds are automatically topped back up to 100bb, so raw
+ * stacks are not conserved. What must balance is chips against money paid in.
+ */
+function chipsVersusBuyIns(room: ReturnType<typeof createRoom>): {
+  chips: number;
+  buyIn: number;
+} {
+  const chips = room.chipsRecords.reduce((total, record) => total + record.chips, 0);
+  const buyIn = room.chipsRecords.reduce((total, record) => total + record.buyIn, 0);
+  return { chips, buyIn };
+}
+
+/**
  * Advance the table until `hands` hands have been dealt. Bot actions are
  * invoked directly instead of waiting on the thinking timer, so the loop never
  * races the scheduler.
@@ -68,12 +87,14 @@ function chipsInPlay(room: ReturnType<typeof createRoom>): number {
 async function playHands(
   room: ReturnType<typeof createRoom>,
   hands: number,
-  onHand?: (game: Game, index: number) => void
+  onHand?: (game: Game, index: number) => void,
+  preflopScript?: (game: Game) => boolean
 ): Promise<HandOutcome[]> {
   const outcomes: HandOutcome[] = [];
   let completed = 0;
   let deadlockGuard = 0;
   let deepestStreet = 0;
+  let scriptedHand = -1;
 
   while (completed < hands && deadlockGuard < hands * 4000) {
     deadlockGuard += 1;
@@ -82,6 +103,18 @@ async function playHands(
 
     deepestStreet = Math.max(deepestStreet, game.round);
     const token = actingToken(game);
+
+    // Force the preflop line so each solved scenario is actually exercised,
+    // rather than hoping the heuristic opens into the right band.
+    if (preflopScript && game.round === 0 && scriptedHand !== completed && token) {
+      scriptedHand = completed;
+      clearTimeout(game.botActionTimer);
+      if (!preflopScript(game)) {
+        // The scripted line could not be dealt (someone is too short); skip.
+        continue;
+      }
+      continue;
+    }
 
     if (token && userMap[token].isBot && !game.isSettling) {
       clearTimeout(game.botActionTimer);
@@ -142,8 +175,8 @@ async function runSixMax(hands: number) {
   return { outcomes, startingChips, endingChips: chipsInPlay(room), room };
 }
 
-/** Part A: a heads-up table, which is exactly the library's blind-vs-blind spot. */
-async function runHeadsUp(hands: number) {
+/** Part A: a heads-up table, which is exactly the library's solved game. */
+async function runHeadsUp(hands: number, scenario?: "S1" | "S2" | "S3") {
   resetWorld();
   const owner = createUser("hu-owner", "HuOwner", "");
   const room = createRoom(owner.token, SMALL_BLIND, BUY_IN);
@@ -152,8 +185,49 @@ async function runHeadsUp(hands: number) {
   addBot(owner.token, "standard");
   const startingChips = chipsInPlay(room);
   startGame(owner.token);
-  const outcomes = await playHands(room, hands);
+  const outcomes = await playHands(
+    room,
+    hands,
+    undefined,
+    scenario ? scriptPreflop(scenario) : undefined
+  );
   return { outcomes, startingChips, endingChips: chipsInPlay(room), room };
+}
+
+/**
+ * Deal the exact preflop line each scenario was solved at. Sizes are in table
+ * chips: with a 1/2 blind, 2.5bb is 5 chips, 10bb is 20 and 22bb is 44.
+ */
+function scriptPreflop(scenario: "S1" | "S2" | "S3") {
+  const bb = SMALL_BLIND * 2;
+  const toChips = (sizeBb: number) => Math.round(sizeBb * bb);
+  const steps: number[][] = {
+    S1: [[0, toChips(2.5)], [1, toChips(2.5)]],
+    S2: [[0, toChips(2.5)], [1, toChips(10)], [0, toChips(10)]],
+    S3: [[0, toChips(2.5)], [1, toChips(10)], [0, toChips(22)], [1, toChips(22)]],
+  }[scenario];
+
+  return (game: Game): boolean => {
+    // Pin both stacks to the solved depth. Without this the winner's stack
+    // drifts and the depth gate — correctly — starts refusing the very
+    // scenario this run exists to exercise.
+    game.sortedUsers.forEach((token) => {
+      userMap[token].stack = BUY_IN;
+    });
+    for (const [seat, chips] of steps) {
+      const token = game.sortedUsers[seat];
+      const user = userMap[token];
+      if (!user?.isActing || user.stack < chips) return false;
+      clearTimeout(game.botActionTimer);
+      clearTimeout(game.actingUserTimer);
+      try {
+        game.bet(token, chips);
+      } catch {
+        return false;
+      }
+    }
+    return true;
+  };
 }
 
 function summarise(label: string, telemetry: ReturnType<typeof getLibraryTelemetry>) {
@@ -231,23 +305,36 @@ async function main() {
   const restoreTimers = compressGameTimers();
 
   try {
+    for (const scenario of ["S1", "S2", "S3"] as const) {
+      resetLibraryTelemetry();
+      const forced = await runHeadsUp(Math.max(20, Math.round(HANDS / 4)), scenario);
+      const telemetry = getLibraryTelemetry();
+      summarise(
+        `PART A1 — heads-up, preflop forced to ${scenario}, ${forced.outcomes.length} hands`,
+        telemetry
+      );
+      console.log("  (stacks pinned to the solved depth each hand; chip totals not meaningful here)");
+      if (scenario === "S1") reportComparisons(telemetry, 8);
+    }
+
     resetLibraryTelemetry();
     const hu = await runHeadsUp(HANDS);
     const huTelemetry = getLibraryTelemetry();
-    summarise(`PART A — heads-up (blind vs blind), ${hu.outcomes.length} hands`, huTelemetry);
-    reportComparisons(huTelemetry);
+    summarise(`PART A2 — heads-up, bots choose their own line, ${hu.outcomes.length} hands`, huTelemetry);
+    const huBalance = chipsVersusBuyIns(hu.room);
     console.log(
-      `  chip conservation: ${hu.startingChips} -> ${hu.endingChips} ` +
-        `(${hu.startingChips === hu.endingChips ? "OK" : "MISMATCH"})`
+      `  chips vs buy-ins : ${huBalance.chips} / ${huBalance.buyIn} ` +
+        `(${huBalance.chips === huBalance.buyIn ? "balanced" : "MISMATCH"})`
     );
 
     resetLibraryTelemetry();
     const six = await runSixMax(HANDS);
     const sixTelemetry = getLibraryTelemetry();
     summarise(`PART B — organic 6-max, ${six.outcomes.length} hands`, sixTelemetry);
+    const sixBalance = chipsVersusBuyIns(six.room);
     console.log(
-      `  chip conservation: ${six.startingChips} -> ${six.endingChips} ` +
-        `(${six.startingChips === six.endingChips ? "OK" : "MISMATCH"})`
+      `  chips vs buy-ins : ${sixBalance.chips} / ${sixBalance.buyIn} ` +
+        `(${sixBalance.chips === sixBalance.buyIn ? "balanced" : "MISMATCH"})`
     );
     const streets = six.outcomes.reduce((acc: Record<number, number>, o) => {
       acc[o.reachedStreet] = (acc[o.reachedStreet] || 0) + 1;

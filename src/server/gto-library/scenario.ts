@@ -13,7 +13,6 @@ export type RejectReason =
   | "river-not-in-library"
   | "not-heads-up-table"
   | "not-two-players"
-  | "not-blind-vs-blind"
   | "preflop-line-unsupported"
   | "pot-out-of-tolerance"
   | "stack-out-of-tolerance"
@@ -102,14 +101,6 @@ export function matchScenario(
   // Seat order puts the small blind at index 0 and the big blind at index 1.
   const sb = sortedUsers[0];
   const bb = sortedUsers[1];
-  if (!live.includes(sb) || !live.includes(bb)) {
-    return {
-      ok: false,
-      reason: "not-blind-vs-blind",
-      detail: `live=${live.map((t) => sortedUsers.indexOf(t)).join(",")}`,
-    };
-  }
-
   const preflop: PreflopStep[] = request.actionHistory
     .filter((entry) => entry.round === 0 && (entry.token === sb || entry.token === bb))
     .map((entry) => ({
@@ -128,10 +119,13 @@ export function matchScenario(
   }
 
   const meta = metas[line.scenario];
-  const potBb =
-    sortedUsers.reduce((total, token) => total + (players[token]?.totalBets || 0), 0) / bbChips;
+  // Both figures describe the table as the flop is dealt, which is what the
+  // scenario was solved at. Measuring the *current* pot would grow with every
+  // postflop bet and push turn decisions out of tolerance for no good reason.
+  const contributions = preflopContributions(request);
+  const potBb = live.reduce((total, token) => total + (contributions[token] || 0), 0) / bbChips;
   const effectiveStackBb =
-    Math.min(...live.map((token) => players[token].stack - players[token].totalBets)) / bbChips;
+    Math.min(...live.map((token) => players[token].stack - (contributions[token] || 0))) / bbChips;
 
   if (!withinTolerance(potBb, meta.starting_pot_bb, POT_TOLERANCE)) {
     return {
@@ -164,6 +158,21 @@ export function matchScenario(
     expectedPlayer: actingToken === bb ? "OOP" : "IP",
     observed: { potBb, effectiveStackBb, openBb: line.openBb },
   };
+}
+
+/**
+ * What each player put in before the flop. Recorded amounts are street totals
+ * and already include the posted blind, so the last preflop entry for a player
+ * is their whole preflop contribution.
+ */
+function preflopContributions(request: BotStrategyRequest): Record<string, number> {
+  const contributions: Record<string, number> = {};
+  request.actionHistory
+    .filter((entry) => entry.round === 0)
+    .forEach((entry) => {
+      if (typeof entry.amount === "number") contributions[entry.token] = entry.amount;
+    });
+  return contributions;
 }
 
 /**

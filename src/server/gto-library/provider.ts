@@ -1,4 +1,10 @@
 import { CurrentGtoStrategyProvider } from "../bot/gto-strategy-provider";
+import { buildPostflopAdvice } from "../../gto/postflop/from-game-state";
+import type {
+  PostflopAdvice,
+  PostflopActionDistribution,
+  PostflopAction,
+} from "../../gto/postflop/types";
 import type {
   BotAction,
   BotStrategyChoice,
@@ -154,6 +160,7 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
       choices,
       fallbackAction: best.action,
       source: `${this.id}:${match.scenario}`,
+      advice: buildLibraryAdvice(request, match, response, choices),
       diagnostics: {
         scenario: match.scenario,
         realFlop: match.flop,
@@ -173,6 +180,80 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
       },
     };
   }
+}
+
+/**
+ * Build the strategy snapshot that hand replay renders.
+ *
+ * The heuristic engine already derives the board texture, equities and range
+ * reads for the same spot, so that scaffold is reused and only the strategy
+ * itself is replaced by the solved frequencies. Without this, a library-served
+ * decision would show an empty card in review — which is half of what the
+ * library is for.
+ */
+function buildLibraryAdvice(
+  request: BotStrategyRequest,
+  match: { scenario: ScenarioId; flop: string; expectedPlayer: "OOP" | "IP" },
+  response: { actions?: string[]; freqs?: number[]; canon_flop?: string; exact_face?: boolean },
+  choices: BotStrategyChoice[]
+): PostflopAdvice | undefined {
+  const scaffold = buildPostflopAdvice({
+    round: request.round,
+    sortedUsers: request.sortedUsers,
+    players: request.players,
+    boardCards: request.boardCards,
+    bbChips: request.bbChips,
+    actingToken: request.actingToken,
+    actionHistory: request.actionHistory,
+    heroPositionLabel: request.heroPositionLabel,
+  });
+  if (!scaffold) return undefined;
+
+  const distribution: PostflopActionDistribution = {
+    fold: 0,
+    check: 0,
+    call: 0,
+    bet: 0,
+    raise: 0,
+    allin: 0,
+  };
+  choices.forEach((choice) => {
+    distribution[choice.action as keyof PostflopActionDistribution] +=
+      choice.probability * 100;
+  });
+
+  const best = choices.reduce((a, b) => (b.probability > a.probability ? b : a));
+  // The distribution has one slot per action, but a solved strategy mixes
+  // several bet sizes at one node; keep the per-size split as a note so review
+  // does not silently lose it.
+  const sizeBreakdown = (response.actions || [])
+    .map((label, index) => `${label} ${(((response.freqs || [])[index] || 0) * 100).toFixed(1)}%`)
+    .join(" / ");
+
+  return {
+    ...scaffold,
+    heroPosition: match.expectedPlayer,
+    actionDistribution: distribution,
+    recommended: best.action as PostflopAction,
+    recommendedSizeChips: best.sizeChips,
+    recommendedSizeBB:
+      best.sizeChips !== undefined ? best.sizeChips / request.bbChips : undefined,
+    dataSource: `gto-library-v1 ${match.scenario}`,
+    trust: "solved",
+    notes: [
+      `预计算解 ${match.scenario}（${match.flop} → 同构类 ${response.canon_flop}）`,
+      `求解器频率：${sizeBreakdown}`,
+      ...scaffold.notes,
+    ],
+    limitations: [
+      ...(response.exact_face === false ? ["牌面用了聚类代表面，策略为近似"] : []),
+      "河牌不在库内，该街会回落到启发式引擎",
+      ...scaffold.limitations,
+    ],
+    reasoning:
+      `此决策点由 V1 预计算库直接给出（剧本 ${match.scenario}，` +
+      `可利用度 ≤ 0.5% 底池），非启发式估计。`,
+  };
 }
 
 /**
