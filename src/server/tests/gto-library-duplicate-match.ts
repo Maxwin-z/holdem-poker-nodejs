@@ -28,6 +28,8 @@ import { LibraryStrategyProvider } from "../gto-library/provider";
 import { getLibraryTelemetry, resetLibraryTelemetry } from "../gto-library/telemetry";
 
 const PAIRS = Number(process.argv[2] || 400);
+/** Shift this to draw an independent block of deals and replicate a result. */
+const SEED_BASE = Number(process.env.MATCH_SEED_BASE || 1_000_003);
 const SMALL_BLIND = 10;
 const BB = SMALL_BLIND * 2;
 const BUY_IN = SMALL_BLIND * 200; // 100bb
@@ -46,6 +48,27 @@ function mulberry32(seed: number) {
     let t = Math.imul(a ^ (a >>> 15), 1 | a);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Nothing may fire on a timer while a deal is being stepped by hand.
+ *
+ * The table schedules real work behind timers — bot thinking, street changes,
+ * and the 650ms all-bot runout pick. Library queries cost real wall-clock time
+ * (a cold tree is ~40ms), so those timers can fire in the orientation that
+ * queried and not in the other, and the pair stops being a pair. Making them
+ * inert is what keeps the control group at exactly zero.
+ */
+function freezeTimers() {
+  const originalSet = global.setTimeout;
+  const originalClear = global.clearTimeout;
+  let handle = 0;
+  (global as any).setTimeout = () => ({ id: ++handle, unref() {}, ref() {} });
+  (global as any).clearTimeout = () => {};
+  return () => {
+    (global as any).setTimeout = originalSet;
+    (global as any).clearTimeout = originalClear;
   };
 }
 
@@ -229,6 +252,7 @@ async function main() {
 
   const incumbent = new CurrentGtoStrategyProvider();
   const library = new LibraryStrategyProvider(client, incumbent, false);
+  const thawTimers = freezeTimers();
 
   console.log(
     `\n重复对局：六人桌 BTN 开池 2.5bb / BB 跟注，翻后 库 vs 现网模型\n` +
@@ -238,11 +262,16 @@ async function main() {
   const paired: number[] = [];
   const pairedServed: number[] = [];
   const pairedUnserved: number[] = [];
+  // Split by seat: the library reaches the button far more often than the
+  // blind (S1's in-position range is 830 combos against the blind's 651), so
+  // the two seats can genuinely differ in whether borrowing pays.
+  const buttonEdges: number[] = [];
+  const blindEdges: number[] = [];
   let served = 0;
   let discarded = 0;
 
   for (let i = 0; i < PAIRS; i += 1) {
-    const seed = 1_000_003 + i * 7919;
+    const seed = SEED_BASE + i * 7919;
     resetLibraryTelemetry();
     const onButton = await playDeal(seed, true, library, incumbent);
     const servedA = onButton?.servedByLibrary ?? false;
@@ -265,6 +294,8 @@ async function main() {
     const edgeInBlind = onBlind.bbBb - onButton.bbBb;
     const diff = (edgeOnButton + edgeInBlind) / 2;
     paired.push(diff);
+    if (servedA) buttonEdges.push(edgeOnButton);
+    if (servedB) blindEdges.push(edgeInBlind);
     if (servedA || servedB) {
       pairedServed.push(diff);
       served += 1;
@@ -276,12 +307,16 @@ async function main() {
     }
   }
 
+  thawTimers();
   restoreRandom();
 
   console.log("\n结果（正数 = 库赢现网模型）:\n");
   summarise("全部牌对", paired);
   summarise("库实际接管的牌对", pairedServed);
   summarise("库未出手（对照组）", pairedUnserved);
+  console.log("");
+  summarise("库在按钮位（有位置）", buttonEdges);
+  summarise("库在大盲位（无位置）", blindEdges);
   console.log(
     `\n  库实际出手的牌对: ${served}/${paired.length} ` +
       `(${paired.length ? ((served / paired.length) * 100).toFixed(1) : "0"}%)  ` +
