@@ -10,7 +10,7 @@ import {
   send2user,
 } from "../api/ws";
 import { BOT_NAMES } from "../bot/names";
-import type { BotStyle, BotStyleSelection } from "../bot/types";
+import type { BotEngine, BotStyle, BotStyleSelection } from "../bot/types";
 import { scheduleGameStateFlush } from "../persistence";
 
 type UserMap = {
@@ -370,7 +370,11 @@ export function userRequestGtoAdvice(token: Token) {
   }
 }
 
-export function addBot(token: Token, selection: BotStyleSelection = "standard") {
+export function addBot(
+  token: Token,
+  selection: BotStyleSelection = "standard",
+  engine: BotEngine = "model"
+) {
   const room = ownerRoom(token);
   const usedNames = new Set(room.users.map((userToken) => userMap[userToken].name));
   const availableNames = BOT_NAMES.filter((name) => !usedNames.has(name));
@@ -382,6 +386,7 @@ export function addBot(token: Token, selection: BotStyleSelection = "standard") 
   bot.isBot = true;
   bot.botStyleSelection = selection;
   bot.botStyle = resolveBotStyle(selection);
+  bot.botEngine = engine;
   bot.isOffline = false;
   userMap[botToken] = bot;
   try {

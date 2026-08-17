@@ -3,6 +3,12 @@ import type { PreflopAdvice } from "../../gto/preflop/types";
 import type { PostflopAdvice } from "../../gto/postflop/types";
 
 export type BotStyle = "standard" | "tight" | "loose";
+/**
+ * Which brain a bot plays with. `gto` reads the precomputed solve library
+ * where the spot is covered and falls through to `model` everywhere else,
+ * so the two are layers rather than alternatives.
+ */
+export type BotEngine = "gto" | "model";
 export type BotStyleSelection = BotStyle | "random";
 export type BotAction =
   | "fold"

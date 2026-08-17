@@ -384,8 +384,11 @@ export function ws_requestGtoAdvice() {
   send2server({ action: ActionType.GTO_ADVICE });
 }
 
-export function ws_addBot(style: "random" | "standard" | "tight" | "loose") {
-  send2server({ action: ActionType.ADD_BOT, style });
+export function ws_addBot(
+  style: "random" | "standard" | "tight" | "loose",
+  engine: "gto" | "model" = "model"
+) {
+  send2server({ action: ActionType.ADD_BOT, style, engine });
 }
 
 export function ws_removeBot(botId: string) {

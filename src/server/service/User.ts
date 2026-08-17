@@ -1,6 +1,6 @@
 import { roomMap, userEnterRoom, userLeaveRoom } from ".";
 import { Card } from "../../ApiType";
-import type { BotStyle, BotStyleSelection } from "../bot/types";
+import type { BotEngine, BotStyle, BotStyleSelection } from "../bot/types";
 import { PokerWebSocket } from "../api/ws";
 import Room, { RoomID } from "./Room";
 import { scheduleGameStateFlush } from "../persistence";
@@ -35,6 +35,8 @@ class User {
   isBot: boolean = false;
   botStyleSelection: BotStyleSelection = "standard";
   botStyle: BotStyle = "standard";
+  /** Legacy distilled model by default; the solve library is opt-in per bot. */
+  botEngine: BotEngine = "model";
   pendingBotRemoval: boolean = false;
   needAction: boolean = false; // act each round
   actionName: string = "";

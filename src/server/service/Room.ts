@@ -1132,7 +1132,7 @@ export class Game {
     const user = userMap[token];
     if (!user?.isBot || !user.isActing || this.isSettling) return;
     const request = this.buildBotStrategyRequest(token);
-    const result = await getBotStrategyProvider().decide(request);
+    const result = await getBotStrategyProvider(user.botEngine).decide(request);
     if (!user.isActing || this.isSettling) return;
     if (!result) {
       this.performSafeBotFallback(token, "no-strategy-result");

@@ -25,7 +25,9 @@ export function installGtoLibraryProvider(): boolean {
     );
     return false;
   }
-  setBotStrategyProvider(new LibraryStrategyProvider(getGtoLibraryClient()));
-  console.log(`[gto-library] bots now query the V1 library at ${libDir}`);
+  // Only the `gto` engine: `model` bots must keep playing the distilled net,
+  // otherwise a table cannot actually compare the two.
+  setBotStrategyProvider(new LibraryStrategyProvider(getGtoLibraryClient()), "gto");
+  console.log(`[gto-library] GTO bots now query the V1 library at ${libDir}`);
   return true;
 }

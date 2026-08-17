@@ -212,7 +212,7 @@ function handle(ws: PokerWebSocket, data: ActionBase) {
       userRequestGtoAdvice(token);
       break;
     case ActionType.ADD_BOT:
-      addBot(token, data.style);
+      addBot(token, data.style, data.engine);
       break;
     case ActionType.REMOVE_BOT:
       removeBot(token, data.botId);
