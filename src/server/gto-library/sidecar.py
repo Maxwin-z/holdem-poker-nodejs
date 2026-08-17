@@ -127,6 +127,26 @@ class Sidecar:
         r["query_hand"] = hand
         return r
 
+    def combos(self, req):
+        """哪些手牌能到达这个剧本 —— 返回的是**真实花色**的组合。
+
+        库里的组合表是规范形的，所以要用置换的逆映射回真实花色。
+        发牌时按这个范围抽牌，才不会大量落到范围外（LIBRARY_V1 §4.2）。
+        """
+        flop, scenario = req["flop"], req["scenario"]
+        canon, perm = canon_with_perm(flop)
+        tree, _, _ = self.lib.load(canon, scenario)
+        if tree is None:
+            raise ValueError(f"{flop} / {scenario} 不在库里")
+        inverse = [0] * 4
+        for original, mapped in enumerate(perm):
+            inverse[mapped] = original
+        to_real = lambda c: apply_perm_hand(c, inverse)
+        return {
+            "oop": [to_real(c) for c in tree.combos[0]],
+            "ip": [to_real(c) for c in tree.combos[1]],
+        }
+
     def handle(self, req):
         op = req.get("op", "query")
         if op == "ping":
@@ -135,6 +155,8 @@ class Sidecar:
             return {"ok": True, "meta": self.scenario_meta(req["scenario"])}
         if op == "stats":
             return {"ok": True, "stats": dict(self.stats)}
+        if op == "combos":
+            return {"ok": True, **self.combos(req)}
         if op == "query":
             self.stats["queries"] += 1
             r = self.query(req)

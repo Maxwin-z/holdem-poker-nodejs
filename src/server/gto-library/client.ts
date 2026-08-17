@@ -207,6 +207,22 @@ export class GtoLibraryClient {
     return response.ok && response.meta ? response.meta : null;
   }
 
+  /**
+   * Which hands reach this scenario, in the real suits of the flop given.
+   * Dealing from these instead of from the full deck is what stops most spots
+   * falling outside the solved ranges (LIBRARY_V1 §4.2).
+   */
+  async combos(
+    flop: string,
+    scenario: string
+  ): Promise<{ oop: string[]; ip: string[] } | null> {
+    const response = (await this.send({ op: "combos", flop, scenario })) as
+      LibraryQueryResponse & { oop?: string[]; ip?: string[] };
+    return response.ok && response.oop && response.ip
+      ? { oop: response.oop, ip: response.ip }
+      : null;
+  }
+
   shutdown() {
     this.pending.forEach((p) => nativeClearTimeout(p.timer));
     this.pending.clear();

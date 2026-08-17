@@ -117,8 +117,13 @@ S2  4dAs4s  持 9d9h         IP 转牌
 - 库会**慢打**（两对只下注 54%），启发式几乎必下。
 - 库的频率是解出来的（可利用度 ≤ 0.5% 底池），启发式是牌力估计。
 
-复盘侧：命中库的决策现在带 `trust=solved`、`dataSource=gto-library-v1 S1`，
-卡片里能看到逐尺寸的求解频率；未命中的仍标启发式，两者可区分。
+复盘侧已**端到端验证**（`gto-library-replay.test.ts`）：真人 + 机器人的两人桌打一手 S1，
+机器人的翻牌决策落库后读回来，带 `trust=solved`、`dataSource=gto-library-v1 S1`，
+notes 里保留逐尺寸频率（动作分布每个动作只有一个槽位，装不下同节点的两个下注尺寸），
+分布归一到 100。未命中的决策仍标启发式，两者在复盘里可区分。
+
+> 这条一开始差点漏掉：复盘只在「恰好一个真人 + 至少一个机器人」的桌子上录制，
+> 而机器人对局模拟全是机器人，永远走不到这条路径 —— 代码能编译不等于这条链路跑过。
 
 ---
 
@@ -183,6 +188,8 @@ p95 的 38ms 是**冷加载**：换一个翻牌面要读 24MB 的 .gtof 并解�
 1. **陪练开两人桌，不要开六人桌。** 六人桌覆盖率结构性为 0，V1 在那儿帮不上忙。
 2. **发牌按翻前范围抽。** 这是当前最大的单项损耗（S1 损掉 37%，S2 损掉 91%，S3 全损）。
    §4.2 已经指出来了。补完之后 S1 翻牌/转牌覆盖率接近 100%。
+   积木已经备好：边车的 `combos` 操作会按**真实花色**返回某牌面某剧本的到达范围，
+   TS 侧是 `client.combos(flop, scenario)`。复盘测试就是用它把机器人的手牌钉进范围的。
 3. **S2/S3 只适合做定向训练场景**，不适合自由对局 —— 范围窄到随机发牌几乎打不到
    （S3 的 BB 只有 10 个组合）。
 4. **河牌仍是空缺**（§5.1），目前整条街回落启发式，复盘里会标出来。
@@ -193,12 +200,12 @@ p95 的 38ms 是**冷加载**：换一个翻牌面要读 24MB 的 .gtof 并解�
 ## 8. 怎么复现
 
 ```bash
-npx ts-node src/server/tests/gto-library-sim.ts 60
-./node_modules/mocha/bin/mocha -r ts-node/register src/server/tests/gto-library.test.ts
+npm run sim:gto-library 60     # 机器人对局 + 覆盖率统计
+npm run test:gto-library       # 单元 + 边车 + 复盘回环
 ```
 
 原有测试套件全绿：`gto` 77、`bot` 12、`ai-replay` 16、`room.user` 36、`overtime` 13、
-`player-analytics` 10。新增 `gto-library` 14 项、`heads-up-order` 2 项。
+`player-analytics` 10。新增 `gto-library` 14 项、`gto-library-replay` 1 项、`heads-up-order` 2 项。
 
 两点如实说明：
 

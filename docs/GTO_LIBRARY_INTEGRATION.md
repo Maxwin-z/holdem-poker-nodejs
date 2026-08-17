@@ -32,6 +32,9 @@ src/server/gto-library/
   telemetry.ts   命中/未命中计数，未命中都带原因
 ```
 
+边车除 `query` 外还有 `combos` —— 按**真实花色**返回某牌面某剧本的到达范围
+（TS 侧 `client.combos(flop, scenario)`）。按范围发牌要用它，见报告 §7.2。
+
 接入点只有一个：`Room.performBotAction` 里的 `getBotStrategyProvider().decide()`，本来就是 async。
 
 ## 三个必须知道的坑
@@ -77,8 +80,8 @@ S2 是 `Bet(132)`、S3 是 `Bet(290)`。按百分比理解在 S2/S3 上会全错
 ## 验证
 
 ```bash
-npx ts-node src/server/tests/gto-library-sim.ts 60     # 机器人对局 + 覆盖率统计
-./node_modules/mocha/bin/mocha -r ts-node/register src/server/tests/gto-library.test.ts
+npm run sim:gto-library 60     # 机器人对局 + 覆盖率统计
+npm run test:gto-library       # 单元 + 边车 + 复盘回环
 ```
 
 结果见 `docs/GTO_LIBRARY_REPORT.md`。

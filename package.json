@@ -42,7 +42,7 @@
     "setup:cloudflare": "./deploy/deploy-cloudflare.sh setup",
     "dev:cloudflare": "./deploy/deploy-cloudflare.sh dev",
     "build:server": "tsc -p server.tsconfig.json && cp src/server/gto-library/sidecar.py dist/src/server/gto-library/sidecar.py",
-    "test:gto-library": "./node_modules/mocha/bin/mocha --exit -r ts-node/register ./src/server/tests/gto-library.test.ts ./src/server/tests/heads-up-order.test.ts",
+    "test:gto-library": "./node_modules/mocha/bin/mocha --exit -r ts-node/register ./src/server/tests/gto-library.test.ts ./src/server/tests/gto-library-replay.test.ts ./src/server/tests/heads-up-order.test.ts",
     "sim:gto-library": "npx ts-node ./src/server/tests/gto-library-sim.ts",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
