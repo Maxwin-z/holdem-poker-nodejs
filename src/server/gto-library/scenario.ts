@@ -25,8 +25,10 @@ export interface ScenarioMatch {
   flop: string;
   hand: string;
   history: Array<{ action: string } | { card: string }>;
-  /** BB acts first postflop, so the BB is OOP and the SB is IP. */
+  /** Which seat of the tree the acting player occupies. */
   expectedPlayer: "OOP" | "IP";
+  /** True when a larger table is being served from the two-handed solve. */
+  borrowed: boolean;
   observed: { potBb: number; effectiveStackBb: number; openBb: number };
 }
 
@@ -85,7 +87,7 @@ export function matchScenario(
   // The trees are range-bound to those positions (the out-of-position node
   // holds the caller's 651 combos, not the opener's), so a six-max pot is a
   // different game and not something to serve by swapping the seats over.
-  if (sortedUsers.length !== 2) {
+  if (sortedUsers.length !== 2 && !allowPositionalBorrow()) {
     return {
       ok: false,
       reason: "not-heads-up-table",
@@ -98,23 +100,31 @@ export function matchScenario(
     return { ok: false, reason: "not-two-players", detail: `${live.length} live` };
   }
 
-  // Seat order puts the small blind at index 0 and the big blind at index 1.
-  const sb = sortedUsers[0];
-  const bb = sortedUsers[1];
+  // The two seats still in the hand, in postflop order: whoever acts first is
+  // out of position. Two handed that is the big blind, because the small blind
+  // holds the button; at a larger table it is the seat closest to the button's
+  // left. This must mirror Game.firstToActPostflop exactly.
+  const postflopOrder =
+    sortedUsers.length === 2 ? [sortedUsers[1], sortedUsers[0]] : sortedUsers;
+  const liveOrdered = postflopOrder.filter((token) => !players[token]?.isFolded);
+  const oop = liveOrdered[0];
+  const ip = liveOrdered[1];
   const preflop: PreflopStep[] = request.actionHistory
-    .filter((entry) => entry.round === 0 && (entry.token === sb || entry.token === bb))
+    .filter((entry) => entry.round === 0 && (entry.token === oop || entry.token === ip))
     .map((entry) => ({
       token: entry.token,
       type: entry.type,
       amountBb: (entry.amount || 0) / bbChips,
     }));
 
-  const line = classifyPreflop(preflop, sb, bb);
+  const line = classifyPreflop(preflop, oop, ip);
   if (!line) {
     return {
       ok: false,
       reason: "preflop-line-unsupported",
-      detail: preflop.map((s) => `${s.token === sb ? "SB" : "BB"}:${s.type}@${s.amountBb.toFixed(2)}`).join(" "),
+      detail: preflop
+        .map((s) => `${s.token === oop ? "OOP" : "IP"}:${s.type}@${s.amountBb.toFixed(2)}`)
+        .join(" "),
     };
   }
 
@@ -123,7 +133,14 @@ export function matchScenario(
   // scenario was solved at. Measuring the *current* pot would grow with every
   // postflop bet and push turn decisions out of tolerance for no good reason.
   const contributions = preflopContributions(request);
-  const potBb = live.reduce((total, token) => total + (contributions[token] || 0), 0) / bbChips;
+  // Blinds that folded left their money behind. The trees model a two-handed
+  // pot with no dead money, so counting it is what surfaces the mismatch
+  // rather than hiding it: a folded small blind makes a 5bb pot into 5.5bb.
+  const deadChips = sortedUsers
+    .filter((token) => players[token]?.isFolded)
+    .reduce((total, token) => total + (players[token].totalBets || 0), 0);
+  const potBb =
+    (live.reduce((total, token) => total + (contributions[token] || 0), 0) + deadChips) / bbChips;
   const effectiveStackBb =
     Math.min(...live.map((token) => players[token].stack - (contributions[token] || 0))) / bbChips;
 
@@ -155,7 +172,8 @@ export function matchScenario(
     flop: cardsToString(boardCards.slice(0, 3)),
     hand: cardsToString(hero.slice(0, 2)),
     history,
-    expectedPlayer: actingToken === bb ? "OOP" : "IP",
+    expectedPlayer: actingToken === oop ? "OOP" : "IP",
+    borrowed: sortedUsers.length !== 2,
     observed: { potBb, effectiveStackBb, openBb: line.openBb },
   };
 }
@@ -176,24 +194,32 @@ function preflopContributions(request: BotStrategyRequest): Record<string, numbe
 }
 
 /**
- * Map the actual preflop betting to one of the three solved lines. Anything
- * else (limp pots, 5-bets, non-standard sizing) is explicitly not covered —
- * see LIBRARY_V1 §5.3 for why guessing here is harmful.
+ * Map the actual preflop betting to one of the three solved lines.
+ *
+ * The test is on **roles, not seats**. Each tree binds a betting role to a
+ * position: S1 puts the opener in position and the caller out of it, S2 puts
+ * the three-bettor out of position, S3 the four-bettor back in position. A pot
+ * matches only when the live seats hold those same roles — which is why a
+ * six-max blind-versus-blind pot never matches (there the opener acts first)
+ * while a button-versus-blind pot does.
+ *
+ * Anything else — limp pots, five-bets, non-standard sizing — is not covered.
+ * See LIBRARY_V1 §5.3 for why guessing here is harmful.
  */
 function classifyPreflop(
   steps: PreflopStep[],
-  sb: string,
-  bb: string
+  oop: string,
+  ip: string
 ): { scenario: ScenarioId; openBb: number } | null {
   const aggressive = (type: string) => type === "raise" || type === "bet" || type === "allin";
 
   if (steps.length === 2) {
     const [open, response] = steps;
     if (
-      open.token === sb &&
+      open.token === ip &&
       aggressive(open.type) &&
       inBand(open.amountBb, OPEN_BB) &&
-      response.token === bb &&
+      response.token === oop &&
       response.type === "call"
     ) {
       return { scenario: "S1", openBb: open.amountBb };
@@ -204,13 +230,13 @@ function classifyPreflop(
   if (steps.length === 3) {
     const [open, threeBet, response] = steps;
     if (
-      open.token === sb &&
+      open.token === ip &&
       aggressive(open.type) &&
       inBand(open.amountBb, OPEN_BB) &&
-      threeBet.token === bb &&
+      threeBet.token === oop &&
       aggressive(threeBet.type) &&
       inBand(threeBet.amountBb, THREE_BET_BB) &&
-      response.token === sb &&
+      response.token === ip &&
       response.type === "call"
     ) {
       return { scenario: "S2", openBb: open.amountBb };
@@ -221,16 +247,16 @@ function classifyPreflop(
   if (steps.length === 4) {
     const [open, threeBet, fourBet, response] = steps;
     if (
-      open.token === sb &&
+      open.token === ip &&
       aggressive(open.type) &&
       inBand(open.amountBb, OPEN_BB) &&
-      threeBet.token === bb &&
+      threeBet.token === oop &&
       aggressive(threeBet.type) &&
       inBand(threeBet.amountBb, THREE_BET_BB) &&
-      fourBet.token === sb &&
+      fourBet.token === ip &&
       aggressive(fourBet.type) &&
       inBand(fourBet.amountBb, FOUR_BET_BB) &&
-      response.token === bb &&
+      response.token === oop &&
       response.type === "call"
     ) {
       return { scenario: "S3", openBb: open.amountBb };
@@ -239,6 +265,16 @@ function classifyPreflop(
   }
 
   return null;
+}
+
+/**
+ * Serving a six-max pot from a two-handed solve keeps the positions and the pot
+ * type but not the ranges: a six-max button opens far tighter than a two-handed
+ * one, so the strategy is an approximation of unmeasured size. Off unless a run
+ * is explicitly measuring it.
+ */
+export function allowPositionalBorrow(): boolean {
+  return process.env.GTO_ALLOW_POSITIONAL_BORROW === "1";
 }
 
 /**

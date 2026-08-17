@@ -51,6 +51,7 @@ async function main() {
 
   const restore = compressTimers();
   const rows: Row[] = [];
+  let multiwayFlops = 0;
   let hands = 0;
   let recorded = -1;
   let guard = 0;
@@ -64,6 +65,7 @@ async function main() {
     if (game.round === 1 && recorded !== hands) {
       recorded = hands;
       const live = game.sortedUsers.filter((t) => !userMap[t].isFolded);
+      if (live.length > 2) multiwayFlops += 1;
       if (live.length === 2) {
         const preflop = game.actionHistory.filter((a) => a.round === 0);
         const raises = preflop.filter((a) => a.type === "raise" || a.type === "allin");
@@ -130,7 +132,12 @@ async function main() {
       && Math.abs(r.effBb - EFF[r.scenario!]) <= EFF[r.scenario!] * 0.15
   );
 
-  console.log(`\n六人桌 ${hands} 手，其中 ${rows.length} 手翻牌时只剩两人\n`);
+  const sawFlop = rows.length + multiwayFlops;
+  const ofAll = (n: number) => hands ? `${((n / hands) * 100).toFixed(1)}%` : "-";
+  console.log(`\n六人桌 ${hands} 手`);
+  console.log(`  翻前就结束            : ${hands - sawFlop} (${ofAll(hands - sawFlop)})`);
+  console.log(`  多人翻牌（3+ 人，永不可用）: ${multiwayFlops} (${ofAll(multiwayFlops)})`);
+  console.log(`  单挑翻牌              : ${rows.length} (${ofAll(rows.length)})  ← 唯一可能可用的\n`);
   console.log(`  与库同形（翻后先手的角色对得上）: ${shapeOk.length} (${pct(shapeOk.length)})`);
   console.log(`  位置对调（角色反了，不可借用）  : ${inverted.length} (${pct(inverted.length)})`);
   console.log(`  无对应剧本（limp / 5bet+）      : ${noScenario.length} (${pct(noScenario.length)})`);

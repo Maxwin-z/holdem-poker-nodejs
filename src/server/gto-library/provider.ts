@@ -159,10 +159,11 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
     return {
       choices,
       fallbackAction: best.action,
-      source: `${this.id}:${match.scenario}`,
+      source: `${this.id}:${match.scenario}${match.borrowed ? ":approx" : ""}`,
       advice: buildLibraryAdvice(request, match, response, choices),
       diagnostics: {
         scenario: match.scenario,
+        borrowedFromHeadsUp: match.borrowed,
         realFlop: match.flop,
         canonicalFlop: response.canon_flop,
         suitPermutation: response.perm,
@@ -193,7 +194,7 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
  */
 function buildLibraryAdvice(
   request: BotStrategyRequest,
-  match: { scenario: ScenarioId; flop: string; expectedPlayer: "OOP" | "IP" },
+  match: { scenario: ScenarioId; flop: string; expectedPlayer: "OOP" | "IP"; borrowed: boolean },
   response: { actions?: string[]; freqs?: number[]; canon_flop?: string; exact_face?: boolean },
   choices: BotStrategyChoice[]
 ): PostflopAdvice | undefined {
@@ -246,6 +247,9 @@ function buildLibraryAdvice(
       ...scaffold.notes,
     ],
     limitations: [
+      ...(match.borrowed
+        ? ["六人桌借用单挑解：位置与底池类型相同，但范围不同，策略为近似"]
+        : []),
       ...(response.exact_face === false ? ["牌面用了聚类代表面，策略为近似"] : []),
       "河牌不在库内，该街会回落到启发式引擎",
       ...scaffold.limitations,

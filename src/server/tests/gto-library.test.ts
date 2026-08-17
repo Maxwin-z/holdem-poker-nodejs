@@ -188,6 +188,80 @@ describe("gto-library scenario matcher", () => {
     if (!decision.ok) assert.equal(decision.reason, "stack-out-of-tolerance");
   });
 
+  describe("positional borrowing at a larger table", () => {
+    /** Six-max seats: [SB, BB, UTG, MP, CO, BTN]; everyone folds but two. */
+    function sixMax(
+      live: [string, string],
+      history: BotStrategyRequest["actionHistory"],
+      acting: string
+    ): BotStrategyRequest {
+      const tokens = ["sb", "bb", "utg", "mp", "co", "btn"];
+      const players: BotStrategyRequest["players"] = {};
+      tokens.forEach((token) => {
+        const inHand = live.includes(token);
+        players[token] = {
+          bet: 0,
+          // Folded blinds leave their post behind as dead money.
+          totalBets: inHand ? 5 : token === "sb" ? 1 : token === "bb" ? 2 : 0,
+          stack: 200,
+          isFolded: !inHand,
+          isAllIn: false,
+          hands: cards("Ah2h"),
+        };
+      });
+      return srpRequest({ sortedUsers: tokens, players, actionHistory: history, actingToken: acting });
+    }
+
+    beforeEach(() => { process.env.GTO_ALLOW_POSITIONAL_BORROW = "1"; });
+    afterEach(() => { delete process.env.GTO_ALLOW_POSITIONAL_BORROW; });
+
+    it("accepts button versus big blind: the opener has position, as in S1", () => {
+      // BB is first to act after the flop, so BB is OOP and BTN is IP —
+      // the same roles the S1 tree holds.
+      const decision = matchScenario(
+        sixMax(["bb", "btn"], [
+          { round: 0, type: "raise", token: "btn", amount: 5 },
+          { round: 0, type: "call", token: "bb", amount: 5 },
+        ], "bb"),
+        METAS
+      );
+      assert.isTrue(decision.ok, JSON.stringify(decision));
+      if (!decision.ok) return;
+      assert.equal(decision.scenario, "S1");
+      assert.equal(decision.expectedPlayer, "OOP");
+      assert.isTrue(decision.borrowed);
+      // The folded small blind's post is dead money the tree never modelled.
+      assert.closeTo(decision.observed.potBb, 5.5, 0.01);
+    });
+
+    it("still refuses the blind war, where the opener acts first", () => {
+      // SB opens and also leads after the flop, so the aggressor is OOP —
+      // a seat the trees have no range for, borrowing enabled or not.
+      const decision = matchScenario(
+        sixMax(["sb", "bb"], [
+          { round: 0, type: "raise", token: "sb", amount: 5 },
+          { round: 0, type: "call", token: "bb", amount: 5 },
+        ], "sb"),
+        METAS
+      );
+      assert.isFalse(decision.ok);
+      if (!decision.ok) assert.equal(decision.reason, "preflop-line-unsupported");
+    });
+
+    it("keeps a larger table out entirely when borrowing is off", () => {
+      delete process.env.GTO_ALLOW_POSITIONAL_BORROW;
+      const decision = matchScenario(
+        sixMax(["bb", "btn"], [
+          { round: 0, type: "raise", token: "btn", amount: 5 },
+          { round: 0, type: "call", token: "bb", amount: 5 },
+        ], "bb"),
+        METAS
+      );
+      assert.isFalse(decision.ok);
+      if (!decision.ok) assert.equal(decision.reason, "not-heads-up-table");
+    });
+  });
+
   it("refuses the same betting line at a six-max table", () => {
     // Identical preflop action, but the button is a third seat, so the small
     // blind leads after the flop and the two seats hold the opposite positions
