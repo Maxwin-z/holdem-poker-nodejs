@@ -283,7 +283,7 @@ function summarise(label: string, diffs: number[]) {
 }
 
 async function main() {
-  process.env.NODE_ENV = "test";
+  (process.env as Record<string, string>).NODE_ENV = "test";
   process.env.GTO_ALLOW_POSITIONAL_BORROW = "1";
 
   const client = getGtoLibraryClient();

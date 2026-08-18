@@ -282,7 +282,7 @@ function stats(diffs: number[]) {
 }
 
 async function main() {
-  process.env.NODE_ENV = "test";
+  (process.env as Record<string, string>).NODE_ENV = "test";
   process.env.GTO_ALLOW_POSITIONAL_BORROW = "1";
   if (!(await getGtoLibraryClient().meta("S1"))) {
     console.error("策略库不可用");

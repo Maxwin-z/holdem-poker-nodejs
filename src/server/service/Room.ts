@@ -1632,6 +1632,7 @@ export class Game {
           startingStack: this.replayStartingStacks[token] ?? player.stack,
           endingStack: player.stack,
           botStyle: player.isBot ? player.botStyle : undefined,
+          botEngine: player.isBot ? player.botEngine : undefined,
         };
       });
   }

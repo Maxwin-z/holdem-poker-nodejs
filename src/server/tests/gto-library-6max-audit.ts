@@ -38,7 +38,7 @@ interface Row {
 }
 
 async function main() {
-  process.env.NODE_ENV = "test";
+  (process.env as Record<string, string>).NODE_ENV = "test";
   Object.keys(userMap).forEach((k) => delete userMap[k]);
   Object.keys(roomMap).forEach((k) => delete roomMap[k]);
 

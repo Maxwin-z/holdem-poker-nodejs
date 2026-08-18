@@ -289,7 +289,7 @@ function reportComparisons(telemetry: ReturnType<typeof getLibraryTelemetry>, li
 }
 
 async function main() {
-  process.env.NODE_ENV = "test"; // keeps the persistence layer out of the loop
+  (process.env as Record<string, string>).NODE_ENV = "test"; // keeps the persistence layer out of the loop
   const client = getGtoLibraryClient();
   const meta = await client.meta("S1");
   if (!meta) {
