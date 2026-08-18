@@ -16,6 +16,7 @@ import {
   userReady,
   userRunItOut,
   userSetNextBuyIn,
+  setFixedDepth,
 } from "../service";
 import {
   detachPokerWebSocket,
@@ -1029,6 +1030,32 @@ describe("room fixed depth", () => {
     assert.equal(userMap[sb].stack, 200);
     assert.include(game.sortedUsers, sb);
     clearTimeout(game.actingUserTimer);
+  });
+
+  it("flips from the client action, and only for the room owner", () => {
+    const [room] = createGameWithUsers(2);
+    const owner = userMap["token-0"];
+    const guest = createUser("guest", "Guest", "");
+    userEnterRoom(guest.token, room.id);
+    clearTimeout(room.game.actingUserTimer);
+
+    const socket = (token: Token) =>
+      ({ token, name: userMap[token].name, send() {}, close() {} } as unknown as PokerWebSocket);
+    const flip = (token: Token, enabled: boolean) =>
+      handlePokerWebSocketMessage(
+        socket(token),
+        JSON.stringify({ action: ActionType.SET_FIXED_DEPTH, enabled })
+      );
+
+    // A switch nobody can reach is a switch that does not exist: this covers
+    // the ActionType → handler → room-flag hop, not just the server helper.
+    flip(owner.token, true);
+    assert.isTrue(room.fixedDepth);
+    flip(owner.token, false);
+    assert.isFalse(room.fixedDepth);
+
+    assert.throws(() => setFixedDepth(guest.token, true), /只有房主/);
+    assert.isFalse(room.fixedDepth);
   });
 
   it("leaves stacks running when it is off", () => {
