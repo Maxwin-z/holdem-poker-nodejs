@@ -260,6 +260,7 @@ export function RoomUiPreview() {
       minBuyIn: 4000,
       maxBuyIn: 186400,
       botAutoReveal: false,
+      fixedDepth: false,
       users,
     };
     const game: SimpleGame = {

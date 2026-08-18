@@ -10,6 +10,7 @@ import {
   ws_addBot,
   ws_removeBot,
   ws_setBotAutoReveal,
+  ws_setFixedDepth,
 } from "../../app/websocket";
 import { useAppSelector } from "../../app/hooks";
 import { selectRoom } from "./roomSlice";
@@ -109,6 +110,21 @@ export function BotManager() {
             checked={Boolean(room?.botAutoReveal)}
             disabled={bots.length === 0 && !room?.botAutoReveal}
             onChange={(checked) => ws_setBotAutoReveal(checked)}
+          />
+        </div>
+        <div className="live-bot-manager__reveal">
+          <div className="live-bot-manager__reveal-copy">
+            <strong>固定深度（陪练）</strong>
+            <small>
+              开启后，每手结算完把所有人的筹码重置回买入深度。预计算策略库是在固定
+              深度上解的，筹码一漂移就查不到解——实测 60 手，累计筹码 0/228 次可查，
+              每手重置 19/230。
+            </small>
+          </div>
+          <Switch
+            aria-label="固定深度"
+            checked={Boolean(room?.fixedDepth)}
+            onChange={(checked) => ws_setFixedDepth(checked)}
           />
         </div>
         <div className="live-bot-manager__list">

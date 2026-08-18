@@ -20,6 +20,7 @@ npm run watch-server
 | `GTO_LIBRARY_DIR` | `/Volumes/mxSSD/gto-library/v1` | 库路径 |
 | `GTO_PIPELINE_SCRIPTS` | `~/workspace/gto-trainer/pipeline/scripts` | 复用 `bot.py` 读取器 |
 | `GTO_LIBRARY_ENABLED` | `1` | 设 `0` 强制走原引擎 |
+| `GTO_ALLOW_POSITIONAL_BORROW` | `1`（默认开） | 设 `0` 关掉非两人桌的同形底池借用 |
 
 ## 结构
 
@@ -35,7 +36,15 @@ src/server/gto-library/
 边车除 `query` 外还有 `combos` —— 按**真实花色**返回某牌面某剧本的到达范围
 （TS 侧 `client.combos(flop, scenario)`）。按范围发牌要用它，见报告 §7.2。
 
-接入点只有一个：`Room.performBotAction` 里的 `getBotStrategyProvider().decide()`，本来就是 async。
+接入点有两个，都是 async：
+
+- **机器人**：`Room.performBotAction` → `getBotStrategyProvider(engine).decide()`
+- **人类的建议**：`Room.publishGtoAdvice` → `provider.adviceFor()`（未命中即回落启发式）
+
+第二个是后补的。原来只有机器人查库，同一个牌面、同一副范围，机器人拿到的是解、
+**坐在旁边的人拿到的是启发式估计** —— 而复盘是拿「当时发布的建议」去评判人的决策的，
+所以那条链路上人类的手牌永远不可能标成 `trust=solved`。`gto-library-replay.test.ts`
+里两条用例分别钉住机器人侧和人类侧。
 
 ## 三个必须知道的坑
 
@@ -78,9 +87,18 @@ S2 是 `Bet(132)`、S3 是 `Bet(290)`。按百分比理解在 S2/S3 上会全错
 
 ### 六人桌借用模式
 
-置 `GTO_ALLOW_POSITIONAL_BORROW=1` 可放开非两人桌的同形底池。**默认关闭。**
-打开后位置和底池类型仍严格匹配，只有**范围**是近似的（单挑按钮开池远宽于六人桌按钮），
-命中时 `source` 标 `:approx`，复盘里标「范围不同，策略为近似」。
+非两人桌的同形底池默认放行（`GTO_ALLOW_POSITIONAL_BORROW=0` 关掉）。
+位置和底池类型仍严格匹配，只有**范围**是近似的（单挑按钮开池远宽于六人桌按钮），
+命中时 `source` 标 `:approx`，`trust` 标 `solved-approx`，复盘里标「范围不同，策略为近似」。
+
+**默认从关改成开，是因为这个近似后来被量出来了，不再是「不知道多大」**：
+
+- 重复对局 9000 对 `BTN 开池 / BB 跟注`：借用解在它接管的底池里 **+25.7 bb/100**
+  （CI [+4.8, +46.7]），无位置的那一侧 +48.4
+- 范围重合度（`gto-library-range-overlap.ts`）：IP 87.6% / OOP 87.4%，
+  即 **76.6%** 的这类底池两侧手牌都落在库的范围内
+
+代价仍然在：范围是别的局面的。所以标签一条都没松 —— 借用来的解永远不叫 `solved`。
 
 用 `gto-library-6max-audit.ts` 量过这条路能拿到多少：
 
@@ -97,6 +115,27 @@ S2 是 `Bet(132)`、S3 是 `Bet(290)`。按百分比理解在 S2/S3 上会全错
 **这三个比例取决于机器人的翻前倾向，不是六人桌的固有属性** —— 真人跛入和打多人底池
 的频率高得多，多人翻牌那一栏会明显变大。
 
+### 固定深度（陪练桌）
+
+房间开关 `room.fixedDepth`（机器人管理面板里的「固定深度（陪练）」，
+`ActionType.SET_FIXED_DEPTH`）。开启后每手结算完把所有人的筹码重置回买入深度，
+下一手从同一个深度开牌。
+
+**这个开关直接决定库用不用得上**，不是体验偏好：树是在固定深度上解的
+（S1 = 5bb 底池 / 97.5bb 后手），SPR 闸门只放行 ±10%，而现金桌打法下赢家越叠越高、
+输家补码，几手之内就漂出覆盖范围。六人桌 200 手实测：
+
+| 打法 | 翻后决策点 | 库服务 | 翻后接管率 |
+|---|---|---|---|
+| 现金桌（筹码累计） | 281 | 15 | **5.3%** |
+| 陪练桌（每手重置） | 333 | 120 | **36.0%** |
+
+现金桌那一列里 `stack-out-of-tolerance` 是第二大拒绝原因（77 次）；陪练桌上它**整条消失**。
+
+重置走的是 `nextBuyIn` 那条既有记账（`buyIn` 同步调整），不是直接写 `stack` ——
+否则每手开局的「筹码 vs 买入」平账检查会立刻拒绝发牌。顺带的效果是被打光的玩家
+不会被罚下：那条判定只把「没有待生效带入」的玩家标成休息。
+
 ## 顺带修的引擎缺陷
 
 两人桌的小盲就是庄家：翻前先说话，翻后**最后**说话。引擎原来在所有桌型上都让
@@ -107,8 +146,9 @@ S2 是 `Bet(132)`、S3 是 `Bet(290)`。按百分比理解在 S2/S3 上会全错
 ## 验证
 
 ```bash
-npm run sim:gto-library 60     # 机器人对局 + 覆盖率统计
-npm run test:gto-library       # 单元 + 边车 + 复盘回环
+npm run sim:gto-library 60       # 机器人对局 + 覆盖率统计
+npm run test:gto-library         # 单元 + 边车 + 复盘回环（含人类建议那条）
+npm run sim:gto-coverage 200     # 六人桌接管率：现金桌 vs 陪练桌
 ```
 
 结果见 `docs/GTO_LIBRARY_REPORT.md`。

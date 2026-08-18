@@ -13,8 +13,13 @@ import type {
   BotStrategyResult,
 } from "../bot/types";
 import { solverChipsToGameChips } from "./cards";
-import { getGtoLibraryClient, GtoLibraryClient, ScenarioMeta } from "./client";
-import { matchScenario, ScenarioId } from "./scenario";
+import {
+  getGtoLibraryClient,
+  GtoLibraryClient,
+  LibraryQueryResponse,
+  ScenarioMeta,
+} from "./client";
+import { matchScenario, ScenarioId, ScenarioMatch } from "./scenario";
 import { getLibraryTelemetry } from "./telemetry";
 
 const SCENARIOS: ScenarioId[] = ["S1", "S2", "S3"];
@@ -64,69 +69,9 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
   }
 
   async decide(request: BotStrategyRequest): Promise<BotStrategyResult | null> {
-    const telemetry = getLibraryTelemetry();
-
-    const metas = await this.loadMetas();
-    if (!metas) return this.fallback.decide(request);
-
-    const match = matchScenario(request, metas);
-    if (!match.ok) {
-      telemetry.recordMiss(match.reason);
-      return this.fallback.decide(request);
-    }
-
-    const response = await this.client.query({
-      flop: match.flop,
-      scenario: match.scenario,
-      hand: match.hand,
-      history: match.history,
-    });
-
-    if (!response.ok || !response.actions || !response.freqs) {
-      telemetry.recordQueryFailure(response.error || "unknown");
-      return this.fallback.decide(request);
-    }
-
-    // A player mismatch means our replayed history diverged from the tree —
-    // trusting the frequencies at that point would be reading another seat's
-    // strategy, so treat it as a miss rather than a warning.
-    if (response.player && response.player !== match.expectedPlayer) {
-      telemetry.playerMismatches += 1;
-      telemetry.recordQueryFailure("player-mismatch");
-      if (process.env.GTO_DEBUG_MISMATCH === "1") {
-        console.warn(
-          "[gto-library] seat desync",
-          JSON.stringify({
-            scenario: match.scenario,
-            expected: match.expectedPlayer,
-            treeSays: response.player,
-            actingSeat: request.sortedUsers.indexOf(request.actingToken),
-            seats: request.sortedUsers.length,
-            round: request.round,
-            history: match.history,
-            node: response.node,
-          })
-        );
-      }
-      return this.fallback.decide(request);
-    }
-
-    const meta = metas[match.scenario];
-    const choices = response.actions.map((label, index) =>
-      toBotChoice(label, response.freqs![index], request.bbChips, meta.chips_per_bb)
-    );
-
-    telemetry.recordHit(match.scenario);
-    if (response.exact_face) telemetry.exactFace += 1;
-    else telemetry.approximateFace += 1;
-    if (response.translated && response.translated.length > 0) {
-      telemetry.translatedActions += response.translated.length;
-    }
-    if (typeof response.latency_ms === "number") {
-      telemetry.latenciesMs.push(response.latency_ms);
-    }
-    telemetry.observedPots.push(match.observed.potBb);
-    telemetry.observedStacks.push(match.observed.effectiveStackBb);
+    const solved = await this.lookup(request);
+    if (!solved) return this.fallback.decide(request);
+    const { match, response, choices } = solved;
 
     let heuristicAction: string | undefined;
     let heuristicFreqs: Record<string, number> | undefined;
@@ -140,7 +85,7 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
             (heuristicFreqs![choice.action] || 0) + choice.probability;
         });
       }
-      telemetry.comparisons.push({
+      getLibraryTelemetry().comparisons.push({
         scenario: match.scenario,
         flop: match.flop,
         canonFlop: response.canon_flop || match.flop,
@@ -181,6 +126,106 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
       },
     };
   }
+
+  /**
+   * The same lookup a bot decision makes, for the seat a human is sitting in.
+   *
+   * Without this the library only ever answers when a bot is to act: a human in
+   * the identical spot got the heuristic engine's guidance, and — because review
+   * grades a human decision against whatever advice was published at the time —
+   * their hand history could never carry `trust=solved` even where a solve
+   * existed. Returns null on any miss, which leaves the caller on the heuristic.
+   */
+  async adviceFor(request: BotStrategyRequest): Promise<PostflopAdvice | null> {
+    const solved = await this.lookup(request);
+    if (!solved) return null;
+    return (
+      buildLibraryAdvice(request, solved.match, solved.response, solved.choices) || null
+    );
+  }
+
+  /**
+   * Gate, query, and validate — everything the two entry points share. A null
+   * return means the spot is not served; the reason has already been counted.
+   */
+  private async lookup(request: BotStrategyRequest): Promise<LibraryLookup | null> {
+    const telemetry = getLibraryTelemetry();
+
+    const metas = await this.loadMetas();
+    if (!metas) return null;
+
+    const match = matchScenario(request, metas);
+    if (!match.ok) {
+      telemetry.recordMiss(match.reason);
+      return null;
+    }
+
+    const response = await this.client.query({
+      flop: match.flop,
+      scenario: match.scenario,
+      hand: match.hand,
+      history: match.history,
+    });
+
+    if (!response.ok || !response.actions || !response.freqs) {
+      telemetry.recordQueryFailure(response.error || "unknown");
+      return null;
+    }
+
+    // A player mismatch means our replayed history diverged from the tree —
+    // trusting the frequencies at that point would be reading another seat's
+    // strategy, so treat it as a miss rather than a warning.
+    if (response.player && response.player !== match.expectedPlayer) {
+      telemetry.playerMismatches += 1;
+      telemetry.recordQueryFailure("player-mismatch");
+      if (process.env.GTO_DEBUG_MISMATCH === "1") {
+        console.warn(
+          "[gto-library] seat desync",
+          JSON.stringify({
+            scenario: match.scenario,
+            expected: match.expectedPlayer,
+            treeSays: response.player,
+            actingSeat: request.sortedUsers.indexOf(request.actingToken),
+            seats: request.sortedUsers.length,
+            round: request.round,
+            history: match.history,
+            node: response.node,
+          })
+        );
+      }
+      return null;
+    }
+
+    const meta = metas[match.scenario];
+    const choices = response.actions.map((label, index) =>
+      toBotChoice(label, response.freqs![index], request.bbChips, meta.chips_per_bb)
+    );
+
+    telemetry.recordHit(match.scenario);
+    if (response.exact_face) telemetry.exactFace += 1;
+    else telemetry.approximateFace += 1;
+    if (response.translated && response.translated.length > 0) {
+      telemetry.translatedActions += response.translated.length;
+    }
+    if (typeof response.latency_ms === "number") {
+      telemetry.latenciesMs.push(response.latency_ms);
+    }
+    telemetry.observedPots.push(match.observed.potBb);
+    telemetry.observedStacks.push(match.observed.effectiveStackBb);
+
+    return {
+      match,
+      response: { ...response, actions: response.actions, freqs: response.freqs },
+      choices,
+    };
+  }
+}
+
+interface LibraryLookup {
+  match: ScenarioMatch;
+  /** Narrowed: `lookup` only returns once the strategy arrays are present. */
+  response: LibraryQueryResponse & { actions: string[]; freqs: number[] };
+  choices: BotStrategyChoice[];
 }
 
 /**

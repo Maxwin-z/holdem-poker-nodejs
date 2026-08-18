@@ -83,6 +83,8 @@ export interface SimpleRoom {
   maxBuyIn: number;
   /** When on, every AI bot's hole cards are revealed at settlement. */
   botAutoReveal: boolean;
+  /** When on, every seat starts each hand back at the buy-in depth. */
+  fixedDepth: boolean;
   users: SimpleUser[];
 }
 
@@ -128,6 +130,7 @@ export enum ActionType {
   ADD_BOT = "ADD_BOT",
   REMOVE_BOT = "REMOVE_BOT",
   SET_BOT_AUTO_REVEAL = "SET_BOT_AUTO_REVEAL",
+  SET_FIXED_DEPTH = "SET_FIXED_DEPTH",
 }
 
 /** Structured GTO guidance entry displayed in the chat feed. */

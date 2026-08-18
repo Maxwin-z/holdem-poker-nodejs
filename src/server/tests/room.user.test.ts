@@ -985,3 +985,61 @@ describe("next hand buy in", () => {
     clearTimeout(room.game.actingUserTimer);
   });
 });
+
+/**
+ * A training table re-deals at a fixed depth. This is not a cosmetic setting:
+ * the precomputed solve library is gated on stack-to-pot ratio, so a table
+ * whose stacks drift falls out of coverage within a few hands — measured over
+ * 60 hands, a cash-style table served 0 of 228 postflop decisions from the
+ * library and the same table reset each hand served 19 of 230.
+ */
+describe("room fixed depth", () => {
+  beforeEach(clean);
+
+  it("puts every seat back on the buy-in depth for the next hand", () => {
+    const [room, game, users] = createGameWithUsers(2);
+    room.fixedDepth = true;
+    const [sb, bb] = users.map((u) => u.token);
+
+    userBet(sb, 4);
+    settleAndAdvance(game, () => userFold(bb));
+
+    assert.equal(userMap[sb].stack, 200, "the winner is not left deeper");
+    assert.equal(userMap[bb].stack, 200, "the loser is not left shallower");
+    // The reset is booked as a buy-in, so the table still accounts for every
+    // chip against money paid in — the check start() refuses to deal without.
+    const balance = room.chipsRecords.reduce(
+      (total, record) => total + record.buyIn - record.chips,
+      0
+    );
+    assert.equal(balance, 0);
+    clearTimeout(game.actingUserTimer);
+  });
+
+  it("keeps a stacked-off player in the game instead of benching them", () => {
+    const [room, game, users] = createGameWithUsers(2);
+    room.fixedDepth = true;
+    const [sb, bb] = users.map((u) => u.token);
+
+    userBet(sb, 199);
+    userBet(bb, 200);
+    settleAndAdvance(game, () => userFold(sb));
+
+    assert.isTrue(userMap[sb].isReady, "busting out should not end a drill");
+    assert.equal(userMap[sb].stack, 200);
+    assert.include(game.sortedUsers, sb);
+    clearTimeout(game.actingUserTimer);
+  });
+
+  it("leaves stacks running when it is off", () => {
+    const [, game, users] = createGameWithUsers(2);
+    const [sb, bb] = users.map((u) => u.token);
+
+    userBet(sb, 4);
+    settleAndAdvance(game, () => userFold(bb));
+
+    assert.equal(userMap[sb].stack, 202);
+    assert.equal(userMap[bb].stack, 198);
+    clearTimeout(game.actingUserTimer);
+  });
+});

@@ -398,3 +398,7 @@ export function ws_removeBot(botId: string) {
 export function ws_setBotAutoReveal(enabled: boolean) {
   send2server({ action: ActionType.SET_BOT_AUTO_REVEAL, enabled });
 }
+
+export function ws_setFixedDepth(enabled: boolean) {
+  send2server({ action: ActionType.SET_FIXED_DEPTH, enabled });
+}

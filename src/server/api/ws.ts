@@ -23,6 +23,7 @@ import {
   addBot,
   removeBot,
   setBotAutoReveal,
+  setFixedDepth,
 } from "../service";
 import User, { Token } from "../service/User";
 import Room, { Game, RoomID } from "../service/Room";
@@ -220,6 +221,9 @@ function handle(ws: PokerWebSocket, data: ActionBase) {
     case ActionType.SET_BOT_AUTO_REVEAL:
       setBotAutoReveal(token, data.enabled);
       break;
+    case ActionType.SET_FIXED_DEPTH:
+      setFixedDepth(token, data.enabled);
+      break;
   }
   if (data.action !== ActionType.LEAVE) {
     publish(token, data, ws);
@@ -238,6 +242,7 @@ function getSimpleRoom(room: Room): SimpleRoom {
     minBuyIn: buyInBounds.min,
     maxBuyIn: buyInBounds.max,
     botAutoReveal: room.botAutoReveal,
+    fixedDepth: room.fixedDepth,
     users: room.users.map((t) => getSimpleUser(t)),
   };
 }

@@ -97,6 +97,7 @@ function buildRoom(overrides: Partial<SimpleRoom>): SimpleRoom {
     minBuyIn: 200,
     maxBuyIn: 400,
     botAutoReveal: false,
+    fixedDepth: false,
     users: [],
     ...overrides,
   };

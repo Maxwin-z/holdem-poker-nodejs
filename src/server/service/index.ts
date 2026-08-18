@@ -362,12 +362,16 @@ export function userRequestGtoAdvice(token: Token) {
   if (!room) throw "不在房间中";
   const game = room.game;
   if (!game) throw "游戏未开始";
-  const sent = game.publishGtoAdvice(token);
-  if (!sent) {
-    send2user(token, {
-      logs: ["现在不是行动轮次，暂时无法给出 GTO 建议"],
-    });
-  }
+  game
+    .publishGtoAdvice(token)
+    .then((sent) => {
+      if (!sent) {
+        send2user(token, {
+          logs: ["现在不是行动轮次，暂时无法给出 GTO 建议"],
+        });
+      }
+    })
+    .catch((e) => console.warn("userRequestGtoAdvice failed:", e));
 }
 
 export function addBot(
@@ -427,4 +431,16 @@ export function setBotAutoReveal(token: Token, enabled: boolean) {
       revealNow && user.isBot && user.isInCurrentGame && user.hands.length > 0;
   });
   return room.botAutoReveal;
+}
+
+/**
+ * Training tables re-deal at a fixed depth; cash tables let stacks run.
+ *
+ * The switch takes effect from the next hand: resetting mid-hand would move
+ * money that is already committed to a pot.
+ */
+export function setFixedDepth(token: Token, enabled: boolean) {
+  const room = ownerRoom(token);
+  room.fixedDepth = Boolean(enabled);
+  return room.fixedDepth;
 }
