@@ -250,8 +250,10 @@ describe("gto-library scenario matcher", () => {
       if (!decision.ok) assert.equal(decision.reason, "preflop-line-unsupported");
     });
 
-    it("keeps a larger table out entirely when borrowing is off", () => {
-      delete process.env.GTO_ALLOW_POSITIONAL_BORROW;
+    it("keeps a larger table out entirely when borrowing is switched off", () => {
+      // Borrowing is on by default now, so the off-switch is what needs a test:
+      // "0" has to close the door completely, not merely relabel the hit.
+      process.env.GTO_ALLOW_POSITIONAL_BORROW = "0";
       const decision = matchScenario(
         sixMax(["bb", "btn"], [
           { round: 0, type: "raise", token: "btn", amount: 5 },
@@ -303,9 +305,14 @@ describe("gto-library scenario matcher", () => {
     // Identical preflop action, but the button is a third seat, so the small
     // blind leads after the flop and the two seats hold the opposite positions
     // to the ones the trees were solved for.
+    //
+    // Borrowing is on by default, so the seat-count gate no longer catches
+    // this — what refuses it is the role test, which is the gate that has to
+    // hold: a blind war has the opener out of position, and no tree has a
+    // range for that seat.
     const decision = matchScenario(sixMaxRequest(), METAS);
     assert.isFalse(decision.ok);
-    if (!decision.ok) assert.equal(decision.reason, "not-heads-up-table");
+    if (!decision.ok) assert.equal(decision.reason, "preflop-line-unsupported");
   });
 
   it("rejects a pot whose stack-to-pot ratio drifted, even at the right depth", () => {

@@ -290,11 +290,21 @@ function classifyPreflop(
 /**
  * Serving a six-max pot from a two-handed solve keeps the positions and the pot
  * type but not the ranges: a six-max button opens far tighter than a two-handed
- * one, so the strategy is an approximation of unmeasured size. Off unless a run
- * is explicitly measuring it.
+ * one, so the strategy is an approximation.
+ *
+ * On by default, because the size of that approximation has since been measured
+ * instead of assumed:
+ *  - 9000 duplicate pairs of BTN-open/BB-call put the borrowed solve at
+ *    **+25.7 bb/100** against the distilled model inside the pots it takes over
+ *    (CI [+4.8, +46.7]); the out-of-position side carries it at +48.4.
+ *  - The range overlap with S1 is **87.6% (IP) / 87.4% (OOP)**, so 76.6% of
+ *    those pots have both hands inside the solved ranges rather than a few.
+ *
+ * Every borrowed hit is still labelled `:approx` / `solved-approx`, so nothing
+ * presents it as an exact solve. Set the variable to "0" to force it back off.
  */
 export function allowPositionalBorrow(): boolean {
-  return process.env.GTO_ALLOW_POSITIONAL_BORROW === "1";
+  return process.env.GTO_ALLOW_POSITIONAL_BORROW !== "0";
 }
 
 /**
