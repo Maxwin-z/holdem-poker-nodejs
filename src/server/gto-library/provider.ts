@@ -13,12 +13,11 @@ import type {
   BotStrategyResult,
 } from "../bot/types";
 import { solverChipsToGameChips } from "./cards";
-import {
-  getGtoLibraryClient,
-  GtoLibraryClient,
-  LibraryQueryResponse,
-  ScenarioMeta,
-} from "./client";
+// Type-only: importing `client` for its value would drag `child_process` into
+// the Cloudflare Worker bundle, where the provider has to run against the HTTP
+// client instead. Type imports are erased at compile time, so this is free.
+import type { LibraryQueryResponse, ScenarioMeta } from "./client";
+import type { LibraryClient } from "./library-client";
 import { matchScenario, ScenarioId, ScenarioMatch } from "./scenario";
 import { getLibraryTelemetry } from "./telemetry";
 
@@ -43,7 +42,7 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
   private metaPromise: Promise<Record<ScenarioId, ScenarioMeta> | null> | null = null;
 
   constructor(
-    private readonly client: GtoLibraryClient = getGtoLibraryClient(),
+    private readonly client: LibraryClient,
     private readonly fallback: BotStrategyProvider = new CurrentGtoStrategyProvider(),
     /** Also compute the heuristic answer at matched points, for comparison. */
     private readonly shadowCompare: boolean = process.env.GTO_SHADOW_COMPARE === "1"
