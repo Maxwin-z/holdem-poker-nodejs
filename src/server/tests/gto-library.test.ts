@@ -346,7 +346,9 @@ describe("gto-library scenario matcher", () => {
     const decision = matchScenario(heavy, METAS);
     delete process.env.GTO_ALLOW_POSITIONAL_BORROW;
     assert.isFalse(decision.ok);
-    if (!decision.ok) assert.equal(decision.reason, "spr-out-of-tolerance");
+    // Both live stacks are still the solved depth, so what is wrong is the pot —
+    // the dead money, not drift. The label has to say which.
+    if (!decision.ok) assert.equal(decision.reason, "pot-off-solved-line");
   });
 
   it("measures the pot as it stood on the flop, not as it stands now", () => {
@@ -542,5 +544,59 @@ describe("gto-library sidecar (requires the mounted library)", function (this: M
     });
     assert.isFalse(response.ok);
     assert.match(response.error || "", /范围/);
+  });
+});
+
+/**
+ * The two ways SPR can be wrong need different fixes, and reporting one as the
+ * other costs an afternoon: a bot opening 3bb into a 2.5bb solve is a betting-
+ * line mismatch, while a session that ran the winner up to 140bb is drift. Both
+ * are refused; only the labels differ.
+ */
+describe("gto-library SPR rejection is attributed", () => {
+  const RANKS = "__23456789TJQKA";
+  const card = (c: string) => ({ num: RANKS.indexOf(c[0]), suit: c[1] });
+
+  function srp(openBb: number, stackBb: number) {
+    const chips = openBb * 20;
+    const stack = stackBb * 20;
+    const players: any = {
+      sb: { bet: 0, totalBets: chips, stack, isFolded: false, isAllIn: false, hands: [card("Ks"), card("Js")] },
+      bb: { bet: 0, totalBets: chips, stack, isFolded: false, isAllIn: false, hands: [card("Ah"), card("2h")] },
+    };
+    return matchScenario(
+      {
+        round: 1, sortedUsers: ["sb", "bb"], players,
+        boardCards: [card("Kh"), card("Qh"), card("4h")],
+        bbChips: 20, actingToken: "bb", raiseCount: 1, minimumRaiseTo: 20,
+        actionHistory: [
+          { round: 0, type: "raise", token: "sb", amount: chips },
+          { round: 0, type: "call", token: "bb", amount: chips },
+        ],
+        heroPositionLabel: "BB", style: "standard",
+      } as any,
+      METAS
+    );
+  }
+
+  it("blames the betting line when the stack is right but the open is not", () => {
+    // 100bb behind, but 3bb open makes a 6bb pot against the solved 5bb.
+    const decision = srp(3.0, 100);
+    assert.isFalse(decision.ok);
+    if (!decision.ok) assert.equal(decision.reason, "pot-off-solved-line");
+  });
+
+  it("still accepts the sizes the solve actually covers", () => {
+    [2.3, 2.5, 2.75].forEach((open) => {
+      const decision = srp(open, 100);
+      assert.isTrue(decision.ok, `${open}bb open should be served: ${JSON.stringify(decision)}`);
+    });
+  });
+
+  it("blames drift when the stack itself has run away", () => {
+    // A 2.5bb open keeps the pot right; the stack is what moved.
+    const decision = srp(2.5, 200);
+    assert.isFalse(decision.ok);
+    if (!decision.ok) assert.equal(decision.reason, "stack-out-of-tolerance");
   });
 });

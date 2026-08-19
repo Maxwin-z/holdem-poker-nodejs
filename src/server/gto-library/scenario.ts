@@ -15,6 +15,9 @@ export type RejectReason =
   | "not-two-players"
   | "preflop-line-unsupported"
   | "spr-out-of-tolerance"
+  /** SPR is off because the preflop sizing differs from the solved line, not
+   *  because the table drifted — the stack is still right. */
+  | "pot-off-solved-line"
   | "stack-out-of-tolerance"
   | "missing-board"
   | "missing-hand";
@@ -170,12 +173,24 @@ export function matchScenario(
   const spr = effectiveStackBb / potBb;
   const solvedSpr = meta.effective_stack_bb / meta.starting_pot_bb;
   if (!withinTolerance(spr, solvedSpr, SPR_TOLERANCE)) {
+    // Same verdict either way, but the two causes need different fixes and one
+    // reported as the other sends you chasing the wrong one. The stack already
+    // passed its own band above, so if SPR is off it is the *pot* that is wrong:
+    // either the preflop sizing differs from the solved line (a bot opening 3bb
+    // into a 2.5bb solve) or dead money inflated it (a folded limper). Neither
+    // is stacks drifting over a session, which is what the other label means.
+    //
+    // The open-size case is the common one and it is a band mismatch, not bad
+    // luck: `OPEN_BB` admits 2.0–3.0bb, but at 100bb only 2.3–2.75bb survives
+    // the ±10% SPR band, so two thirds of the accepted range lands here.
+    const potIsOff = !withinTolerance(potBb, meta.starting_pot_bb, SPR_TOLERANCE);
     return {
       ok: false,
-      reason: "spr-out-of-tolerance",
+      reason: potIsOff ? "pot-off-solved-line" : "spr-out-of-tolerance",
       detail:
         `SPR ${spr.toFixed(2)} vs ${solvedSpr.toFixed(2)} ` +
-        `(底池 ${potBb.toFixed(2)}bb / 后手 ${effectiveStackBb.toFixed(2)}bb, ${line.scenario})`,
+        `(底池 ${potBb.toFixed(2)}bb vs 解算 ${meta.starting_pot_bb}bb / ` +
+        `后手 ${effectiveStackBb.toFixed(2)}bb, ${line.scenario}，开池 ${line.openBb.toFixed(2)}bb)`,
     };
   }
 
