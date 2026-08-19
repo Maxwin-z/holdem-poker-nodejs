@@ -151,7 +151,14 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
     const telemetry = getLibraryTelemetry();
 
     const metas = await this.loadMetas();
-    if (!metas) return null;
+    if (!metas) {
+      // Without this the counters stay at zero and "the library is unreachable"
+      // is indistinguishable from "the gate rejected every spot" — both look
+      // like a silent fallback to the heuristic engine. It is the difference
+      // between a broken deployment and a working one, so it has to be named.
+      telemetry.recordQueryFailure("library-unreachable");
+      return null;
+    }
 
     const match = matchScenario(request, metas);
     if (!match.ok) {

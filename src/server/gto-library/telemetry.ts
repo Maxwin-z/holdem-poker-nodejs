@@ -77,6 +77,10 @@ export class LibraryTelemetry
 }
 
 function classifyError(error: string): string {
+  // Not a per-hand failure: the library never answered its startup handshake,
+  // so nothing after it can work. Falling into "other" would bury exactly the
+  // one signal that separates a broken deployment from a working one.
+  if (error === "library-unreachable") return error;
   if (/不在.*到达范围/.test(error)) return "hand-out-of-range";
   if (/无法映射动作/.test(error)) return "action-unmappable";
   if (/不可能发出/.test(error)) return "impossible-deal";

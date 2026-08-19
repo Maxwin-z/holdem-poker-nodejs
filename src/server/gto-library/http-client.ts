@@ -1,6 +1,13 @@
 import type { LibraryQueryRequest, LibraryQueryResponse, ScenarioMeta } from "./client";
 import type { LibraryClient } from "./library-client";
 
+// Captured at load, like the sidecar client does: the simulation harnesses
+// compress the game's own timers to run thousands of hands quickly, and if the
+// query deadline compresses with them every fetch aborts before it can answer.
+// That cost an afternoon of chasing a phantom production bug.
+const nativeSetTimeout: typeof setTimeout = setTimeout;
+const nativeClearTimeout: typeof clearTimeout = clearTimeout;
+
 /**
  * The solve library over HTTPS.
  *
@@ -76,7 +83,7 @@ export class HttpLibraryClient implements LibraryClient {
     const ts = Math.floor(Date.now() / 1000);
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    const timer = nativeSetTimeout(() => controller.abort(), this.timeoutMs);
     let response: LibraryQueryResponse;
     try {
       const res = await fetch(`${this.baseUrl.replace(/\/$/, "")}/q`, {
@@ -103,7 +110,7 @@ export class HttpLibraryClient implements LibraryClient {
         error: aborted ? `query timeout after ${this.timeoutMs}ms` : `library fetch failed: ${e}`,
       };
     } finally {
-      clearTimeout(timer);
+      nativeClearTimeout(timer);
     }
 
     if (response.ok) {

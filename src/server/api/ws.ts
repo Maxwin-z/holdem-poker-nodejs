@@ -316,6 +316,10 @@ function getSimpleUser(token: Token): SimpleUser {
     isSpectator: user.isSpectator,
     isBot: user.isBot,
     botStyle: user.isBot ? user.botStyleSelection : undefined,
+    // SimpleUser declares it and BotManager renders it, but nothing ever sent
+    // it — so the engine tag in the bot list was blank for every bot since the
+    // feature shipped, and there was no way to see which brain a bot was using.
+    botEngine: user.isBot ? user.botEngine : undefined,
     pendingBotRemoval: user.pendingBotRemoval,
     actionEndTime: user.actionEndTime,
     actionTimeLimit: user.actionTimeLimit,

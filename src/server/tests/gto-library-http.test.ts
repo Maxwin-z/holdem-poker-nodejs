@@ -147,3 +147,47 @@ describe("gto-library over http (requires the mounted library)", function (this:
     assert.equal((result!.advice as any).trust, "solved");
   });
 });
+
+/**
+ * The failure this file exists to catch: when the library cannot be reached at
+ * all, the provider falls back silently and every counter stays at zero — which
+ * looks exactly like "the gate rejected every spot". One of those is a broken
+ * deployment and the other is normal operation, so they must not be confused.
+ */
+describe("gto-library over http · unreachable", function (this: Mocha.Suite) {
+  this.timeout(20000);
+
+  it("names the failure instead of falling back silently", async () => {
+    resetLibraryTelemetry();
+    // Nothing is listening on this port.
+    const provider = new LibraryStrategyProvider(
+      new HttpLibraryClient("http://127.0.0.1:5987", "x".repeat(40), 800)
+    );
+    const players: BotStrategyRequest["players"] = {
+      sb: { bet: 0, totalBets: 50, stack: 2000, isFolded: false, isAllIn: false, hands: cards("KsJs") },
+      bb: { bet: 0, totalBets: 50, stack: 2000, isFolded: false, isAllIn: false, hands: cards("Ah2h") },
+    };
+    const result = await provider.decide({
+      round: 1, sortedUsers: ["sb", "bb"], players,
+      boardCards: [...cards("KhQh"), ...cards("4h4h").slice(0, 1)],
+      bbChips: 20, actingToken: "bb", raiseCount: 1, minimumRaiseTo: 20,
+      actionHistory: [
+        { round: 0, type: "raise", token: "sb", amount: 50 },
+        { round: 0, type: "call", token: "bb", amount: 50 },
+      ],
+      heroPositionLabel: "BB", style: "standard",
+    });
+
+    // The table keeps playing — that part was always fine.
+    assert.ok(result, "an unreachable library must still yield a heuristic decision");
+    assert.notMatch(result!.source, /gto-library/);
+    // …but the reason is now on the record.
+    const telemetry = getLibraryTelemetry();
+    assert.equal(telemetry.totalHits, 0);
+    assert.isAbove(
+      telemetry.queryFailures["library-unreachable"] || 0,
+      0,
+      `the unreachable library should be counted: ${JSON.stringify(telemetry.queryFailures)}`
+    );
+  });
+});
