@@ -5,7 +5,7 @@ import { GtoLibraryClient } from "../gto-library/client";
 import { buildPostflopHistory, matchScenario } from "../gto-library/scenario";
 import type { ScenarioId } from "../gto-library/scenario";
 import type { ScenarioMeta } from "../gto-library/client";
-import { toBotChoice } from "../gto-library/provider";
+import { LibraryStrategyProvider, toBotChoice } from "../gto-library/provider";
 
 const BB_CHIPS = 2; // small blind 1
 const CHIPS_PER_BB = 20;
@@ -313,6 +313,172 @@ describe("gto-library scenario matcher", () => {
     const decision = matchScenario(sixMaxRequest(), METAS);
     assert.isFalse(decision.ok);
     if (!decision.ok) assert.equal(decision.reason, "preflop-line-unsupported");
+  });
+
+  describe("squeeze pots (GTO_ALLOW_LINE_BORROW)", () => {
+    /**
+     * The screenshot spot, scaled to this file's blinds: UTG opens 3bb, MP
+     * cold-calls, BB three-bets to 10bb, UTG folds, MP calls. The two live
+     * seats end up holding S2's roles — out-of-position three-bettor versus
+     * in-position caller — but MP got there by calling someone else's open.
+     *
+     * Depth is inside both bands on purpose: pot 23.5bb (with UTG's 3bb and the
+     * small blind left behind as dead money), effective stack 100bb, SPR 4.26
+     * against S2's solved 4.5. The point of these tests is the *line* check, so
+     * nothing else may be what decides them.
+     */
+    function squeezeRequest(
+      overrides: Partial<BotStrategyRequest> = {},
+      history?: BotStrategyRequest["actionHistory"]
+    ): BotStrategyRequest {
+      const tokens = ["sb", "bb", "utg", "mp", "co", "btn"];
+      const players: BotStrategyRequest["players"] = {};
+      const dead: Record<string, number> = { sb: 1, utg: 6, co: 0, btn: 0 };
+      tokens.forEach((token) => {
+        const live = token === "bb" || token === "mp";
+        players[token] = {
+          bet: 0,
+          totalBets: live ? 20 : dead[token],
+          stack: live ? 220 : 100,
+          isFolded: !live,
+          isAllIn: false,
+          hands: cards("Ah2h"),
+        };
+      });
+      return srpRequest({
+        sortedUsers: tokens,
+        players,
+        actingToken: "bb",
+        actionHistory: history || [
+          { round: 0, type: "raise", token: "utg", amount: 6 },
+          { round: 0, type: "call", token: "mp", amount: 6 },
+          { round: 0, type: "fold", token: "sb" },
+          { round: 0, type: "raise", token: "bb", amount: 20 },
+          { round: 0, type: "fold", token: "utg" },
+          { round: 0, type: "call", token: "mp", amount: 20 },
+        ],
+        ...overrides,
+      });
+    }
+
+    afterEach(() => {
+      delete process.env.GTO_ALLOW_LINE_BORROW;
+    });
+
+    it("refuses a squeeze pot by default", () => {
+      // Off unless asked for: the range cost of this borrow has not been
+      // measured against S2, and an unmeasured approximation must not ship
+      // switched on just because the geometry lines up.
+      const decision = matchScenario(squeezeRequest(), METAS);
+      assert.isFalse(decision.ok, JSON.stringify(decision));
+      if (!decision.ok) assert.equal(decision.reason, "preflop-line-unsupported");
+    });
+
+    it("serves it from S2 when the borrow is switched on, labelled as borrowed", () => {
+      process.env.GTO_ALLOW_LINE_BORROW = "1";
+      const decision = matchScenario(squeezeRequest(), METAS);
+      assert.isTrue(decision.ok, JSON.stringify(decision));
+      if (!decision.ok) return;
+      assert.equal(decision.scenario, "S2");
+      assert.equal(decision.expectedPlayer, "OOP");
+      // `borrowed` is what drives the solved-approx label, so a line borrow
+      // that left it false would present an approximation as a solve.
+      assert.isTrue(decision.borrowed);
+      assert.isTrue(decision.lineBorrowed);
+    });
+
+    it("still refuses when the in-position player raised: that is a four-bettor", () => {
+      // Same seats, same depth, but MP four-bets and BB calls. The roles are
+      // now inverted relative to S2 and serving it anyway would be the seat
+      // swap in another costume.
+      process.env.GTO_ALLOW_LINE_BORROW = "1";
+      const decision = matchScenario(
+        squeezeRequest({ actingToken: "bb" }, [
+          { round: 0, type: "raise", token: "utg", amount: 6 },
+          { round: 0, type: "call", token: "mp", amount: 6 },
+          { round: 0, type: "raise", token: "bb", amount: 20 },
+          { round: 0, type: "fold", token: "utg" },
+          { round: 0, type: "raise", token: "mp", amount: 44 },
+          { round: 0, type: "call", token: "bb", amount: 44 },
+        ]),
+        METAS
+      );
+      assert.isFalse(decision.ok, JSON.stringify(decision));
+      if (!decision.ok) assert.equal(decision.reason, "preflop-line-unsupported");
+    });
+
+    it("still refuses when the raise is an open, not a three-bet", () => {
+      // Out-of-position player opens 3bb and the other calls: S1's roles with
+      // the positions the wrong way round. The borrow only claims S2's node.
+      process.env.GTO_ALLOW_LINE_BORROW = "1";
+      const decision = matchScenario(
+        squeezeRequest({}, [
+          { round: 0, type: "raise", token: "bb", amount: 6 },
+          { round: 0, type: "call", token: "mp", amount: 6 },
+        ]),
+        METAS
+      );
+      assert.isFalse(decision.ok, JSON.stringify(decision));
+      if (!decision.ok) assert.equal(decision.reason, "preflop-line-unsupported");
+    });
+
+    it("does not let the borrow smuggle a spot past the depth gate", () => {
+      // The line borrow relaxes which preflop routes are accepted, nothing
+      // else. A squeeze pot at the wrong SPR is still the wrong game.
+      process.env.GTO_ALLOW_LINE_BORROW = "1";
+      const shallow = squeezeRequest();
+      ["bb", "mp"].forEach((token) => {
+        shallow.players[token] = { ...shallow.players[token], stack: 120 };
+      });
+      const decision = matchScenario(shallow, METAS);
+      assert.isFalse(decision.ok, JSON.stringify(decision));
+      if (!decision.ok) {
+        assert.oneOf(decision.reason, ["stack-out-of-tolerance", "spr-out-of-tolerance"]);
+      }
+    });
+
+    it("publishes a line-borrowed hit as solved-approx, never as solved", async () => {
+      process.env.GTO_ALLOW_LINE_BORROW = "1";
+      const provider = new LibraryStrategyProvider({
+        disabled: false,
+        status: "stub",
+        latencies: [],
+        async meta(scenario: string) {
+          return METAS[scenario as ScenarioId] || null;
+        },
+        async query() {
+          return {
+            ok: true,
+            actions: ["Check", "Bet(132)"],
+            freqs: [0.6, 0.4],
+            player: "OOP" as const,
+            exact_face: true,
+            canon_flop: "KhQh4h",
+          };
+        },
+        async combos() {
+          return null;
+        },
+        async weights() {
+          return null;
+        },
+        shutdown() {},
+      });
+      const advice = await provider.adviceFor!(squeezeRequest());
+      assert.isNotNull(advice, "the borrow should have served this spot");
+      assert.equal(advice!.trust, "solved-approx");
+      assert.include(advice!.dataSource, "borrowed: line");
+      // Both approximations apply here — a squeeze pot at a six-max table —
+      // and review has to be told about each of them.
+      assert.isTrue(
+        advice!.limitations.some((l) => l.includes("squeeze")),
+        JSON.stringify(advice!.limitations)
+      );
+      assert.isTrue(
+        advice!.limitations.some((l) => l.includes("六人桌")),
+        JSON.stringify(advice!.limitations)
+      );
+    });
   });
 
   it("rejects a pot whose stack-to-pot ratio drifted, even at the right depth", () => {

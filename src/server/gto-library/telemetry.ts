@@ -22,6 +22,8 @@ export class LibraryTelemetry
   queryFailures: Record<string, number> = {};
   exactFace = 0;
   approximateFace = 0;
+  /** Hits served by borrowing S2 for a squeeze pot (GTO_ALLOW_LINE_BORROW). */
+  lineBorrowedHits = 0;
   translatedActions = 0;
   playerMismatches = 0;
   latenciesMs: number[] = [];
@@ -67,6 +69,7 @@ export class LibraryTelemetry
     this.queryFailures = {};
     this.exactFace = 0;
     this.approximateFace = 0;
+    this.lineBorrowedHits = 0;
     this.translatedActions = 0;
     this.playerMismatches = 0;
     this.latenciesMs = [];
