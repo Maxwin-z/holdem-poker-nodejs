@@ -208,6 +208,9 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
     );
 
     telemetry.recordHit(match.scenario);
+    // Counted separately so "how much is the line borrow actually serving" is a
+    // number in the coverage report rather than a guess from the hit total.
+    if (match.lineBorrowed) telemetry.lineBorrowedHits += 1;
     if (response.exact_face) telemetry.exactFace += 1;
     else telemetry.approximateFace += 1;
     if (response.translated && response.translated.length > 0) {
@@ -243,9 +246,28 @@ interface LibraryLookup {
  * decision would show an empty card in review — which is half of what the
  * library is for.
  */
+/**
+ * Name the approximation in the data source rather than collapsing every kind
+ * of borrow into one word: a six-max table served from a two-handed solve and
+ * a squeeze pot served from S2 are different trades, and a coverage report that
+ * cannot separate them cannot tell you which one to stop making.
+ */
+function borrowLabel(match: { borrowed: boolean; lineBorrowed?: boolean }): string {
+  if (!match.borrowed) return "";
+  // The six-max borrow keeps the label it has always had, so existing reports
+  // and logs stay comparable; only the new trade gets a new name.
+  return match.lineBorrowed ? " (borrowed: line)" : " (borrowed)";
+}
+
 function buildLibraryAdvice(
   request: BotStrategyRequest,
-  match: { scenario: ScenarioId; flop: string; expectedPlayer: "OOP" | "IP"; borrowed: boolean },
+  match: {
+    scenario: ScenarioId;
+    flop: string;
+    expectedPlayer: "OOP" | "IP";
+    borrowed: boolean;
+    lineBorrowed?: boolean;
+  },
   response: { actions?: string[]; freqs?: number[]; canon_flop?: string; exact_face?: boolean },
   choices: BotStrategyChoice[]
 ): PostflopAdvice | undefined {
@@ -290,7 +312,7 @@ function buildLibraryAdvice(
     recommendedSizeChips: best.sizeChips,
     recommendedSizeBB:
       best.sizeChips !== undefined ? best.sizeChips / request.bbChips : undefined,
-    dataSource: `gto-library-v1 ${match.scenario}${match.borrowed ? " (borrowed)" : ""}`,
+    dataSource: `gto-library-v1 ${match.scenario}${borrowLabel(match)}`,
     // 借用来的解不能标成 "solved"。位置与底池类型对得上，但范围是别的局面的，
     // 把它呈现成精确解正是这个项目一路在躲的那类错误。
     trust: match.borrowed ? "solved-approx" : "solved",
@@ -300,8 +322,18 @@ function buildLibraryAdvice(
       ...scaffold.notes,
     ],
     limitations: [
-      ...(match.borrowed
+      // Two different approximations can be live at once — a squeeze pot at a
+      // six-max table is both — and they cost different things, so review has
+      // to see each one that actually applies rather than whichever won a
+      // ternary.
+      ...(request.sortedUsers.length !== 2
         ? ["六人桌借用单挑解：位置与底池类型相同，但范围不同，策略为近似"]
+        : []),
+      ...(match.lineBorrowed
+        ? [
+            "squeeze 底池借用 S2：角色、位置与 SPR 都对得上，但库里的有位置方是" +
+              "开池的人，这里是冷跟或直接跟 3bet 的人，范围不同，策略为近似",
+          ]
         : []),
       ...(response.exact_face === false ? ["牌面用了聚类代表面，策略为近似"] : []),
       "河牌不在库内，该街会回落到启发式引擎",

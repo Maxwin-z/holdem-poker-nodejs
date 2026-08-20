@@ -30,8 +30,14 @@ export interface ScenarioMatch {
   history: Array<{ action: string } | { card: string }>;
   /** Which seat of the tree the acting player occupies. */
   expectedPlayer: "OOP" | "IP";
-  /** True when a larger table is being served from the two-handed solve. */
+  /**
+   * True when anything about this spot is an approximation of the solved one —
+   * a larger table, a preflop route the tree did not solve, or both. Drives the
+   * `solved-approx` label, so it must never be false for a borrowed hit.
+   */
   borrowed: boolean;
+  /** True when the roles match but the preflop route to them does not. */
+  lineBorrowed: boolean;
   observed: { potBb: number; effectiveStackBb: number; spr: number; openBb: number };
 }
 
@@ -135,7 +141,9 @@ export function matchScenario(
       amountBb: (entry.amount || 0) / bbChips,
     }));
 
-  const line = classifyPreflop(preflop, oop, ip);
+  const line =
+    classifyPreflop(preflop, oop, ip) ||
+    (allowLineBorrow() ? classifyBorrowedLine(preflop, oop, ip) : null);
   if (!line) {
     return {
       ok: false,
@@ -208,7 +216,8 @@ export function matchScenario(
     hand: cardsToString(hero.slice(0, 2)),
     history,
     expectedPlayer: actingToken === oop ? "OOP" : "IP",
-    borrowed: sortedUsers.length !== 2,
+    borrowed: sortedUsers.length !== 2 || !!line.lineBorrowed,
+    lineBorrowed: !!line.lineBorrowed,
     observed: { potBb, effectiveStackBb, spr, openBb: line.openBb },
   };
 }
@@ -228,6 +237,13 @@ function preflopContributions(request: BotStrategyRequest): Record<string, numbe
   return contributions;
 }
 
+interface PreflopLine {
+  scenario: ScenarioId;
+  openBb: number;
+  /** The roles match, but the route to them is not the one that was solved. */
+  lineBorrowed?: boolean;
+}
+
 /**
  * Map the actual preflop betting to one of the three solved lines.
  *
@@ -245,7 +261,7 @@ function classifyPreflop(
   steps: PreflopStep[],
   oop: string,
   ip: string
-): { scenario: ScenarioId; openBb: number } | null {
+): PreflopLine | null {
   const aggressive = (type: string) => type === "raise" || type === "bet" || type === "allin";
 
   if (steps.length === 2) {
@@ -303,6 +319,66 @@ function classifyPreflop(
 }
 
 /**
+ * The squeeze pot: the two live seats hold S2's roles, but the player who
+ * opened is a third seat that has since folded.
+ *
+ * S2's flop node is "out-of-position three-bettor versus in-position caller",
+ * and that is exactly who is sitting here — the out-of-position player raised
+ * into the 3-bet band and the in-position player called it. What differs is the
+ * route: in the solved tree the caller opened the pot, here they either
+ * cold-called someone else's open first or entered at the 3-bet itself.
+ *
+ * That route difference is a **range** difference, and its size has not been
+ * measured against S2 the way the positional borrow was measured against S1
+ * (87.6% / 87.4% overlap, +25.7 bb/100 over 9000 duplicate pairs). Until it
+ * has, this stays behind `GTO_ALLOW_LINE_BORROW=1` and off by default.
+ *
+ * The role test is strict on purpose. The out-of-position player must be the
+ * *only* aggressor between the two: if the in-position player raised at any
+ * point they are a four-bettor, not S2's caller, and serving them S2 would be
+ * the same silent error as swapping the seats over.
+ */
+function classifyBorrowedLine(
+  steps: PreflopStep[],
+  oop: string,
+  ip: string
+): PreflopLine | null {
+  if (steps.length < 2) return null;
+  const aggressive = (type: string) => type === "raise" || type === "bet" || type === "allin";
+
+  if (steps.filter((step) => aggressive(step.type)).length !== 1) return null;
+
+  const last = steps[steps.length - 1];
+  const raise = steps[steps.length - 2];
+  if (last.token !== ip || last.type !== "call") return null;
+  if (raise.token !== oop || !aggressive(raise.type)) return null;
+  if (!inBand(raise.amountBb, THREE_BET_BB)) return null;
+  // "Raise to" and "call to" are both street totals, so a caller who is not
+  // matching the raise is short or all-in — a different node either way.
+  if (Math.abs(last.amountBb - raise.amountBb) > 1e-6) return null;
+
+  // Whatever came before must be the in-position player putting in open-sized
+  // money passively. Anything else (a limp war, the out-of-position player
+  // calling first) is a shape this borrow makes no claim about.
+  const before = steps.slice(0, steps.length - 2);
+  if (
+    before.some(
+      (step) => step.token !== ip || step.type !== "call" || step.amountBb > OPEN_BB.max
+    )
+  ) {
+    return null;
+  }
+
+  return {
+    scenario: "S2",
+    // The opener is not one of the live seats, so there is no open size to
+    // report; the cold-call amount is the closest stand-in when there was one.
+    openBb: before.length ? before[before.length - 1].amountBb : 0,
+    lineBorrowed: true,
+  };
+}
+
+/**
  * Serving a six-max pot from a two-handed solve keeps the positions and the pot
  * type but not the ranges: a six-max button opens far tighter than a two-handed
  * one, so the strategy is an approximation.
@@ -320,6 +396,40 @@ function classifyPreflop(
  */
 export function allowPositionalBorrow(): boolean {
   return process.env.GTO_ALLOW_POSITIONAL_BORROW !== "0";
+}
+
+/**
+ * Serving a squeeze pot from S2 keeps the roles, the position assignment and
+ * the SPR, but not the ranges: S2's in-position player opened the pot, while
+ * this one cold-called someone else's open or entered at the 3-bet.
+ *
+ * **Off by default, and it should stay off until measured.** The positional
+ * borrow earned its default by numbers — 87.6% / 87.4% range overlap with S1
+ * and +25.7 bb/100 over 9000 duplicate pairs. Nothing equivalent exists for
+ * this one yet: `gto-library-range-overlap.ts` has to be pointed at S2's
+ * in-position range with the squeeze route, and `gto-library-duplicate-match.ts`
+ * has to show the borrowed solve beating the distilled model in the pots it
+ * takes over. Turning it on before that would be assuming the approximation is
+ * small, which is the habit this whole gate exists to break.
+ *
+ * What it is worth, measured end to end on a 900-hand fixed-depth six-max table
+ * (`m1-reject-histogram`, both arms): takeover **27.9% → 30.7%** of postflop
+ * decisions, about +3 points.
+ *
+ * It is not the +8 the line check alone suggests, and the gap is the point:
+ * accepting the line moves 10 points out of `preflop-line-unsupported` but 11
+ * points *into* `pot-off-solved-line`. The chips the folded opener left behind
+ * push the pot past S2's solved 20bb, and the ±10% SPR band throws most of
+ * those pots straight back out. Squeeze pots are dead-money pots by
+ * construction, so the depth gate — not the line check — is the binding
+ * constraint on this family. Widening the SPR band to chase them would be the
+ * wrong trade; §9.4 tightened it for good reasons.
+ *
+ * The share tracks the bots' preflop tendencies, so treat it as an order of
+ * magnitude, not a forecast.
+ */
+export function allowLineBorrow(): boolean {
+  return process.env.GTO_ALLOW_LINE_BORROW === "1";
 }
 
 /**
