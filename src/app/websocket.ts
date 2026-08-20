@@ -384,8 +384,11 @@ export function ws_requestGtoAdvice() {
   send2server({ action: ActionType.GTO_ADVICE });
 }
 
-export function ws_addBot(style: "random" | "standard" | "tight" | "loose") {
-  send2server({ action: ActionType.ADD_BOT, style });
+export function ws_addBot(
+  style: "random" | "standard" | "tight" | "loose",
+  engine: "gto" | "model" = "model"
+) {
+  send2server({ action: ActionType.ADD_BOT, style, engine });
 }
 
 export function ws_removeBot(botId: string) {
@@ -394,4 +397,8 @@ export function ws_removeBot(botId: string) {
 
 export function ws_setBotAutoReveal(enabled: boolean) {
   send2server({ action: ActionType.SET_BOT_AUTO_REVEAL, enabled });
+}
+
+export function ws_setFixedDepth(enabled: boolean) {
+  send2server({ action: ActionType.SET_FIXED_DEPTH, enabled });
 }

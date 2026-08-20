@@ -764,6 +764,14 @@ export class Game {
           profits >= 0 ? "win" : "lose"
         }">${profits >= 0 ? "+" : ""}${profits}</span>`
       );
+      // Training tables re-deal at a fixed depth. Booking it as a buy-in
+      // rather than writing user.stack keeps it on the same ledger as a rebuy,
+      // so the chips-versus-money check at the top of every hand still
+      // balances — and it also spares a stacked-off player the bench, since
+      // that check below only sits out a player with no buy-in pending.
+      if (roomMap[this.roomid].fixedDepth && user.isInCurrentGame) {
+        user.nextBuyIn = roomMap[this.roomid].buyIn;
+      }
       if (user.stack < this.smallBlind * 2 && user.nextBuyIn === null) {
         user.isReady = false;
       }
@@ -858,6 +866,22 @@ export class Game {
     }
     this.waitThen("nextRound", 1000, () => this.nextRound());
   }
+  /**
+   * Who opens a postflop street.
+   *
+   * Normally that is the small blind, the first seat left of the button. Two
+   * handed is the exception: there the small blind *is* the button, so it acts
+   * first before the flop and last after it, and the big blind leads every
+   * postflop street.
+   */
+  private firstToActPostflop(activeUsers: Token[]): Token {
+    if (this.sortedUsers.length === 2) {
+      const bigBlind = this.sortedUsers[1];
+      if (activeUsers.includes(bigBlind)) return bigBlind;
+    }
+    return activeUsers[0];
+  }
+
   nextRound(): void {
     if (this.round === GameRound.River) {
       console.log("already river turn, goto settle");
@@ -1008,7 +1032,7 @@ export class Game {
       this.waitThen("nextRound", 1000, () => this.nextRound());
     } else {
       activeUsers.forEach((t) => (userMap[t].needAction = true));
-      const token = activeUsers[0];
+      const token = this.firstToActPostflop(activeUsers);
       this.roundLeader = token;
       this.setActingUser(token);
     }
@@ -1051,7 +1075,12 @@ export class Game {
     if (user.isBot) {
       this.scheduleBotAction(token);
     } else {
-      this.publishGtoAdvice(token);
+      // Fire and forget: advice arriving a few milliseconds into the player's
+      // turn is fine, and a library that is slow or absent must never delay
+      // handing them the action.
+      this.publishGtoAdvice(token).catch((e) =>
+        console.warn("publishGtoAdvice rejected:", e)
+      );
     }
   }
 
@@ -1116,7 +1145,7 @@ export class Game {
     const user = userMap[token];
     if (!user?.isBot || !user.isActing || this.isSettling) return;
     const request = this.buildBotStrategyRequest(token);
-    const result = await getBotStrategyProvider().decide(request);
+    const result = await getBotStrategyProvider(user.botEngine).decide(request);
     if (!user.isActing || this.isSettling) return;
     if (!result) {
       this.performSafeBotFallback(token, "no-strategy-result");
@@ -1281,23 +1310,25 @@ export class Game {
     const user = userMap[token];
     const currentBet = this.maxPreBet();
     const facingBet = currentBet > user.bets[this.round];
-    const byAction: Partial<Record<BotAction, BotStrategyChoice>> = {};
+    // Keyed by action *and* size: a solved strategy bets several sizes at the
+    // same node (a third of pot and three quarters), and merging them would
+    // collapse the sizing distribution onto whichever size came first.
+    const byChoice: Record<string, BotStrategyChoice> = {};
     choices.forEach((choice) => {
       let action = choice.action;
       if (!facingBet && (action === "fold" || action === "call")) action = "check";
       if (facingBet && action === "check") action = "fold";
       if (facingBet && action === "bet") action = "raise";
       if (!facingBet && action === "raise") action = "bet";
-      const existing = byAction[action];
+      const key = `${action}:${choice.sizeChips ?? ""}`;
+      const existing = byChoice[key];
       if (existing) {
         existing.probability += choice.probability;
       } else if (choice.probability > 0) {
-        byAction[action] = { ...choice, action };
+        byChoice[key] = { ...choice, action };
       }
     });
-    const normalized = Object.keys(byAction).map(
-      (action) => byAction[action as BotAction]!
-    );
+    const normalized = Object.keys(byChoice).map((key) => byChoice[key]);
     return normalized.length > 0
       ? normalized
       : [{ action: facingBet ? "fold" : "check", probability: 1 }];
@@ -1362,12 +1393,17 @@ export class Game {
   }
 
   /**
-   * Compute GTO guidance for the acting player (preflop charts or the
-   * postflop engine) and push it only to that player's chat feed (hole cards
-   * must stay private). Returns whether advice was sent.
+   * Compute GTO guidance for the acting player (preflop charts, the solve
+   * library, or the postflop engine) and push it only to that player's chat
+   * feed (hole cards must stay private). Returns whether advice was sent.
    */
-  publishGtoAdvice(token: Token): boolean {
+  async publishGtoAdvice(token: Token): Promise<boolean> {
     if (this.isSettling) return false;
+    const spot = {
+      handSeq: this.handSeq,
+      round: this.round,
+      actions: this.actionHistory.length,
+    };
     try {
       const players: Record<
         string,
@@ -1401,18 +1437,31 @@ export class Game {
           minimumRaiseToChips: this.raiseBet + this.raiseBetDiff,
         });
       } else {
-        advice = buildPostflopAdvice({
-          round: this.round,
-          sortedUsers: this.sortedUsers,
-          players,
-          boardCards: this.boardCards,
-          bbChips: this.smallBlind * 2,
-          actingToken: token,
-          actionHistory: this.actionHistory,
-          heroPositionLabel: this.positionLabelOf(token),
-        });
+        advice =
+          (await this.solvedPostflopAdvice(token)) ||
+          buildPostflopAdvice({
+            round: this.round,
+            sortedUsers: this.sortedUsers,
+            players,
+            boardCards: this.boardCards,
+            bbChips: this.smallBlind * 2,
+            actingToken: token,
+            actionHistory: this.actionHistory,
+            heroPositionLabel: this.positionLabelOf(token),
+          });
       }
       if (!advice) return false;
+      // The library query is async, so the spot can move on while it is in
+      // flight. Publishing then would pin one decision's strategy to the next
+      // decision in review, which is worse than publishing nothing.
+      if (
+        this.isSettling ||
+        this.handSeq !== spot.handSeq ||
+        this.round !== spot.round ||
+        this.actionHistory.length !== spot.actions
+      ) {
+        return false;
+      }
       this.latestAdviceByToken[token] = advice;
       send2user(token, {
         logs: [
@@ -1440,6 +1489,29 @@ export class Game {
     } catch (e) {
       console.warn("publishGtoAdvice failed:", e);
       return false;
+    }
+  }
+
+  /**
+   * Ask the solve library for the human's spot, the way a bot in that seat
+   * would ask.
+   *
+   * The bot path has queried the library since it was wired in; the human's
+   * advice did not, so the same flop with the same ranges answered `solved`
+   * for a bot and `heuristic` for the person being trained — and review, which
+   * grades a human decision against whatever advice was published at the time,
+   * had no way to ever show a solved comparison. Misses (no library, not a
+   * covered spot, hand outside the solved range) return null and leave the
+   * heuristic engine in charge.
+   */
+  private async solvedPostflopAdvice(token: Token): Promise<PostflopAdvice | null> {
+    const provider = getBotStrategyProvider("gto");
+    if (!provider.adviceFor) return null;
+    try {
+      return await provider.adviceFor(this.buildBotStrategyRequest(token));
+    } catch (e) {
+      console.warn("library advice failed:", e);
+      return null;
     }
   }
 
@@ -1618,6 +1690,7 @@ export class Game {
           startingStack: this.replayStartingStacks[token] ?? player.stack,
           endingStack: player.stack,
           botStyle: player.isBot ? player.botStyle : undefined,
+          botEngine: player.isBot ? player.botEngine : undefined,
         };
       });
   }
@@ -1950,6 +2023,18 @@ class Room {
   opponentModel = new OpponentModel();
   /** Room-wide switch: reveal every bot's hole cards at settlement. */
   botAutoReveal: boolean = false;
+  /**
+   * Room-wide switch: put every seat back on the buy-in depth before each hand.
+   *
+   * This is the difference between a cash table and a training table, and it
+   * decides whether the solve library is usable at all. The trees were solved
+   * at one depth (S1 at 97.5bb behind a 5bb pot) and the SPR gate refuses
+   * anything more than 10% away from it, so a table where the winner stacks up
+   * and the loser tops off drifts out of coverage within a few hands: measured
+   * over 60 hands, a cash-style table served **0 of 228** postflop decisions
+   * from the library while the same table reset each hand served **19 of 230**.
+   */
+  fixedDepth: boolean = false;
 
   constructor(id: string, sb: number, buyIn: number) {
     if (sb === 0 || buyIn === 0) {

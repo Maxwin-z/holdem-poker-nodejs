@@ -1,0 +1,602 @@
+import { assert } from "chai";
+import type { Card } from "../../ApiType";
+import type { BotStrategyRequest } from "../bot/types";
+import { GtoLibraryClient } from "../gto-library/client";
+import { buildPostflopHistory, matchScenario } from "../gto-library/scenario";
+import type { ScenarioId } from "../gto-library/scenario";
+import type { ScenarioMeta } from "../gto-library/client";
+import { toBotChoice } from "../gto-library/provider";
+
+const BB_CHIPS = 2; // small blind 1
+const CHIPS_PER_BB = 20;
+
+function card(text: string): Card {
+  const ranks: Record<string, number> = { A: 14, K: 13, Q: 12, J: 11, T: 10 };
+  return { num: ranks[text[0]] || Number(text[0]), suit: text[1] };
+}
+
+function cards(text: string): Card[] {
+  return (text.match(/.{2}/g) || []).map(card);
+}
+
+const METAS: Record<ScenarioId, ScenarioMeta> = {
+  S1: {
+    chips_per_bb: 20,
+    starting_pot_bb: 5,
+    effective_stack_bb: 97.5,
+    preflop_line: "SB open 2.5x, BB call",
+    faces: 1755,
+  },
+  S2: {
+    chips_per_bb: 20,
+    starting_pot_bb: 20,
+    effective_stack_bb: 90,
+    preflop_line: "SB open 2.5x, BB 3-bet 10bb, SB call",
+    faces: 1755,
+  },
+  S3: {
+    chips_per_bb: 20,
+    starting_pot_bb: 44,
+    effective_stack_bb: 78,
+    preflop_line: "4-bet",
+    faces: 1755,
+  },
+};
+
+/** A heads-up table: SB (the button) opens 2.5x, BB calls. */
+function srpRequest(overrides: Partial<BotStrategyRequest> = {}): BotStrategyRequest {
+  const tokens = ["sb", "bb"];
+  const players: BotStrategyRequest["players"] = {};
+  tokens.forEach((token) => {
+    players[token] = {
+      bet: 0,
+      totalBets: 5,
+      stack: 200, // 100bb
+      isFolded: false,
+      isAllIn: false,
+      hands: [],
+    };
+  });
+  players.sb.hands = cards("AhKh");
+  players.bb.hands = cards("Ah2h");
+
+  return {
+    round: 1,
+    sortedUsers: tokens,
+    players,
+    boardCards: cards("KhQh4h"),
+    bbChips: BB_CHIPS,
+    actingToken: "bb",
+    raiseCount: 1,
+    minimumRaiseTo: 0,
+    actionHistory: [
+      { round: 0, type: "raise", token: "sb", amount: 5 },
+      { round: 0, type: "call", token: "bb", amount: 5 },
+    ],
+    heroPositionLabel: "BB",
+    style: "standard",
+    ...overrides,
+  };
+}
+
+/**
+ * The same betting line at a six-max table. The button is a third seat, so the
+ * small blind acts first after the flop — the opposite of the solved game.
+ */
+function sixMaxRequest(): BotStrategyRequest {
+  const tokens = ["sb", "bb", "utg", "mp", "co", "btn"];
+  const players: BotStrategyRequest["players"] = {};
+  tokens.forEach((token) => {
+    players[token] = {
+      bet: 0,
+      totalBets: ["sb", "bb"].includes(token) ? 5 : 0,
+      stack: 200,
+      isFolded: !["sb", "bb"].includes(token),
+      isAllIn: false,
+      hands: [],
+    };
+  });
+  players.sb.hands = cards("AhKh");
+  players.bb.hands = cards("Ah2h");
+  return {
+    ...srpRequest(),
+    sortedUsers: tokens,
+    players,
+  };
+}
+
+describe("gto-library scenario matcher", () => {
+  it("matches a heads-up single raised pot as S1 with BB out of position", () => {
+    const decision = matchScenario(srpRequest(), METAS);
+    assert.isTrue(decision.ok, JSON.stringify(decision));
+    if (!decision.ok) return;
+    assert.equal(decision.scenario, "S1");
+    assert.equal(decision.flop, "KhQh4h");
+    assert.equal(decision.hand, "Ah2h");
+    assert.equal(decision.expectedPlayer, "OOP");
+    assert.closeTo(decision.observed.potBb, 5, 0.01);
+    assert.closeTo(decision.observed.effectiveStackBb, 97.5, 0.01);
+  });
+
+  it("marks the small blind as in position", () => {
+    const decision = matchScenario(srpRequest({ actingToken: "sb" }), METAS);
+    assert.isTrue(decision.ok);
+    if (!decision.ok) return;
+    assert.equal(decision.expectedPlayer, "IP");
+  });
+
+  it("classifies a 3-bet pot as S2 and a 4-bet pot as S3", () => {
+    const threeBet = srpRequest({
+      actionHistory: [
+        { round: 0, type: "raise", token: "sb", amount: 5 },
+        { round: 0, type: "raise", token: "bb", amount: 20 },
+        { round: 0, type: "call", token: "sb", amount: 20 },
+      ],
+    });
+    threeBet.players.sb.totalBets = 20;
+    threeBet.players.bb.totalBets = 20;
+    const s2 = matchScenario(threeBet, METAS);
+    assert.isTrue(s2.ok, JSON.stringify(s2));
+    if (s2.ok) assert.equal(s2.scenario, "S2");
+
+    const fourBet = srpRequest({
+      actionHistory: [
+        { round: 0, type: "raise", token: "sb", amount: 5 },
+        { round: 0, type: "raise", token: "bb", amount: 20 },
+        { round: 0, type: "raise", token: "sb", amount: 44 },
+        { round: 0, type: "call", token: "bb", amount: 44 },
+      ],
+    });
+    fourBet.players.sb.totalBets = 44;
+    fourBet.players.bb.totalBets = 44;
+    const s3 = matchScenario(fourBet, METAS);
+    assert.isTrue(s3.ok, JSON.stringify(s3));
+    if (s3.ok) assert.equal(s3.scenario, "S3");
+  });
+
+  it("rejects everything the library does not cover, with a reason", () => {
+    const rejections: Array<[BotStrategyRequest, string]> = [
+      [srpRequest({ round: 0 }), "preflop"],
+      [srpRequest({ round: 3, boardCards: cards("KhQh4h9c2d") }), "river-not-in-library"],
+    ];
+    rejections.forEach(([request, reason]) => {
+      const decision = matchScenario(request, METAS);
+      assert.isFalse(decision.ok);
+      if (!decision.ok) assert.equal(decision.reason, reason);
+    });
+
+    // A limp pot has no solved scenario (LIBRARY_V1 §5.3).
+    const limp = srpRequest({
+      actionHistory: [
+        { round: 0, type: "call", token: "sb", amount: 2 },
+        { round: 0, type: "check", token: "bb", amount: 2 },
+      ],
+    });
+    limp.players.sb.totalBets = 2;
+    limp.players.bb.totalBets = 2;
+    const limpDecision = matchScenario(limp, METAS);
+    assert.isFalse(limpDecision.ok);
+    if (!limpDecision.ok) assert.equal(limpDecision.reason, "preflop-line-unsupported");
+  });
+
+  it("rejects a pot whose depth drifted away from the solved configuration", () => {
+    const short = srpRequest();
+    short.players.sb.stack = 100; // 50bb, not the solved 100bb
+    short.players.bb.stack = 100;
+    const decision = matchScenario(short, METAS);
+    assert.isFalse(decision.ok);
+    if (!decision.ok) assert.equal(decision.reason, "stack-out-of-tolerance");
+  });
+
+  describe("positional borrowing at a larger table", () => {
+    /** Six-max seats: [SB, BB, UTG, MP, CO, BTN]; everyone folds but two. */
+    function sixMax(
+      live: [string, string],
+      history: BotStrategyRequest["actionHistory"],
+      acting: string
+    ): BotStrategyRequest {
+      const tokens = ["sb", "bb", "utg", "mp", "co", "btn"];
+      const players: BotStrategyRequest["players"] = {};
+      tokens.forEach((token) => {
+        const inHand = live.includes(token);
+        players[token] = {
+          bet: 0,
+          // Folded blinds leave their post behind as dead money.
+          totalBets: inHand ? 5 : token === "sb" ? 1 : token === "bb" ? 2 : 0,
+          stack: 200,
+          isFolded: !inHand,
+          isAllIn: false,
+          hands: cards("Ah2h"),
+        };
+      });
+      return srpRequest({ sortedUsers: tokens, players, actionHistory: history, actingToken: acting });
+    }
+
+    beforeEach(() => { process.env.GTO_ALLOW_POSITIONAL_BORROW = "1"; });
+    afterEach(() => { delete process.env.GTO_ALLOW_POSITIONAL_BORROW; });
+
+    it("accepts button versus big blind: the opener has position, as in S1", () => {
+      // BB is first to act after the flop, so BB is OOP and BTN is IP —
+      // the same roles the S1 tree holds.
+      const decision = matchScenario(
+        sixMax(["bb", "btn"], [
+          { round: 0, type: "raise", token: "btn", amount: 5 },
+          { round: 0, type: "call", token: "bb", amount: 5 },
+        ], "bb"),
+        METAS
+      );
+      assert.isTrue(decision.ok, JSON.stringify(decision));
+      if (!decision.ok) return;
+      assert.equal(decision.scenario, "S1");
+      assert.equal(decision.expectedPlayer, "OOP");
+      assert.isTrue(decision.borrowed);
+      // The folded small blind's post is dead money the tree never modelled:
+      // it lifts the pot to 5.5bb and pulls SPR from 19.5 down to 17.7.
+      assert.closeTo(decision.observed.potBb, 5.5, 0.01);
+      assert.closeTo(decision.observed.spr, 97.5 / 5.5, 0.01);
+    });
+
+    it("still refuses the blind war, where the opener acts first", () => {
+      // SB opens and also leads after the flop, so the aggressor is OOP —
+      // a seat the trees have no range for, borrowing enabled or not.
+      const decision = matchScenario(
+        sixMax(["sb", "bb"], [
+          { round: 0, type: "raise", token: "sb", amount: 5 },
+          { round: 0, type: "call", token: "bb", amount: 5 },
+        ], "sb"),
+        METAS
+      );
+      assert.isFalse(decision.ok);
+      if (!decision.ok) assert.equal(decision.reason, "preflop-line-unsupported");
+    });
+
+    it("keeps a larger table out entirely when borrowing is switched off", () => {
+      // Borrowing is on by default now, so the off-switch is what needs a test:
+      // "0" has to close the door completely, not merely relabel the hit.
+      process.env.GTO_ALLOW_POSITIONAL_BORROW = "0";
+      const decision = matchScenario(
+        sixMax(["bb", "btn"], [
+          { round: 0, type: "raise", token: "btn", amount: 5 },
+          { round: 0, type: "call", token: "bb", amount: 5 },
+        ], "bb"),
+        METAS
+      );
+      assert.isFalse(decision.ok);
+      if (!decision.ok) assert.equal(decision.reason, "not-heads-up-table");
+    });
+  });
+
+  it("labels a borrowed six-max solve as approximate, not solved", async () => {
+    // The seats and the pot type match S1, but the ranges are a two-handed
+    // game's. Presenting that as a solve is the same class of error as the
+    // unpermuted flush draw: plausible output, wrong provenance.
+    process.env.GTO_ALLOW_POSITIONAL_BORROW = "1";
+    const tokens = ["sb", "bb", "utg", "mp", "co", "btn"];
+    const players: BotStrategyRequest["players"] = {};
+    tokens.forEach((token) => {
+      const live = token === "bb" || token === "btn";
+      players[token] = {
+        bet: 0,
+        totalBets: live ? 5 : token === "sb" ? 1 : 0,
+        stack: 200,
+        isFolded: !live,
+        isAllIn: false,
+        hands: cards("Ah2h"),
+      };
+    });
+    const decision = matchScenario(
+      srpRequest({
+        sortedUsers: tokens,
+        players,
+        actingToken: "bb",
+        actionHistory: [
+          { round: 0, type: "raise", token: "btn", amount: 5 },
+          { round: 0, type: "call", token: "bb", amount: 5 },
+        ],
+      }),
+      METAS
+    );
+    delete process.env.GTO_ALLOW_POSITIONAL_BORROW;
+    assert.isTrue(decision.ok, JSON.stringify(decision));
+    if (decision.ok) assert.isTrue(decision.borrowed);
+  });
+
+  it("refuses the same betting line at a six-max table", () => {
+    // Identical preflop action, but the button is a third seat, so the small
+    // blind leads after the flop and the two seats hold the opposite positions
+    // to the ones the trees were solved for.
+    //
+    // Borrowing is on by default, so the seat-count gate no longer catches
+    // this — what refuses it is the role test, which is the gate that has to
+    // hold: a blind war has the opener out of position, and no tree has a
+    // range for that seat.
+    const decision = matchScenario(sixMaxRequest(), METAS);
+    assert.isFalse(decision.ok);
+    if (!decision.ok) assert.equal(decision.reason, "preflop-line-unsupported");
+  });
+
+  it("rejects a pot whose stack-to-pot ratio drifted, even at the right depth", () => {
+    // Button versus big blind, but two players limped and folded. Both live
+    // stacks are still the solved 97.5bb, yet the dead money doubles the pot
+    // and halves SPR — a different game on the same nominal depth.
+    const tokens = ["sb", "bb", "utg", "mp", "co", "btn"];
+    const players: BotStrategyRequest["players"] = {};
+    const dead: Record<string, number> = { sb: 1, utg: 5, mp: 5, co: 0 };
+    tokens.forEach((token) => {
+      const live = token === "bb" || token === "btn";
+      players[token] = {
+        bet: 0,
+        totalBets: live ? 5 : dead[token],
+        stack: 200,
+        isFolded: !live,
+        isAllIn: false,
+        hands: cards("Ah2h"),
+      };
+    });
+    const heavy = srpRequest({
+      sortedUsers: tokens,
+      players,
+      actingToken: "bb",
+      actionHistory: [
+        { round: 0, type: "raise", token: "btn", amount: 5 },
+        { round: 0, type: "call", token: "bb", amount: 5 },
+      ],
+    });
+    process.env.GTO_ALLOW_POSITIONAL_BORROW = "1";
+    const decision = matchScenario(heavy, METAS);
+    delete process.env.GTO_ALLOW_POSITIONAL_BORROW;
+    assert.isFalse(decision.ok);
+    // Both live stacks are still the solved depth, so what is wrong is the pot —
+    // the dead money, not drift. The label has to say which.
+    if (!decision.ok) assert.equal(decision.reason, "pot-off-solved-line");
+  });
+
+  it("measures the pot as it stood on the flop, not as it stands now", () => {
+    // On the turn the pot has grown, but the scenario is defined by the pot
+    // the flop was dealt into.
+    const turn = srpRequest({
+      round: 2,
+      boardCards: cards("KhQh4h9s"),
+      actionHistory: [
+        { round: 0, type: "raise", token: "sb", amount: 5 },
+        { round: 0, type: "call", token: "bb", amount: 5 },
+        { round: 1, type: "check", token: "bb", amount: 0 },
+        { round: 1, type: "bet", token: "sb", amount: 3 },
+        { round: 1, type: "call", token: "bb", amount: 3 },
+      ],
+    });
+    turn.players.sb.totalBets = 8;
+    turn.players.bb.totalBets = 8;
+    const decision = matchScenario(turn, METAS);
+    assert.isTrue(decision.ok, JSON.stringify(decision));
+    if (!decision.ok) return;
+    assert.closeTo(decision.observed.potBb, 5, 0.01);
+    assert.closeTo(decision.observed.effectiveStackBb, 97.5, 0.01);
+  });
+});
+
+describe("gto-library history conversion", () => {
+  it("quotes street totals in solver chips and inserts the turn card", () => {
+    const request = srpRequest({
+      round: 2,
+      boardCards: cards("KhQh4h9s"),
+      actionHistory: [
+        { round: 0, type: "raise", token: "sb", amount: 5 },
+        { round: 0, type: "call", token: "bb", amount: 5 },
+        { round: 1, type: "check", token: "bb" },
+        { round: 1, type: "bet", token: "sb", amount: 3.3 },
+        { round: 1, type: "call", token: "bb", amount: 3.3 },
+      ],
+    });
+    const history = buildPostflopHistory(request, CHIPS_PER_BB);
+    assert.deepEqual(history, [
+      { action: "Check" },
+      // 3.3 game chips = 1.65bb = 33 solver chips, a third of the 100 chip pot.
+      { action: "Bet(33)" },
+      { action: "Call" },
+      { card: "9s" },
+    ]);
+  });
+});
+
+describe("gto-library action mapping", () => {
+  it("converts solver chip sizes back to table chips", () => {
+    const bet = toBotChoice("Bet(33)", 0.2, BB_CHIPS, CHIPS_PER_BB);
+    assert.equal(bet.action, "bet");
+    assert.equal(bet.sizeChips, 3); // 33/20 bb = 1.65bb = 3.3 chips, rounded
+    assert.equal(toBotChoice("Check", 1, BB_CHIPS, CHIPS_PER_BB).action, "check");
+    assert.equal(toBotChoice("Fold", 1, BB_CHIPS, CHIPS_PER_BB).action, "fold");
+    assert.equal(toBotChoice("Call", 1, BB_CHIPS, CHIPS_PER_BB).action, "call");
+    assert.equal(toBotChoice("Raise(188)", 1, BB_CHIPS, CHIPS_PER_BB).action, "raise");
+    assert.equal(toBotChoice("AllIn(1560)", 1, BB_CHIPS, CHIPS_PER_BB).action, "allin");
+  });
+});
+
+/**
+ * These talk to the real library on the external volume. They are the only
+ * check that the suit permutation is applied to the hero hand, which is a
+ * silent-corruption bug rather than a crash: an unpermuted lookup returns a
+ * perfectly plausible strategy for the wrong hand.
+ */
+describe("gto-library sidecar (requires the mounted library)", function (this: Mocha.Suite) {
+  this.timeout(20000);
+  const client = new GtoLibraryClient();
+  let available = false;
+
+  before(async () => {
+    const meta = await client.meta("S1");
+    available = meta !== null;
+    if (!available) {
+      console.warn("library volume not mounted; skipping sidecar tests");
+    }
+  });
+
+  after(() => client.shutdown());
+
+  it("reports the solved configuration of each scenario", async function (this: Mocha.Context) {
+    if (!available) return this.skip();
+    const s1 = await client.meta("S1");
+    assert.equal(s1!.chips_per_bb, 20);
+    assert.equal(s1!.starting_pot_bb, 5);
+    assert.equal(s1!.effective_stack_bb, 97.5);
+    assert.equal(s1!.faces, 1755);
+  });
+
+  it("applies the suit permutation to the hero hand", async function (this: Mocha.Context) {
+    if (!available) return this.skip();
+    // KhQh4h canonicalises to KcQc4c under the permutation h->c.
+    // Ah2h is the nut flush draw and must be queried as Ac2c.
+    const real = await client.query({
+      flop: "KhQh4h",
+      scenario: "S1",
+      hand: "Ah2h",
+      history: [],
+    });
+    const canonical = await client.query({
+      flop: "KcQc4c",
+      scenario: "S1",
+      hand: "Ac2c",
+      history: [],
+    });
+    assert.isTrue(real.ok, real.error);
+    assert.equal(real.canon_flop, "KcQc4c");
+    assert.equal(real.query_hand, "Ac2c");
+    assert.deepEqual(real.freqs, canonical.freqs);
+
+    // The unpermuted lookup is the bug being guarded against: it succeeds and
+    // returns a different strategy, because Ah2h on KcQc4c is a real but
+    // completely different hand (no flush draw).
+    const unpermuted = await client.query({
+      flop: "KcQc4c",
+      scenario: "S1",
+      hand: "Ah2h",
+      history: [],
+    });
+    assert.isTrue(unpermuted.ok);
+    assert.notDeepEqual(unpermuted.freqs, real.freqs);
+  });
+
+  it("permutes dealt turn cards too, so the tree keeps following the hand", async function (this: Mocha.Context) {
+    if (!available) return this.skip();
+    const response = await client.query({
+      flop: "KhQh4h",
+      scenario: "S1",
+      hand: "Ah2h",
+      history: [
+        { action: "Check" },
+        { action: "Bet(33)" },
+        { action: "Call" },
+        { card: "9h" }, // a fourth heart: must arrive as a fourth club
+      ],
+    });
+    assert.isTrue(response.ok, response.error);
+    assert.equal(response.player, "OOP");
+    assert.isAbove(response.actions!.length, 0);
+  });
+
+  it("returns exact faces for every scenario, since all 1755 classes are solved", async function (this: Mocha.Context) {
+    if (!available) return this.skip();
+    for (const scenario of ["S1", "S2", "S3"] as const) {
+      const response = await client.query({
+        flop: "9d4s2h",
+        scenario,
+        hand: scenario === "S3" ? "JdJc" : "AsKs",
+        history: [],
+      });
+      if (response.ok) assert.isTrue(response.exact_face, `${scenario} used a cluster proxy`);
+    }
+  });
+
+  it("tracks the range that actually reached a node, filtered by each player's own actions", async function (this: Mocha.Context) {
+    if (!available) return this.skip();
+    const root = await client.weights("3c2c2d", "S1", []);
+    assert.ok(root);
+    const nonZero = (w: number[]) => w.filter((x) => x > 0).length;
+    // At the root every combo of each solved range is live.
+    assert.equal(nonZero(root!.oop), 651);
+    assert.equal(nonZero(root!.ip), 830);
+
+    const afterCheck = await client.weights("3c2c2d", "S1", [{ action: "Check" }]);
+    assert.ok(afterCheck);
+    const sum = (w: number[]) => w.reduce((a, b) => a + b, 0);
+    // Checking filters the checker and leaves the opponent untouched: the
+    // opponent's reach is their own doing, not ours.
+    assert.isBelow(sum(afterCheck!.oop), 651);
+    assert.closeTo(sum(afterCheck!.ip), 830, 0.01);
+
+    const afterBet = await client.weights("3c2c2d", "S1", [
+      { action: "Check" },
+      { action: "Bet(33)" },
+    ]);
+    assert.ok(afterBet);
+    assert.closeTo(sum(afterBet!.oop), sum(afterCheck!.oop), 0.01);
+    assert.isBelow(sum(afterBet!.ip), 830);
+  });
+
+  it("reports out-of-range hands instead of inventing a strategy", async function (this: Mocha.Context) {
+    if (!available) return this.skip();
+    // 72o never reaches a 4-bet pot: BB holds only ten combos there.
+    const response = await client.query({
+      flop: "9d4s2h",
+      scenario: "S3",
+      hand: "7c2d",
+      history: [],
+    });
+    assert.isFalse(response.ok);
+    assert.match(response.error || "", /范围/);
+  });
+});
+
+/**
+ * The two ways SPR can be wrong need different fixes, and reporting one as the
+ * other costs an afternoon: a bot opening 3bb into a 2.5bb solve is a betting-
+ * line mismatch, while a session that ran the winner up to 140bb is drift. Both
+ * are refused; only the labels differ.
+ */
+describe("gto-library SPR rejection is attributed", () => {
+  const RANKS = "__23456789TJQKA";
+  const card = (c: string) => ({ num: RANKS.indexOf(c[0]), suit: c[1] });
+
+  function srp(openBb: number, stackBb: number) {
+    const chips = openBb * 20;
+    const stack = stackBb * 20;
+    const players: any = {
+      sb: { bet: 0, totalBets: chips, stack, isFolded: false, isAllIn: false, hands: [card("Ks"), card("Js")] },
+      bb: { bet: 0, totalBets: chips, stack, isFolded: false, isAllIn: false, hands: [card("Ah"), card("2h")] },
+    };
+    return matchScenario(
+      {
+        round: 1, sortedUsers: ["sb", "bb"], players,
+        boardCards: [card("Kh"), card("Qh"), card("4h")],
+        bbChips: 20, actingToken: "bb", raiseCount: 1, minimumRaiseTo: 20,
+        actionHistory: [
+          { round: 0, type: "raise", token: "sb", amount: chips },
+          { round: 0, type: "call", token: "bb", amount: chips },
+        ],
+        heroPositionLabel: "BB", style: "standard",
+      } as any,
+      METAS
+    );
+  }
+
+  it("blames the betting line when the stack is right but the open is not", () => {
+    // 100bb behind, but 3bb open makes a 6bb pot against the solved 5bb.
+    const decision = srp(3.0, 100);
+    assert.isFalse(decision.ok);
+    if (!decision.ok) assert.equal(decision.reason, "pot-off-solved-line");
+  });
+
+  it("still accepts the sizes the solve actually covers", () => {
+    [2.3, 2.5, 2.75].forEach((open) => {
+      const decision = srp(open, 100);
+      assert.isTrue(decision.ok, `${open}bb open should be served: ${JSON.stringify(decision)}`);
+    });
+  });
+
+  it("blames drift when the stack itself has run away", () => {
+    // A 2.5bb open keeps the pot right; the stack is what moved.
+    const decision = srp(2.5, 200);
+    assert.isFalse(decision.ok);
+    if (!decision.ok) assert.equal(decision.reason, "stack-out-of-tolerance");
+  });
+});

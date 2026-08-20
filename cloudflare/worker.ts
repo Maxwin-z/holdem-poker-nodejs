@@ -27,11 +27,15 @@ import {
   restoreGameState,
   setGameStateStore,
 } from "../src/server/persistence";
+import { installGtoLibraryHttpProvider } from "../src/server/gto-library/install-http";
 
 interface Env {
   ASSETS: Fetcher;
   POKER_SERVER: DurableObjectNamespace;
   JWT_SECRET: string;
+  /** 远端策略库；未配置则机器人留在蒸馏模型上。 */
+  GTO_LIBRARY_URL?: string;
+  GTO_LIBRARY_SECRET?: string;
 }
 
 interface SocketMessageEvent {
@@ -162,6 +166,13 @@ export class PokerServer {
       )
     );
     restoreGameState();
+    // Until this call, the deployed game had no library at all: the provider
+    // was only ever installed from the Node entry point, so bots on Workers
+    // silently played the distilled model in spots the solves cover.
+    installGtoLibraryHttpProvider({
+      url: env.GTO_LIBRARY_URL,
+      secret: env.GTO_LIBRARY_SECRET,
+    });
   }
 
   async fetch(request: Request): Promise<Response> {

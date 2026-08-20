@@ -3,6 +3,12 @@ import type { PreflopAdvice } from "../../gto/preflop/types";
 import type { PostflopAdvice } from "../../gto/postflop/types";
 
 export type BotStyle = "standard" | "tight" | "loose";
+/**
+ * Which brain a bot plays with. `gto` reads the precomputed solve library
+ * where the spot is covered and falls through to `model` everywhere else,
+ * so the two are layers rather than alternatives.
+ */
+export type BotEngine = "gto" | "model";
 export type BotStyleSelection = BotStyle | "random";
 export type BotAction =
   | "fold"
@@ -70,4 +76,13 @@ export interface BotStrategyProvider {
   decide(
     request: BotStrategyRequest
   ): BotStrategyResult | null | Promise<BotStrategyResult | null>;
+  /**
+   * Guidance for a seat this provider is not playing — the human's. Optional
+   * because only a provider with a stronger answer than the heuristic engine
+   * has anything to add here; when it is absent, or returns null, the caller
+   * keeps its own advice.
+   */
+  adviceFor?(
+    request: BotStrategyRequest
+  ): PostflopAdvice | null | Promise<PostflopAdvice | null>;
 }

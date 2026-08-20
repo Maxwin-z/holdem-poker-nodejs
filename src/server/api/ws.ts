@@ -23,6 +23,7 @@ import {
   addBot,
   removeBot,
   setBotAutoReveal,
+  setFixedDepth,
 } from "../service";
 import User, { Token } from "../service/User";
 import Room, { Game, RoomID } from "../service/Room";
@@ -212,13 +213,16 @@ function handle(ws: PokerWebSocket, data: ActionBase) {
       userRequestGtoAdvice(token);
       break;
     case ActionType.ADD_BOT:
-      addBot(token, data.style);
+      addBot(token, data.style, data.engine);
       break;
     case ActionType.REMOVE_BOT:
       removeBot(token, data.botId);
       break;
     case ActionType.SET_BOT_AUTO_REVEAL:
       setBotAutoReveal(token, data.enabled);
+      break;
+    case ActionType.SET_FIXED_DEPTH:
+      setFixedDepth(token, data.enabled);
       break;
   }
   if (data.action !== ActionType.LEAVE) {
@@ -238,6 +242,7 @@ function getSimpleRoom(room: Room): SimpleRoom {
     minBuyIn: buyInBounds.min,
     maxBuyIn: buyInBounds.max,
     botAutoReveal: room.botAutoReveal,
+    fixedDepth: room.fixedDepth,
     users: room.users.map((t) => getSimpleUser(t)),
   };
 }
@@ -311,6 +316,10 @@ function getSimpleUser(token: Token): SimpleUser {
     isSpectator: user.isSpectator,
     isBot: user.isBot,
     botStyle: user.isBot ? user.botStyleSelection : undefined,
+    // SimpleUser declares it and BotManager renders it, but nothing ever sent
+    // it — so the engine tag in the bot list was blank for every bot since the
+    // feature shipped, and there was no way to see which brain a bot was using.
+    botEngine: user.isBot ? user.botEngine : undefined,
     pendingBotRemoval: user.pendingBotRemoval,
     actionEndTime: user.actionEndTime,
     actionTimeLimit: user.actionTimeLimit,

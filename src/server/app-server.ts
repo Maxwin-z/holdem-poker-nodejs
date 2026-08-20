@@ -9,6 +9,11 @@ import ws from "./api/ws";
 import responseMiddleware from "./middleware/response";
 import authMiddleware from "./middleware/auth";
 import { flushGameStateNow, restoreGameState } from "./persistence";
+import { installGtoLibraryProvider } from "./gto-library";
+
+// Bots play the precomputed GTO library wherever it applies. This falls back to
+// the heuristic engine by itself when the library volume is not mounted.
+installGtoLibraryProvider();
 
 // Rebuild the tables that were live when this process last stopped, before
 // any client can be told its room no longer exists.

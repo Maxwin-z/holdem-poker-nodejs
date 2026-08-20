@@ -93,6 +93,7 @@ const ROOM_FIELDS = [
   "buyIn",
   "chipsRecords",
   "botAutoReveal",
+  "fixedDepth",
 ] as const;
 
 function pick<T extends object, K extends keyof T>(

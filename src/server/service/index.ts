@@ -10,7 +10,7 @@ import {
   send2user,
 } from "../api/ws";
 import { BOT_NAMES } from "../bot/names";
-import type { BotStyle, BotStyleSelection } from "../bot/types";
+import type { BotEngine, BotStyle, BotStyleSelection } from "../bot/types";
 import { scheduleGameStateFlush } from "../persistence";
 
 type UserMap = {
@@ -362,15 +362,23 @@ export function userRequestGtoAdvice(token: Token) {
   if (!room) throw "不在房间中";
   const game = room.game;
   if (!game) throw "游戏未开始";
-  const sent = game.publishGtoAdvice(token);
-  if (!sent) {
-    send2user(token, {
-      logs: ["现在不是行动轮次，暂时无法给出 GTO 建议"],
-    });
-  }
+  game
+    .publishGtoAdvice(token)
+    .then((sent) => {
+      if (!sent) {
+        send2user(token, {
+          logs: ["现在不是行动轮次，暂时无法给出 GTO 建议"],
+        });
+      }
+    })
+    .catch((e) => console.warn("userRequestGtoAdvice failed:", e));
 }
 
-export function addBot(token: Token, selection: BotStyleSelection = "standard") {
+export function addBot(
+  token: Token,
+  selection: BotStyleSelection = "standard",
+  engine: BotEngine = "model"
+) {
   const room = ownerRoom(token);
   const usedNames = new Set(room.users.map((userToken) => userMap[userToken].name));
   const availableNames = BOT_NAMES.filter((name) => !usedNames.has(name));
@@ -382,6 +390,7 @@ export function addBot(token: Token, selection: BotStyleSelection = "standard") 
   bot.isBot = true;
   bot.botStyleSelection = selection;
   bot.botStyle = resolveBotStyle(selection);
+  bot.botEngine = engine;
   bot.isOffline = false;
   userMap[botToken] = bot;
   try {
@@ -422,4 +431,16 @@ export function setBotAutoReveal(token: Token, enabled: boolean) {
       revealNow && user.isBot && user.isInCurrentGame && user.hands.length > 0;
   });
   return room.botAutoReveal;
+}
+
+/**
+ * Training tables re-deal at a fixed depth; cash tables let stacks run.
+ *
+ * The switch takes effect from the next hand: resetting mid-hand would move
+ * money that is already committed to a pot.
+ */
+export function setFixedDepth(token: Token, enabled: boolean) {
+  const room = ownerRoom(token);
+  room.fixedDepth = Boolean(enabled);
+  return room.fixedDepth;
 }

@@ -1,0 +1,341 @@
+import { CurrentGtoStrategyProvider } from "../bot/gto-strategy-provider";
+import { buildPostflopAdvice } from "../../gto/postflop/from-game-state";
+import type {
+  PostflopAdvice,
+  PostflopActionDistribution,
+  PostflopAction,
+} from "../../gto/postflop/types";
+import type {
+  BotAction,
+  BotStrategyChoice,
+  BotStrategyProvider,
+  BotStrategyRequest,
+  BotStrategyResult,
+} from "../bot/types";
+import { solverChipsToGameChips } from "./cards";
+// Type-only: importing `client` for its value would drag `child_process` into
+// the Cloudflare Worker bundle, where the provider has to run against the HTTP
+// client instead. Type imports are erased at compile time, so this is free.
+import type { LibraryQueryResponse, ScenarioMeta } from "./client";
+import type { LibraryClient } from "./library-client";
+import { matchScenario, ScenarioId, ScenarioMatch } from "./scenario";
+import { getLibraryTelemetry } from "./telemetry";
+
+const SCENARIOS: ScenarioId[] = ["S1", "S2", "S3"];
+
+/**
+ * Serves bot decisions from the precomputed V1 library when the live state is
+ * one of the solved scenarios, and defers to the existing heuristic engine
+ * otherwise.
+ *
+ * Two deliberate properties:
+ *  - Library frequencies are returned **uncalibrated**. The style and exploit
+ *    multipliers in the heuristic provider exist to shape a heuristic; applying
+ *    them to a solved equilibrium would just make it not an equilibrium.
+ *  - Every miss is attributed to a reason and counted, so coverage is
+ *    measurable rather than assumed.
+ */
+export class LibraryStrategyProvider implements BotStrategyProvider {
+  readonly id = "gto-library-v1";
+
+  private metas: Record<ScenarioId, ScenarioMeta> | null = null;
+  private metaPromise: Promise<Record<ScenarioId, ScenarioMeta> | null> | null = null;
+
+  constructor(
+    private readonly client: LibraryClient,
+    private readonly fallback: BotStrategyProvider = new CurrentGtoStrategyProvider(),
+    /** Also compute the heuristic answer at matched points, for comparison. */
+    private readonly shadowCompare: boolean = process.env.GTO_SHADOW_COMPARE === "1"
+  ) {}
+
+  private async loadMetas(): Promise<Record<ScenarioId, ScenarioMeta> | null> {
+    if (this.metas) return this.metas;
+    if (!this.metaPromise) {
+      this.metaPromise = (async () => {
+        const entries = await Promise.all(
+          SCENARIOS.map(async (scenario) => [scenario, await this.client.meta(scenario)] as const)
+        );
+        if (entries.some(([, meta]) => !meta)) return null;
+        const metas = {} as Record<ScenarioId, ScenarioMeta>;
+        entries.forEach(([scenario, meta]) => {
+          metas[scenario] = meta as ScenarioMeta;
+        });
+        this.metas = metas;
+        return this.metas;
+      })();
+    }
+    return this.metaPromise;
+  }
+
+  async decide(request: BotStrategyRequest): Promise<BotStrategyResult | null> {
+    const solved = await this.lookup(request);
+    if (!solved) return this.fallback.decide(request);
+    const { match, response, choices } = solved;
+
+    let heuristicAction: string | undefined;
+    let heuristicFreqs: Record<string, number> | undefined;
+    if (this.shadowCompare) {
+      const shadow = await this.fallback.decide(request);
+      if (shadow) {
+        heuristicAction = shadow.fallbackAction;
+        heuristicFreqs = {};
+        shadow.choices.forEach((choice) => {
+          heuristicFreqs![choice.action] =
+            (heuristicFreqs![choice.action] || 0) + choice.probability;
+        });
+      }
+      getLibraryTelemetry().comparisons.push({
+        scenario: match.scenario,
+        flop: match.flop,
+        canonFlop: response.canon_flop || match.flop,
+        hand: match.hand,
+        street: request.round,
+        player: match.expectedPlayer,
+        libraryActions: response.actions,
+        libraryFreqs: response.freqs,
+        heuristicAction,
+        heuristicFreqs,
+      });
+    }
+
+    const best = choices.reduce((a, b) => (b.probability > a.probability ? b : a));
+
+    return {
+      choices,
+      fallbackAction: best.action,
+      source: `${this.id}:${match.scenario}${match.borrowed ? ":approx" : ""}`,
+      advice: buildLibraryAdvice(request, match, response, choices),
+      diagnostics: {
+        scenario: match.scenario,
+        borrowedFromHeadsUp: match.borrowed,
+        realFlop: match.flop,
+        canonicalFlop: response.canon_flop,
+        suitPermutation: response.perm,
+        queryHand: response.query_hand,
+        heroHand: match.hand,
+        player: response.player,
+        node: response.node,
+        exactFace: response.exact_face,
+        translated: response.translated,
+        solverActions: response.actions,
+        solverFreqs: response.freqs,
+        observedPotBb: match.observed.potBb,
+        observedEffectiveStackBb: match.observed.effectiveStackBb,
+        latencyMs: response.latency_ms,
+      },
+    };
+  }
+
+  /**
+   * The same lookup a bot decision makes, for the seat a human is sitting in.
+   *
+   * Without this the library only ever answers when a bot is to act: a human in
+   * the identical spot got the heuristic engine's guidance, and — because review
+   * grades a human decision against whatever advice was published at the time —
+   * their hand history could never carry `trust=solved` even where a solve
+   * existed. Returns null on any miss, which leaves the caller on the heuristic.
+   */
+  async adviceFor(request: BotStrategyRequest): Promise<PostflopAdvice | null> {
+    const solved = await this.lookup(request);
+    if (!solved) return null;
+    return (
+      buildLibraryAdvice(request, solved.match, solved.response, solved.choices) || null
+    );
+  }
+
+  /**
+   * Gate, query, and validate — everything the two entry points share. A null
+   * return means the spot is not served; the reason has already been counted.
+   */
+  private async lookup(request: BotStrategyRequest): Promise<LibraryLookup | null> {
+    const telemetry = getLibraryTelemetry();
+
+    const metas = await this.loadMetas();
+    if (!metas) {
+      // Without this the counters stay at zero and "the library is unreachable"
+      // is indistinguishable from "the gate rejected every spot" — both look
+      // like a silent fallback to the heuristic engine. It is the difference
+      // between a broken deployment and a working one, so it has to be named.
+      telemetry.recordQueryFailure("library-unreachable");
+      return null;
+    }
+
+    const match = matchScenario(request, metas);
+    if (!match.ok) {
+      telemetry.recordMiss(match.reason);
+      return null;
+    }
+
+    const response = await this.client.query({
+      flop: match.flop,
+      scenario: match.scenario,
+      hand: match.hand,
+      history: match.history,
+    });
+
+    if (!response.ok || !response.actions || !response.freqs) {
+      telemetry.recordQueryFailure(response.error || "unknown");
+      return null;
+    }
+
+    // A player mismatch means our replayed history diverged from the tree —
+    // trusting the frequencies at that point would be reading another seat's
+    // strategy, so treat it as a miss rather than a warning.
+    if (response.player && response.player !== match.expectedPlayer) {
+      telemetry.playerMismatches += 1;
+      telemetry.recordQueryFailure("player-mismatch");
+      if (process.env.GTO_DEBUG_MISMATCH === "1") {
+        console.warn(
+          "[gto-library] seat desync",
+          JSON.stringify({
+            scenario: match.scenario,
+            expected: match.expectedPlayer,
+            treeSays: response.player,
+            actingSeat: request.sortedUsers.indexOf(request.actingToken),
+            seats: request.sortedUsers.length,
+            round: request.round,
+            history: match.history,
+            node: response.node,
+          })
+        );
+      }
+      return null;
+    }
+
+    const meta = metas[match.scenario];
+    const choices = response.actions.map((label, index) =>
+      toBotChoice(label, response.freqs![index], request.bbChips, meta.chips_per_bb)
+    );
+
+    telemetry.recordHit(match.scenario);
+    if (response.exact_face) telemetry.exactFace += 1;
+    else telemetry.approximateFace += 1;
+    if (response.translated && response.translated.length > 0) {
+      telemetry.translatedActions += response.translated.length;
+    }
+    if (typeof response.latency_ms === "number") {
+      telemetry.latenciesMs.push(response.latency_ms);
+    }
+    telemetry.observedPots.push(match.observed.potBb);
+    telemetry.observedStacks.push(match.observed.effectiveStackBb);
+
+    return {
+      match,
+      response: { ...response, actions: response.actions, freqs: response.freqs },
+      choices,
+    };
+  }
+}
+
+interface LibraryLookup {
+  match: ScenarioMatch;
+  /** Narrowed: `lookup` only returns once the strategy arrays are present. */
+  response: LibraryQueryResponse & { actions: string[]; freqs: number[] };
+  choices: BotStrategyChoice[];
+}
+
+/**
+ * Build the strategy snapshot that hand replay renders.
+ *
+ * The heuristic engine already derives the board texture, equities and range
+ * reads for the same spot, so that scaffold is reused and only the strategy
+ * itself is replaced by the solved frequencies. Without this, a library-served
+ * decision would show an empty card in review — which is half of what the
+ * library is for.
+ */
+function buildLibraryAdvice(
+  request: BotStrategyRequest,
+  match: { scenario: ScenarioId; flop: string; expectedPlayer: "OOP" | "IP"; borrowed: boolean },
+  response: { actions?: string[]; freqs?: number[]; canon_flop?: string; exact_face?: boolean },
+  choices: BotStrategyChoice[]
+): PostflopAdvice | undefined {
+  const scaffold = buildPostflopAdvice({
+    round: request.round,
+    sortedUsers: request.sortedUsers,
+    players: request.players,
+    boardCards: request.boardCards,
+    bbChips: request.bbChips,
+    actingToken: request.actingToken,
+    actionHistory: request.actionHistory,
+    heroPositionLabel: request.heroPositionLabel,
+  });
+  if (!scaffold) return undefined;
+
+  const distribution: PostflopActionDistribution = {
+    fold: 0,
+    check: 0,
+    call: 0,
+    bet: 0,
+    raise: 0,
+    allin: 0,
+  };
+  choices.forEach((choice) => {
+    distribution[choice.action as keyof PostflopActionDistribution] +=
+      choice.probability * 100;
+  });
+
+  const best = choices.reduce((a, b) => (b.probability > a.probability ? b : a));
+  // The distribution has one slot per action, but a solved strategy mixes
+  // several bet sizes at one node; keep the per-size split as a note so review
+  // does not silently lose it.
+  const sizeBreakdown = (response.actions || [])
+    .map((label, index) => `${label} ${(((response.freqs || [])[index] || 0) * 100).toFixed(1)}%`)
+    .join(" / ");
+
+  return {
+    ...scaffold,
+    heroPosition: match.expectedPlayer,
+    actionDistribution: distribution,
+    recommended: best.action as PostflopAction,
+    recommendedSizeChips: best.sizeChips,
+    recommendedSizeBB:
+      best.sizeChips !== undefined ? best.sizeChips / request.bbChips : undefined,
+    dataSource: `gto-library-v1 ${match.scenario}${match.borrowed ? " (borrowed)" : ""}`,
+    // 借用来的解不能标成 "solved"。位置与底池类型对得上，但范围是别的局面的，
+    // 把它呈现成精确解正是这个项目一路在躲的那类错误。
+    trust: match.borrowed ? "solved-approx" : "solved",
+    notes: [
+      `预计算解 ${match.scenario}（${match.flop} → 同构类 ${response.canon_flop}）`,
+      `求解器频率：${sizeBreakdown}`,
+      ...scaffold.notes,
+    ],
+    limitations: [
+      ...(match.borrowed
+        ? ["六人桌借用单挑解：位置与底池类型相同，但范围不同，策略为近似"]
+        : []),
+      ...(response.exact_face === false ? ["牌面用了聚类代表面，策略为近似"] : []),
+      "河牌不在库内，该街会回落到启发式引擎",
+      ...scaffold.limitations,
+    ],
+    reasoning:
+      `此决策点由 V1 预计算库直接给出（剧本 ${match.scenario}，` +
+      `可利用度 ≤ 0.5% 底池），非启发式估计。`,
+  };
+}
+
+/**
+ * Solver labels carry the size in solver chips: "Bet(33)" on a 100-chip pot is
+ * a third-pot bet, and at 20 chips per BB that is 1.65bb. Converting back to
+ * table chips is what makes the strategy playable at any blind level.
+ */
+export function toBotChoice(
+  label: string,
+  probability: number,
+  bbChips: number,
+  chipsPerBb: number
+): BotStrategyChoice {
+  const amount = label.match(/\((\d+)\)/);
+  const sizeChips = amount
+    ? solverChipsToGameChips(Number(amount[1]), bbChips, chipsPerBb)
+    : undefined;
+
+  let action: BotAction;
+  if (/^Check/.test(label)) action = "check";
+  else if (/^Fold/.test(label)) action = "fold";
+  else if (/^Call/.test(label)) action = "call";
+  else if (/^AllIn/i.test(label)) action = "allin";
+  else if (/^Raise/.test(label)) action = "raise";
+  else action = "bet";
+
+  return { action, probability, sizeChips };
+}

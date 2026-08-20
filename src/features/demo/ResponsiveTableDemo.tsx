@@ -239,6 +239,7 @@ function buildPreview(demoState: DemoState) {
     minBuyIn: 4000,
     maxBuyIn: 186400,
     botAutoReveal: false,
+    fixedDepth: false,
     users,
   };
   const game: SimpleGame = {

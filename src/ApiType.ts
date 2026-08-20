@@ -16,6 +16,14 @@ export type RoomID = string;
 export type Token = string;
 export type BotStyle = "standard" | "tight" | "loose";
 export type BotStyleSelection = BotStyle | "random";
+/**
+ * Which brain a bot plays with.
+ *
+ * `gto` reads the precomputed solve library where the spot is covered and
+ * falls back to `model` everywhere else — most of a six-max hand is not
+ * covered, so the two are not alternatives so much as layers.
+ */
+export type BotEngine = "gto" | "model";
 export type Card = {
   num: number;
   suit: string;
@@ -53,6 +61,7 @@ export interface SimpleUser {
   isBot: boolean;
   /** User-visible style selection. Random bots never expose their resolved strategy. */
   botStyle?: BotStyleSelection;
+  botEngine?: BotEngine;
   pendingBotRemoval: boolean;
   actionEndTime: number;
   actionTimeLimit: number;
@@ -74,6 +83,8 @@ export interface SimpleRoom {
   maxBuyIn: number;
   /** When on, every AI bot's hole cards are revealed at settlement. */
   botAutoReveal: boolean;
+  /** When on, every seat starts each hand back at the buy-in depth. */
+  fixedDepth: boolean;
   users: SimpleUser[];
 }
 
@@ -119,6 +130,7 @@ export enum ActionType {
   ADD_BOT = "ADD_BOT",
   REMOVE_BOT = "REMOVE_BOT",
   SET_BOT_AUTO_REVEAL = "SET_BOT_AUTO_REVEAL",
+  SET_FIXED_DEPTH = "SET_FIXED_DEPTH",
 }
 
 /** Structured GTO guidance entry displayed in the chat feed. */
