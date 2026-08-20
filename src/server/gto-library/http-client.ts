@@ -1,4 +1,9 @@
-import type { LibraryQueryRequest, LibraryQueryResponse, ScenarioMeta } from "./client";
+import type {
+  LibraryQueryRequest,
+  LibraryQueryResponse,
+  LibraryStrategy,
+  ScenarioMeta,
+} from "./client";
 import type { LibraryClient } from "./library-client";
 
 // Captured at load, like the sidecar client does: the simulation harnesses
@@ -161,6 +166,24 @@ export class HttpLibraryClient implements LibraryClient {
           ip: response.ip,
           node: response.node ?? 0,
           canonFlop: response.canon_flop || flop,
+        }
+      : null;
+  }
+
+  async strategy(
+    flop: string,
+    scenario: string,
+    history: Array<{ action: string } | { card: string }>
+  ): Promise<LibraryStrategy | null> {
+    const response = (await this.send({ op: "strategy", flop, scenario, history })) as
+      LibraryQueryResponse & Partial<LibraryStrategy>;
+    // An older library build does not know this op and answers ok:false. That
+    // is a missing grid, not a broken decision, so it must stay a null.
+    return response.ok && response.actions && response.cells
+      ? {
+          player: response.player === "IP" ? "IP" : "OOP",
+          actions: response.actions,
+          cells: response.cells,
         }
       : null;
   }

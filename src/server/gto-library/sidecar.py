@@ -85,6 +85,16 @@ def card_id(text):
     return RANKS_ALL.index(text[0].upper()) * 4 + SUITS_ALL.index(text[1].lower())
 
 
+def hand_class(combo):
+    """'AcKc' → 'AKs'。花色置换不改变类别，所以这个映射在规范空间里就能做。"""
+    high, low = combo[:2], combo[2:]
+    if RANKS_ALL.index(high[0].upper()) < RANKS_ALL.index(low[0].upper()):
+        high, low = low, high
+    if high[0].upper() == low[0].upper():
+        return high[0].upper() + low[0].upper()
+    return high[0].upper() + low[0].upper() + ("s" if high[1].lower() == low[1].lower() else "o")
+
+
 def pair_index(a, b):
     """两张牌 → Range::raw_data 的下标（card_pair_to_index，1326 项）。"""
     if a > b:
@@ -260,6 +270,67 @@ class Sidecar:
             "ip_sum": sum(reach[1]),
         }
 
+    def strategy(self, req):
+        """整条到达范围在这个节点上的策略，按 169 个手牌类别聚合。
+
+        为什么按**类别**而不是按组合返回：花色置换保持手牌类别不变
+        （AcKc 换个花色还是 AKs，对子还是对子），所以类别粒度上根本不需要
+        逆置换 —— 边车存在的那个理由在这里不适用。顺带把 1326×n 个浮点数
+        压成 169×n，前端画的本来也是 13×13 的表。
+
+        频率按**到达权重**加权：一个类别里的四个同花组合未必都还在范围里，
+        把它们等权平均会让已经被前面几条街筛掉的组合重新有发言权。
+        """
+        canon, perm = canon_with_perm(req["flop"])
+        tree, _, _ = self.lib.load(canon, req["scenario"])
+        if tree is None:
+            raise ValueError(f"{req['flop']} / {req['scenario']} 不在库里")
+        history = []
+        for step in req.get("history", []):
+            if isinstance(step, dict):
+                history.append(apply_perm_card(step["card"], perm)
+                               if "card" in step else step["action"])
+            else:
+                history.append(step)
+        reach, node = ReachTracker(tree, self.bot).weights_at(history)
+        if tree.kind(node) != self.bot.KIND_PLAYER:
+            raise ValueError(f"节点 {node} 不是决策点，没有策略可取")
+
+        player = tree.player(node)
+        actions = tree.actions(node)
+        cells = {}
+        for combo in tree.combos[player]:
+            weight = reach[player][pair_index(card_id(combo[:2]), card_id(combo[2:]))]
+            if weight <= 0:
+                continue
+            freqs = tree.freqs(node, combo)
+            if not freqs:
+                continue
+            cell = cells.get(hand_class(combo))
+            if cell is None:
+                cell = {"combos": 0, "weight": 0.0, "freqs": [0.0] * len(actions)}
+                cells[hand_class(combo)] = cell
+            cell["combos"] += 1
+            cell["weight"] += weight
+            for i, f in enumerate(freqs):
+                cell["freqs"][i] += weight * f
+
+        return {
+            "canon_flop": canon,
+            "node": node,
+            "player": "OOP" if player == 0 else "IP",
+            "actions": actions,
+            "cells": [
+                {
+                    "hand": hand,
+                    "combos": cell["combos"],
+                    "weight": round(cell["weight"], 6),
+                    "freqs": [round(f / cell["weight"], 6) for f in cell["freqs"]],
+                }
+                for hand, cell in sorted(cells.items())
+            ],
+        }
+
     def handle(self, req):
         op = req.get("op", "query")
         if op == "ping":
@@ -272,6 +343,8 @@ class Sidecar:
             return {"ok": True, **self.combos(req)}
         if op == "weights":
             return {"ok": True, **self.weights(req)}
+        if op == "strategy":
+            return {"ok": True, **self.strategy(req)}
         if op == "query":
             self.stats["queries"] += 1
             r = self.query(req)

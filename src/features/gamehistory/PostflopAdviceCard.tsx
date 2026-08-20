@@ -5,19 +5,9 @@ import type {
 } from "../../gto/postflop/types";
 import GtoTips from "./GtoTips";
 import PostflopRangeGrid from "./PostflopRangeGrid";
+// 颜色跟着策略表走：格子和频率条讲的是同一件事，两份色板迟早会漂开。
+import PostflopStrategyGrid, { ACTION_META } from "./PostflopStrategyGrid";
 import TrustBadge from "./TrustBadge";
-
-const ACTION_META: Record<
-  PostflopAction,
-  { label: string; color: string }
-> = {
-  fold: { label: "弃牌", color: "#8a8f98" },
-  check: { label: "过牌", color: "#64748b" },
-  call: { label: "跟注", color: "#3b82f6" },
-  bet: { label: "下注", color: "#22c55e" },
-  raise: { label: "加注", color: "#f59e0b" },
-  allin: { label: "全下", color: "#a855f7" },
-};
 
 const STREET_LABEL: Record<string, string> = {
   flop: "Flop(翻牌)",
@@ -47,6 +37,8 @@ export default function PostflopAdviceCard({
   const [expanded, setExpanded] = useState(!stale && !globalCollapsed);
   // 继续范围明细是整张卡最高的一块，默认收起，先把结论亮出来。
   const [rangeOpen, setRangeOpen] = useState(false);
+  // 求解策略表同样高，同样默认收起。
+  const [strategyOpen, setStrategyOpen] = useState(false);
   useEffect(() => {
     if (stale) setExpanded(false);
   }, [stale]);
@@ -237,12 +229,43 @@ export default function PostflopAdviceCard({
         ))}
       </div>
 
+      {advice.solvedRangeStrategy && (
+        <div className="postflop-advice__range">
+          <button
+            type="button"
+            className="gto-advice-card__range-toggle"
+            aria-expanded={strategyOpen}
+            onClick={() => setStrategyOpen((v) => !v)}
+          >
+            <span>
+              范围行动表 · GTO 求解（
+              {advice.solvedRangeStrategy.cells.length} 类手牌）
+            </span>
+            <span className="gto-advice-card__tips-arrow">
+              {strategyOpen ? "▾" : "▸"}
+            </span>
+          </button>
+          {strategyOpen && (
+            <>
+              <small className="postflop-advice__strategy-hint">
+                求解器在这个节点上对你整条范围的策略；格子按混合频率分段上色，
+                悬停看具体混合。
+              </small>
+              <PostflopStrategyGrid
+                strategy={advice.solvedRangeStrategy}
+                heroHandKey={advice.heroHandKey}
+              />
+            </>
+          )}
+        </div>
+      )}
+
       <div className="gto-advice-card__foot">
         <small>参考范围：{advice.dataSource}</small>
       </div>
 
       {/* 卡片被范围表撑长后，底部再交代一次结论；短卡片不重复。 */}
-      {rangeOpen ? (
+      {rangeOpen || strategyOpen ? (
         <div
           className="gto-advice-card__bottom-action"
           data-testid="gto-bottom-action"

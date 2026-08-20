@@ -4,6 +4,7 @@ import type {
   PostflopAdvice,
   PostflopActionDistribution,
   PostflopAction,
+  SolvedRangeStrategy,
 } from "../../gto/postflop/types";
 import type {
   BotAction,
@@ -138,9 +139,66 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
   async adviceFor(request: BotStrategyRequest): Promise<PostflopAdvice | null> {
     const solved = await this.lookup(request);
     if (!solved) return null;
-    return (
-      buildLibraryAdvice(request, solved.match, solved.response, solved.choices) || null
+    const advice = buildLibraryAdvice(
+      request,
+      solved.match,
+      solved.response,
+      solved.choices
     );
+    if (!advice) return null;
+    const rangeStrategy = await this.solvedRangeStrategy(request, solved);
+    return rangeStrategy ? { ...advice, solvedRangeStrategy: rangeStrategy } : advice;
+  }
+
+  /**
+   * The acting range's strategy at this node, for the advice card's range table.
+   *
+   * Asked for only after a query has already hit, for two reasons. It keeps the
+   * extra traffic proportional to *served* decisions rather than to every gate
+   * rejection — the HTTP library is rate limited by a token bucket — and a
+   * decision that could not be answered has no card to hang the table on.
+   *
+   * Every failure path returns null and the advice ships without the table. An
+   * older library build does not know the op at all, so "no grid" has to be an
+   * ordinary outcome rather than a broken decision.
+   */
+  private async solvedRangeStrategy(
+    request: BotStrategyRequest,
+    solved: LibraryLookup
+  ): Promise<SolvedRangeStrategy | null> {
+    if (!this.client.strategy) return null;
+    const { match } = solved;
+    try {
+      const raw = await this.client.strategy(match.flop, match.scenario, match.history);
+      if (!raw || !raw.cells.length) return null;
+      // The table is labelled as the hero's own range, so reading another
+      // seat's strategy into it would be worse than showing nothing.
+      if (raw.player !== match.expectedPlayer) {
+        getLibraryTelemetry().playerMismatches += 1;
+        return null;
+      }
+      const metas = this.metas;
+      const chipsPerBb = metas ? metas[match.scenario].chips_per_bb : 20;
+      return {
+        player: raw.player,
+        actions: raw.actions,
+        actionLabels: raw.actions.map((label) => {
+          const choice = toBotChoice(label, 0, request.bbChips, chipsPerBb);
+          return {
+            action: choice.action as PostflopAction,
+            label,
+            sizeChips: choice.sizeChips,
+          };
+        }),
+        cells: raw.cells.map((cell) => ({
+          hand: cell.hand,
+          combos: cell.combos,
+          freqs: cell.freqs,
+        })),
+      };
+    } catch (e) {
+      return null;
+    }
   }
 
   /**

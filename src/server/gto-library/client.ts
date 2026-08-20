@@ -27,6 +27,31 @@ export interface LibraryQueryResponse {
   latency_ms?: number;
 }
 
+/**
+ * The whole reaching range's strategy at one node, aggregated to the 169 hand
+ * classes. Class granularity is what makes this cheap *and* correct to ship
+ * without an inverse suit permutation: permuting suits never moves a hand out
+ * of its class.
+ */
+export interface LibraryStrategy {
+  /** Which seat's strategy this is — the one to act at the node. */
+  player: "OOP" | "IP";
+  /** Solver action labels, e.g. ["Check", "Bet(132)"]. Indexes match `freqs`. */
+  actions: string[];
+  cells: LibraryStrategyCell[];
+}
+
+export interface LibraryStrategyCell {
+  /** Hand class, e.g. "AKs" / "JJ" / "T9o". */
+  hand: string;
+  /** How many combos of this class still reach the node. */
+  combos: number;
+  /** Reach weight of the class, before normalising the frequencies. */
+  weight: number;
+  /** Reach-weighted action frequencies, summing to 1, aligned with `actions`. */
+  freqs: number[];
+}
+
 export interface ScenarioMeta {
   chips_per_bb: number;
   starting_pot_bb: number;
@@ -241,6 +266,24 @@ export class GtoLibraryClient {
           ip: response.ip,
           node: response.node ?? 0,
           canonFlop: response.canon_flop || flop,
+        }
+      : null;
+  }
+
+  async strategy(
+    flop: string,
+    scenario: string,
+    history: Array<{ action: string } | { card: string }>
+  ): Promise<LibraryStrategy | null> {
+    const response = (await this.send({ op: "strategy", flop, scenario, history })) as
+      LibraryQueryResponse & Partial<LibraryStrategy>;
+    // An older library build does not know this op and answers ok:false. That
+    // is a missing grid, not a broken decision, so it must stay a null.
+    return response.ok && response.actions && response.cells
+      ? {
+          player: response.player === "IP" ? "IP" : "OOP",
+          actions: response.actions,
+          cells: response.cells,
         }
       : null;
   }

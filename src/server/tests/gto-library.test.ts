@@ -6,6 +6,7 @@ import { buildPostflopHistory, matchScenario } from "../gto-library/scenario";
 import type { ScenarioId } from "../gto-library/scenario";
 import type { ScenarioMeta } from "../gto-library/client";
 import { LibraryStrategyProvider, toBotChoice } from "../gto-library/provider";
+import type { LibraryClient } from "../gto-library/library-client";
 
 const BB_CHIPS = 2; // small blind 1
 const CHIPS_PER_BB = 20;
@@ -213,6 +214,7 @@ describe("gto-library scenario matcher", () => {
     }
 
     beforeEach(() => { process.env.GTO_ALLOW_POSITIONAL_BORROW = "1"; });
+
     afterEach(() => { delete process.env.GTO_ALLOW_POSITIONAL_BORROW; });
 
     it("accepts button versus big blind: the opener has position, as in S1", () => {
@@ -316,6 +318,36 @@ describe("gto-library scenario matcher", () => {
   });
 
   describe("squeeze pots (GTO_ALLOW_LINE_BORROW)", () => {
+    /** A library that answers every gate-passing spot; `strategy` is the variable. */
+    function stubClient(over: Partial<LibraryClient>): LibraryClient {
+      return {
+        disabled: false,
+        status: "stub",
+        latencies: [],
+        async meta(scenario: string) {
+          return METAS[scenario as ScenarioId] || null;
+        },
+        async query() {
+          return {
+            ok: true,
+            actions: ["Check", "Bet(132)"],
+            freqs: [0.6, 0.4],
+            player: "OOP" as const,
+            exact_face: true,
+            canon_flop: "KhQh4h",
+          };
+        },
+        async combos() {
+          return null;
+        },
+        async weights() {
+          return null;
+        },
+        shutdown() {},
+        ...over,
+      };
+    }
+
     /**
      * The screenshot spot, scaled to this file's blinds: UTG opens 3bb, MP
      * cold-calls, BB three-bets to 10bb, UTG folds, MP calls. The two live
@@ -437,33 +469,68 @@ describe("gto-library scenario matcher", () => {
       }
     });
 
+    it("still publishes advice when the library has no strategy op", async () => {
+      // 范围行动表是加分项，不是建议成立的条件。老版本的库不认识这个 op，
+      // 那必须退化成「没有这张表」，而不是「没有建议」。
+      process.env.GTO_ALLOW_LINE_BORROW = "1";
+      const provider = new LibraryStrategyProvider(
+        stubClient({ strategy: undefined })
+      );
+      const advice = await provider.adviceFor!(squeezeRequest());
+      assert.isNotNull(advice);
+      assert.equal(advice!.trust, "solved-approx");
+      assert.isUndefined(advice!.solvedRangeStrategy);
+    });
+
+    it("attaches the range table, with solver sizes converted to table chips", async () => {
+      process.env.GTO_ALLOW_LINE_BORROW = "1";
+      const provider = new LibraryStrategyProvider(
+        stubClient({
+          async strategy() {
+            return {
+              player: "OOP" as const,
+              actions: ["Check", "Bet(132)"],
+              cells: [{ hand: "AKs", combos: 4, weight: 3.2, freqs: [0.55, 0.45] }],
+            };
+          },
+        })
+      );
+      const advice = await provider.adviceFor!(squeezeRequest());
+      const grid = advice!.solvedRangeStrategy;
+      assert.isDefined(grid);
+      assert.equal(grid!.player, "OOP");
+      assert.deepEqual(
+        grid!.actionLabels.map((a) => a.action),
+        ["check", "bet"]
+      );
+      // Bet(132) 是求解器筹码（20/bb = 6.6bb）；这张桌子的大盲是 2 筹码，
+      // 换算后取整到 13 —— 表上写的必须是能真按下去的筹码数。
+      assert.equal(grid!.actionLabels[1].sizeChips, 13);
+      assert.deepEqual(grid!.cells, [{ hand: "AKs", combos: 4, freqs: [0.55, 0.45] }]);
+    });
+
+    it("drops a range table that answers for the other seat", async () => {
+      // 表上写的是「你的范围」，把对手的策略画进去比不画更糟。
+      process.env.GTO_ALLOW_LINE_BORROW = "1";
+      const provider = new LibraryStrategyProvider(
+        stubClient({
+          async strategy() {
+            return {
+              player: "IP" as const,
+              actions: ["Check"],
+              cells: [{ hand: "AKs", combos: 4, weight: 1, freqs: [1] }],
+            };
+          },
+        })
+      );
+      const advice = await provider.adviceFor!(squeezeRequest());
+      assert.isNotNull(advice);
+      assert.isUndefined(advice!.solvedRangeStrategy);
+    });
+
     it("publishes a line-borrowed hit as solved-approx, never as solved", async () => {
       process.env.GTO_ALLOW_LINE_BORROW = "1";
-      const provider = new LibraryStrategyProvider({
-        disabled: false,
-        status: "stub",
-        latencies: [],
-        async meta(scenario: string) {
-          return METAS[scenario as ScenarioId] || null;
-        },
-        async query() {
-          return {
-            ok: true,
-            actions: ["Check", "Bet(132)"],
-            freqs: [0.6, 0.4],
-            player: "OOP" as const,
-            exact_face: true,
-            canon_flop: "KhQh4h",
-          };
-        },
-        async combos() {
-          return null;
-        },
-        async weights() {
-          return null;
-        },
-        shutdown() {},
-      });
+      const provider = new LibraryStrategyProvider(stubClient({ strategy: undefined }));
       const advice = await provider.adviceFor!(squeezeRequest());
       assert.isNotNull(advice, "the borrow should have served this spot");
       assert.equal(advice!.trust, "solved-approx");

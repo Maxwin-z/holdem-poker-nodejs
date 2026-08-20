@@ -154,6 +154,36 @@ export interface PostflopAdvice {
   dataSource: string;
   /** How this advice was produced (model / heuristic). */
   trust?: AdviceTrust;
+  /**
+   * The solved strategy for the acting player's whole range at this node, one
+   * entry per hand class.
+   *
+   * Only a library-served decision can carry this: a distilled net answers for
+   * the hero's hand alone and has no range-wide strategy to show. Its presence
+   * — not the trust label — is what the advice card keys the range table on, so
+   * a future trust value cannot silently turn the table off.
+   */
+  solvedRangeStrategy?: SolvedRangeStrategy;
+}
+
+/** Per-hand-class strategy across the acting player's range. */
+export interface SolvedRangeStrategy {
+  /** Which seat's range this is: the player to act. */
+  player: "OOP" | "IP";
+  /** Solver action labels in `freqs` order, e.g. ["Check", "Bet(132)"]. */
+  actions: string[];
+  /** Those labels mapped to the game's own actions and chip amounts. */
+  actionLabels: Array<{ action: PostflopAction; label: string; sizeChips?: number }>;
+  cells: SolvedRangeCell[];
+}
+
+export interface SolvedRangeCell {
+  /** Hand class, e.g. "AKs" / "JJ" / "T9o". */
+  hand: string;
+  /** How many combos of the class still reach this node. */
+  combos: number;
+  /** Reach-weighted frequencies summing to 1, aligned with `actions`. */
+  freqs: number[];
 }
 
 export const POSTFLOP_ACTIONS: PostflopAction[] = [
