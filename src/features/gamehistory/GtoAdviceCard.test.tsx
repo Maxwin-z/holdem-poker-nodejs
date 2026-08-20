@@ -212,3 +212,58 @@ describe("GtoAdviceCard 全局折叠", () => {
     expect(screen.getByText("Flop(翻牌) 建议")).toBeInTheDocument();
   });
 });
+
+
+describe("范围行动表：只有库服务的建议才有", () => {
+  const SOLVED: NonNullable<PostflopAdvice["solvedRangeStrategy"]> = {
+    player: "OOP",
+    actions: ["Check", "Bet(132)"],
+    actionLabels: [
+      { action: "check", label: "Check" },
+      { action: "bet", label: "Bet(132)", sizeChips: 40 },
+    ],
+    cells: [
+      { hand: "AA", combos: 6, freqs: [0.1, 0.9] },
+      { hand: "AKs", combos: 4, freqs: [0.55, 0.45] },
+      { hand: "72o", combos: 12, freqs: [1, 0] },
+    ],
+  };
+
+  function entryWith(
+    strategy?: PostflopAdvice["solvedRangeStrategy"]
+  ): GtoLogEntry {
+    const base = postflopEntry();
+    return {
+      ...base,
+      data: { ...(base.data as PostflopAdvice), solvedRangeStrategy: strategy },
+    };
+  }
+
+  it("蒸馏模型的建议不显示这张表", () => {
+    // 没有这份数据就没有这一节 —— 网络只回答英雄那一手，没有范围级策略。
+    render(<GtoAdviceCard entry={entryWith(undefined)} />);
+    expect(screen.queryByText(/范围行动表/)).toBeNull();
+  });
+
+  it("库服务的建议多出一张范围行动表，默认收起", () => {
+    render(<GtoAdviceCard entry={entryWith(SOLVED)} />);
+    const toggle = screen.getByText(/范围行动表 · GTO 求解（3 类手牌）/);
+    // 折叠着的时候格子不应该已经在 DOM 里，否则卡片一打开就被撑长。
+    expect(screen.queryByTitle(/AKs · 4 组合/)).toBeNull();
+    fireEvent.click(toggle);
+    expect(screen.getByTitle(/AKs · 4 组合 · 过牌 55% \/ 下注 40 45%/)).toBeTruthy();
+  });
+
+  it("行动分布与加注数量照常显示，表是加出来的不是替换掉的", () => {
+    // 用户要的是「也显示行动分布概率和加注数量」，两种来源都得有。
+    render(<GtoAdviceCard entry={entryWith(SOLVED)} />);
+    expect(screen.getByText(/行动频率分布/)).toBeTruthy();
+    expect(screen.getByText(/范围行动表/)).toBeTruthy();
+  });
+
+  it("不在到达范围的手牌标出来，而不是留白让人以为是弃牌", () => {
+    render(<GtoAdviceCard entry={entryWith(SOLVED)} />);
+    fireEvent.click(screen.getByText(/范围行动表/));
+    expect(screen.getByTitle("KK：不在到达范围内")).toBeTruthy();
+  });
+});

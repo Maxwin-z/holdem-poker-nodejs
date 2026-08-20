@@ -1,4 +1,9 @@
-import type { LibraryQueryRequest, LibraryQueryResponse, ScenarioMeta } from "./client";
+import type {
+  LibraryQueryRequest,
+  LibraryQueryResponse,
+  LibraryStrategy,
+  ScenarioMeta,
+} from "./client";
 
 /**
  * What the strategy provider needs from the library, independent of how the
@@ -29,5 +34,15 @@ export interface LibraryClient {
     scenario: string,
     history: Array<{ action: string } | { card: string }>
   ): Promise<{ oop: number[]; ip: number[]; node: number; canonFlop: string } | null>;
+  /**
+   * The acting range's strategy at the node, for the advice card's range table.
+   * Optional on purpose: a library build without the `strategy` op answers
+   * `ok:false`, which has to degrade to "no grid", never to "no advice".
+   */
+  strategy?(
+    flop: string,
+    scenario: string,
+    history: Array<{ action: string } | { card: string }>
+  ): Promise<LibraryStrategy | null>;
   shutdown(): void;
 }

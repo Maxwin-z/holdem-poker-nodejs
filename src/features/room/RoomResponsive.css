@@ -4613,6 +4613,15 @@
   color: var(--live-green);
 }
 
+/* 求解策略表比继续范围表多一层意思（这是「我方该怎么打」而不是「对手有什么」），
+   展开时先用一行字把它和上面那张表区分开。 */
+.postflop-advice__strategy-hint {
+  display: block;
+  color: #7c8b84;
+  font-size: 9.5px;
+  line-height: 1.5;
+}
+
 .range-grid__legend {
   display: flex;
   flex-wrap: wrap;
