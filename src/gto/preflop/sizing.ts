@@ -23,8 +23,26 @@ export function isOOP(position: ChartPosition): boolean {
   return OOP.includes(position);
 }
 
-/** Raise-first-in size in bb. */
-export function rfiSizeBB(position: ChartPosition): number {
+/**
+ * Raise-first-in size in bb.
+ *
+ * `playerCount` exists for one case: heads-up. The button posts the small
+ * blind there, so `chartPositionByActionOrder` hands it the SB chart — but
+ * GreenCharts2024 is a 6-max pack and its SB is the seat that will be OUT of
+ * position after the flop, which is why that chart opens 3bb. Heads-up the
+ * same seat is the button and plays every street IN position, so it is a
+ * different spot wearing the same chart key.
+ *
+ * 2.5bb is also the line the solve library was computed on (S1/S2/S3 all start
+ * "SB open 2.5x"), so a 3bb open puts every heads-up pot outside the SPR gate:
+ * 6bb instead of the solved 5bb, and — because the 3bet is 4x the open — 24bb
+ * instead of 20bb in a 3bet pot. The whole table then falls back to the
+ * heuristic engine with nothing in the log to say why.
+ *
+ * Six-max blind-versus-blind keeps 3bb: that one really is the charted spot.
+ */
+export function rfiSizeBB(position: ChartPosition, playerCount?: number): number {
+  if (position === "SB" && playerCount === 2) return 2.5;
   switch (position) {
     case "CO":
     case "BTN":

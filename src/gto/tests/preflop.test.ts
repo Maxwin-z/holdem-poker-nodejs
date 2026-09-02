@@ -176,6 +176,48 @@ describe("preflop GTO engine", () => {
     assert.strictEqual(btn.recommendedSizeBB, 2.5);
   });
 
+  // Heads-up and six-max blind-versus-blind share the SB chart key but are not
+  // the same spot: heads-up that seat is the button and plays in position. The
+  // sizes must therefore split, and the heads-up one has to be 2.5bb because
+  // every solved library scenario starts "SB open 2.5x" — a 3bb open puts the
+  // flop pot at 6bb against the solved 5bb and the SPR gate rejects it.
+  it("RFI sizing: heads-up SB opens 2.5bb, six-max SB still 3bb", () => {
+    const hu = getPreflopAdvice(
+      base({ playerCount: 2, heroPosition: "SB", scenario: "unopened" })
+    );
+    assert.strictEqual(hu.recommended, "raise");
+    assert.strictEqual(hu.recommendedSizeBB, 2.5);
+
+    const sixMax = getPreflopAdvice(
+      base({ playerCount: 6, heroPosition: "SB", scenario: "unopened" })
+    );
+    assert.strictEqual(sixMax.recommended, "raise");
+    assert.strictEqual(sixMax.recommendedSizeBB, 3);
+  });
+
+  // The 3bet is 4x the open, so the open size decides the 3bet pot too. These
+  // are the two numbers the library gate checks: S1 wants a 5bb flop pot,
+  // S2 a 20bb one.
+  it("heads-up sizes land on the solved lines: 5bb SRP, 20bb 3bet pot", () => {
+    const open = getPreflopAdvice(
+      base({ playerCount: 2, heroPosition: "SB", scenario: "unopened" })
+    ).recommendedSizeBB!;
+    assert.strictEqual(open * 2, 5);
+
+    const threeBet = getPreflopAdvice(
+      base({
+        playerCount: 2,
+        heroPosition: "BB",
+        scenario: "vs-open",
+        villainPosition: "SB",
+        openSizeBB: open,
+        heroHand: "AA",
+      })
+    ).recommendedSizeBB!;
+    assert.strictEqual(threeBet, 10);
+    assert.strictEqual(threeBet * 2, 20);
+  });
+
   it("BB vs BTN open: AA raises to 10bb, 72o folds, call costs 1.5bb", () => {
     const a = getPreflopAdvice(
       base({

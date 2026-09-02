@@ -1,1 +1,7 @@
 JWT_SECRET="replace-with-a-long-random-secret"
+
+# 策略库走 HTTP（外置盘没插时用这条）。dev.sh 会 source 本文件，node api 因此
+# 也能查库；域名是公开配置，密钥与线上 Cloudflare secret 是同一个。
+# 外置盘挂着的时候优先走本地边车，这两个变量会被忽略。
+GTO_LIBRARY_URL="https://gto.jizuobiao.xyz"
+GTO_LIBRARY_SECRET=""

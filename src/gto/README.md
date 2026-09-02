@@ -18,6 +18,12 @@
   6-max 相反，因此座位不能按“距按钮距离”直接取图表键：第 1 个行动者
   映射为 UTG、第 2 个映射为 MP……展示标签仍用牌局自己的座位名
   （`chartPositionByActionOrder` 负责此映射）
+- 开池尺寸：按图表自带的说明（UTG/MP 3bb、CO/BTN 2.5bb、SB 3bb）。**单挑
+  例外，开 2.5bb** —— 单挑按钮位拿的是 SB 图表键，但 6-max 的 SB 翻后无位置、
+  单挑的同一个座位是按钮且全程有位置，是两个局面；2.5bb 也是策略库三个剧本
+  解算时用的开池尺寸（`SB open 2.5x`），开 3bb 会让每个单挑底池都落在 SPR
+  闸门之外（翻牌底池 6bb vs 解算 5bb；3bet 池 24bb vs 20bb）。六人桌盲对盲
+  仍是 3bb，那个才是图表本来的局面
 - 筹码：100bb 深码基准；≤20bb 自动切换 push/fold 全下/弃牌模型
 - 校准：`looseness` 支持 `tight` / `standard` / `loose`（默认 `standard`）
 - 多路修正：有 limper / cold call 时边缘手牌自动收紧，尺寸 +1bb/人

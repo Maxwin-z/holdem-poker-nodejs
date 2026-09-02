@@ -420,7 +420,7 @@ export function getPreflopAdvice(input: PreflopSituation): PreflopAdvice {
   };
 
   // Sizes.
-  const openSize = input.openSizeBB || rfiSizeBB(hero);
+  const openSize = input.openSizeBB || rfiSizeBB(hero, input.playerCount);
   const threeBetSize = input.threeBetSizeBB || openSize * 4;
   const callers = input.callers || 0;
   const callSizeBB =
@@ -440,7 +440,7 @@ export function getPreflopAdvice(input: PreflopSituation): PreflopAdvice {
         );
   const rawRaiseSizeBB =
     scenario === "unopened"
-      ? rfiSizeBB(hero)
+      ? rfiSizeBB(hero, input.playerCount)
       : scenario === "iso"
       ? isoSizeBB(hero, input.limpers || 0)
       : scenario === "vs-open"
