@@ -12,8 +12,9 @@ SCEN="${3:-S1H}"
 R=/root/autodl-tmp/out-hu
 LIST="/tmp/$SCEN-real.txt"
 mkdir -p "$L"
-sshto() { ssh -i "$KEY" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -p "$1" "root@$2"; }
-sshn() { ssh -n -i "$KEY" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -p "$1" "root@$2"; }   # 不读 stdin
+# 第三个参数是远端命令。之前漏传了它，ssh 就把 stdin（文件名清单）当脚本执行，占位文件一个也没建成。
+sshto() { ssh -i "$KEY" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -p "$1" "root@$2" "$3"; }
+sshn() { ssh -n -i "$KEY" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -p "$1" "root@$2" "$3"; }   # 不读 stdin
 while true; do
   : > "$LIST"
   while read -r port host; do
