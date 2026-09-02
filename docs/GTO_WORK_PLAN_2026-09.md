@@ -14,7 +14,7 @@
 | 1.2 范围外真人手牌 | ✅ | 河牌以 0.001 权重加入求解（最优回应）；翻牌/转牌用牌力最接近的范围内手牌；均标 `solved-approx` |
 | 1.3 浏览器路径 | ⏸ 未做 | 服务端已 <300ms 且轻量；客户端 wasm 需要一个取到达范围的 API + Worker，列为后续 |
 | 1.4 Worker 打包 | ⏸ 未做 | `wrangler deploy --dry-run` 通过（Worker 不含 wasm，河牌回落）；打包 wasm 进 Worker 是独立任务 |
-| 2 重蒸馏 | 🟡 流水线跑通，试点未达标 | `scripts/gto-distill/`；留出面 EV 损失 1.25%（7 个训练面），等全库数据 |
+| 2 重蒸馏 | 🟡 流水线跑通，试点未达标 | `scripts/gto-distill/`；留出面 EV 损失 1.04%（7 个训练面），等全库数据 |
 | 3.0 翻前表重算 | ⏸ 云端 | 手册 §1 |
 | 3.1 新树 | 📐 设计完成 | `docs/CLOUD_RUNBOOK_2026-09.md` + `docs/cloud/scenarios-6max.json`；流水线 `--scenario-file` 已实现并冒烟 |
 | 3.2 接回产品 | ⏸ 等树 | 手册 §5 |

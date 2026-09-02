@@ -79,7 +79,9 @@ def main():
     print(f"rows train {train.sum()} val {val.sum()} test {test.sum()} | boards train {len(train_groups) - len(val_groups)} val {len(val_groups)} test {len(holdout)}")
 
     mean = X[train].mean(0)
-    std = X[train].std(0) + 1e-6
+    # Floor the spread: a feature constant on the training boards (e.g. 'paired board'
+    # when no paired board is in the split) would otherwise blow up on held-out rows.
+    std = np.maximum(X[train].std(0), 0.05)
     Xn = (X - mean) / std
     dev = "mps" if torch.backends.mps.is_available() else "cpu"
     to = lambda a: torch.tensor(a, device=dev)

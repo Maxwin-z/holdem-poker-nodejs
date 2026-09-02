@@ -53,7 +53,8 @@ GPU 路线（solver-gpu）还没修好，不要租 GPU 机（CLOUD_COMPUTE_SPEC 
 
 ```bash
 # 1) 取仓库（私有：先配 ssh key），AGPL 求解器由 setup-vendor.sh 拉到 vendor/，只离线用，不对外服务
-git clone <gto-trainer 仓库> ~/gto-trainer && cd ~/gto-trainer/pipeline
+git clone <gto-trainer 仓库> ~/gto-trainer && cd ~/gto-trainer && git checkout claude/m3-resolve   # --scenario-file 在这个分支（提交 935f85e）
+cd pipeline
 bash setup-vendor.sh            # 固定到 postflop-solver@9d1509f + 本地补丁
 cargo build --release           # 国内机房走镜像：MIRROR=cn，见 cloud-run.sh 头部注释
 

@@ -9,42 +9,42 @@
  {
   "name": "5c4c3c_S1_root__oopFacing33.json",
   "held": false,
-  "lossPct": 0.354,
+  "lossPct": 0.355,
   "floorPct": 0.066,
   "skipped": 0
  },
  {
   "name": "5c4c3c_S1_root__oopFacing75.json",
   "held": false,
-  "lossPct": 0.669,
+  "lossPct": 0.668,
   "floorPct": 0.388,
   "skipped": 0
  },
  {
   "name": "5c4c3c_S1_root__root.json",
   "held": false,
-  "lossPct": 0.025,
+  "lossPct": 0.024,
   "floorPct": 0.025,
   "skipped": 0
  },
  {
   "name": "7c4c2d_S1_root__ipCheck.json",
   "held": false,
-  "lossPct": 1.156,
+  "lossPct": 1.159,
   "floorPct": 0.075,
   "skipped": 0
  },
  {
   "name": "7c4c2d_S1_root__oopFacing33.json",
   "held": false,
-  "lossPct": 1.246,
+  "lossPct": 1.243,
   "floorPct": 0.094,
   "skipped": 0
  },
  {
   "name": "7c4c2d_S1_root__oopFacing75.json",
   "held": false,
-  "lossPct": 3.461,
+  "lossPct": 3.444,
   "floorPct": 0.08,
   "skipped": 0
  },
@@ -58,7 +58,7 @@
  {
   "name": "7c6c5c_S1_cbc_9c__ipCheck.json",
   "held": false,
-  "lossPct": 0.656,
+  "lossPct": 0.652,
   "floorPct": 0.043,
   "skipped": 0
  },
@@ -72,7 +72,7 @@
  {
   "name": "7c6c5c_S1_cbc_9c__root.json",
   "held": false,
-  "lossPct": 0.118,
+  "lossPct": 0.116,
   "floorPct": 0.006,
   "skipped": 0
  },
@@ -107,21 +107,21 @@
  {
   "name": "7c6c5c_cbc_2c__ipCheck.json",
   "held": false,
-  "lossPct": 0.72,
+  "lossPct": 0.716,
   "floorPct": 0.036,
   "skipped": 0
  },
  {
   "name": "7c6c5c_cbc_2c__oopFacing.json",
   "held": false,
-  "lossPct": 0.789,
+  "lossPct": 0.787,
   "floorPct": 0.03,
   "skipped": 0
  },
  {
   "name": "7c6c5c_cbc_2c__root.json",
   "held": false,
-  "lossPct": 0.14,
+  "lossPct": 0.138,
   "floorPct": 0.006,
   "skipped": 0
  },
@@ -135,35 +135,35 @@
  {
   "name": "7c6c5c_cbc_Kd__oopFacing.json",
   "held": false,
-  "lossPct": 0.411,
+  "lossPct": 0.409,
   "floorPct": 0.013,
   "skipped": 0
  },
  {
   "name": "7c6c5c_cbc_Kd__root.json",
   "held": false,
-  "lossPct": 0.347,
+  "lossPct": 0.346,
   "floorPct": 0.02,
   "skipped": 0
  },
  {
   "name": "7c6c5c_cc_2c__ipCheck.json",
   "held": false,
-  "lossPct": 0.514,
+  "lossPct": 0.511,
   "floorPct": 0.019,
   "skipped": 0
  },
  {
   "name": "7c6c5c_cc_2c__oopFacing.json",
   "held": false,
-  "lossPct": 0.422,
+  "lossPct": 0.42,
   "floorPct": 0.067,
   "skipped": 0
  },
  {
   "name": "7c6c5c_cc_2c__root.json",
   "held": false,
-  "lossPct": 0.38,
+  "lossPct": 0.378,
   "floorPct": 0.035,
   "skipped": 0
  },
@@ -177,21 +177,21 @@
  {
   "name": "7c6c5c_cc_Kd__oopFacing.json",
   "held": false,
-  "lossPct": 0.402,
+  "lossPct": 0.401,
   "floorPct": 0.018,
   "skipped": 0
  },
  {
   "name": "7c6c5c_cc_Kd__root.json",
   "held": false,
-  "lossPct": 0.348,
+  "lossPct": 0.347,
   "floorPct": 0.052,
   "skipped": 0
  },
  {
   "name": "8c7c2d_cbc_9c__ipCheck.json",
   "held": false,
-  "lossPct": 0.525,
+  "lossPct": 0.527,
   "floorPct": 0.027,
   "skipped": 0
  },
@@ -205,14 +205,14 @@
  {
   "name": "8c7c2d_cbc_9c__root.json",
   "held": false,
-  "lossPct": 0.281,
+  "lossPct": 0.278,
   "floorPct": 0.008,
   "skipped": 0
  },
  {
   "name": "8c7c2d_cbc_Ah__ipCheck.json",
   "held": false,
-  "lossPct": 0.687,
+  "lossPct": 0.689,
   "floorPct": 0.023,
   "skipped": 0
  },
@@ -226,28 +226,28 @@
  {
   "name": "8c7c2d_cbc_Ah__root.json",
   "held": false,
-  "lossPct": 0.207,
+  "lossPct": 0.21,
   "floorPct": 0.008,
   "skipped": 0
  },
  {
   "name": "8c7c2d_cc_9c__ipCheck.json",
   "held": false,
-  "lossPct": 0.304,
+  "lossPct": 0.303,
   "floorPct": 0.024,
   "skipped": 0
  },
  {
   "name": "8c7c2d_cc_9c__oopFacing.json",
   "held": false,
-  "lossPct": 0.425,
+  "lossPct": 0.423,
   "floorPct": 0.017,
   "skipped": 0
  },
  {
   "name": "8c7c2d_cc_9c__root.json",
   "held": false,
-  "lossPct": 0.274,
+  "lossPct": 0.273,
   "floorPct": 0.047,
   "skipped": 0
  },
@@ -261,35 +261,35 @@
  {
   "name": "8c7c2d_cc_Ah__oopFacing.json",
   "held": false,
-  "lossPct": 0.492,
+  "lossPct": 0.491,
   "floorPct": 0.076,
   "skipped": 0
  },
  {
   "name": "8c7c2d_cc_Ah__root.json",
   "held": false,
-  "lossPct": 0.343,
+  "lossPct": 0.344,
   "floorPct": 0.037,
   "skipped": 0
  },
  {
   "name": "8d7d2c_S1_root__ipCheck.json",
   "held": false,
-  "lossPct": 1.03,
+  "lossPct": 1.032,
   "floorPct": 0.11,
   "skipped": 0
  },
  {
   "name": "8d7d2c_S1_root__oopFacing33.json",
   "held": false,
-  "lossPct": 1.122,
+  "lossPct": 1.119,
   "floorPct": 0.289,
   "skipped": 0
  },
  {
   "name": "8d7d2c_S1_root__oopFacing75.json",
   "held": false,
-  "lossPct": 3.022,
+  "lossPct": 3.008,
   "floorPct": 0.062,
   "skipped": 0
  },
@@ -303,7 +303,7 @@
  {
   "name": "Ac6d2h_S1_root__ipCheck.json",
   "held": false,
-  "lossPct": 0.235,
+  "lossPct": 0.236,
   "floorPct": 0.087,
   "skipped": 0
  },
@@ -331,21 +331,21 @@
  {
   "name": "AcKd7h_cbc_3s__ipCheck.json",
   "held": true,
-  "lossPct": 0.836,
+  "lossPct": 0.839,
   "floorPct": 0.034,
   "skipped": 0
  },
  {
   "name": "AcKd7h_cbc_3s__oopFacing.json",
   "held": true,
-  "lossPct": 0.309,
+  "lossPct": 0.307,
   "floorPct": 0.108,
   "skipped": 0
  },
  {
   "name": "AcKd7h_cbc_3s__root.json",
   "held": true,
-  "lossPct": 0.09,
+  "lossPct": 0.091,
   "floorPct": 0.008,
   "skipped": 0
  },
@@ -359,21 +359,21 @@
  {
   "name": "AcKd7h_cbc_Qh__oopFacing.json",
   "held": true,
-  "lossPct": 0.505,
+  "lossPct": 0.501,
   "floorPct": 0.057,
   "skipped": 0
  },
  {
   "name": "AcKd7h_cbc_Qh__root.json",
   "held": true,
-  "lossPct": 0.364,
+  "lossPct": 0.369,
   "floorPct": 0.011,
   "skipped": 0
  },
  {
   "name": "AcKd7h_cc_3s__ipCheck.json",
   "held": true,
-  "lossPct": 0.84,
+  "lossPct": 0.839,
   "floorPct": 0.026,
   "skipped": 0
  },
@@ -394,21 +394,21 @@
  {
   "name": "AcKd7h_cc_Qh__ipCheck.json",
   "held": true,
-  "lossPct": 0.396,
+  "lossPct": 0.397,
   "floorPct": 0.027,
   "skipped": 0
  },
  {
   "name": "AcKd7h_cc_Qh__oopFacing.json",
   "held": true,
-  "lossPct": 0.598,
+  "lossPct": 0.592,
   "floorPct": 0.034,
   "skipped": 0
  },
  {
   "name": "AcKd7h_cc_Qh__root.json",
   "held": true,
-  "lossPct": 0.47,
+  "lossPct": 0.471,
   "floorPct": 0.046,
   "skipped": 0
  },
@@ -429,7 +429,7 @@
  {
   "name": "AsKh7d_S1_root__oopFacing75.json",
   "held": true,
-  "lossPct": 4.858,
+  "lossPct": 4.849,
   "floorPct": 0.036,
   "skipped": 0
  },
@@ -450,14 +450,14 @@
  {
   "name": "Kc9d6h_S1_root__oopFacing33.json",
   "held": true,
-  "lossPct": 1.16,
+  "lossPct": 1.157,
   "floorPct": 0.056,
   "skipped": 0
  },
  {
   "name": "Kc9d6h_S1_root__oopFacing75.json",
   "held": true,
-  "lossPct": 6.717,
+  "lossPct": 6.692,
   "floorPct": 0.041,
   "skipped": 0
  },
@@ -478,28 +478,28 @@
  {
   "name": "KcQc4c_cbc_2d__oopFacing.json",
   "held": false,
-  "lossPct": 0.258,
+  "lossPct": 0.257,
   "floorPct": 0.02,
   "skipped": 0
  },
  {
   "name": "KcQc4c_cbc_2d__root.json",
   "held": false,
-  "lossPct": 0.261,
+  "lossPct": 0.262,
   "floorPct": 0.008,
   "skipped": 0
  },
  {
   "name": "KcQc4c_cbc_Jc__ipCheck.json",
   "held": false,
-  "lossPct": 1.14,
+  "lossPct": 1.138,
   "floorPct": 0.022,
   "skipped": 0
  },
  {
   "name": "KcQc4c_cbc_Jc__oopFacing.json",
   "held": false,
-  "lossPct": 0.414,
+  "lossPct": 0.415,
   "floorPct": 0.256,
   "skipped": 0
  },
@@ -513,14 +513,14 @@
  {
   "name": "KcQc4c_cc_2d__ipCheck.json",
   "held": false,
-  "lossPct": 0.355,
+  "lossPct": 0.354,
   "floorPct": 0.022,
   "skipped": 0
  },
  {
   "name": "KcQc4c_cc_2d__oopFacing.json",
   "held": false,
-  "lossPct": 0.347,
+  "lossPct": 0.345,
   "floorPct": 0.039,
   "skipped": 0
  },
@@ -541,35 +541,35 @@
  {
   "name": "KcQc4c_cc_Jc__oopFacing.json",
   "held": false,
-  "lossPct": 0.322,
+  "lossPct": 0.321,
   "floorPct": 0.098,
   "skipped": 0
  },
  {
   "name": "KcQc4c_cc_Jc__root.json",
   "held": false,
-  "lossPct": 0.524,
+  "lossPct": 0.526,
   "floorPct": 0.061,
   "skipped": 0
  },
  {
   "name": "Qc7d5h_S1_root__ipCheck.json",
   "held": false,
-  "lossPct": 0.542,
+  "lossPct": 0.543,
   "floorPct": 0.094,
   "skipped": 0
  },
  {
   "name": "Qc7d5h_S1_root__oopFacing33.json",
   "held": false,
-  "lossPct": 1.227,
+  "lossPct": 1.225,
   "floorPct": 0.087,
   "skipped": 0
  },
  {
   "name": "Qc7d5h_S1_root__oopFacing75.json",
   "held": false,
-  "lossPct": 2.469,
+  "lossPct": 2.461,
   "floorPct": 0.155,
   "skipped": 0
  },
@@ -583,105 +583,105 @@
  {
   "name": "QcQd4h_cbc_4d__ipCheck.json",
   "held": true,
-  "lossPct": 0.462,
+  "lossPct": 1.598,
   "floorPct": 0.066,
   "skipped": 0
  },
  {
   "name": "QcQd4h_cbc_4d__oopFacing.json",
   "held": true,
-  "lossPct": 5.117,
+  "lossPct": 3.274,
   "floorPct": 0.028,
   "skipped": 0
  },
  {
   "name": "QcQd4h_cbc_4d__root.json",
   "held": true,
-  "lossPct": 0,
+  "lossPct": 0.742,
   "floorPct": 0.006,
   "skipped": 0
  },
  {
   "name": "QcQd4h_cbc_9s__ipCheck.json",
   "held": true,
-  "lossPct": 0.458,
+  "lossPct": 0.816,
   "floorPct": 0.043,
   "skipped": 0
  },
  {
   "name": "QcQd4h_cbc_9s__oopFacing.json",
   "held": true,
-  "lossPct": 3.788,
+  "lossPct": 1.111,
   "floorPct": 0.024,
   "skipped": 0
  },
  {
   "name": "QcQd4h_cbc_9s__root.json",
   "held": true,
-  "lossPct": 0,
+  "lossPct": 0.722,
   "floorPct": 0.007,
   "skipped": 0
  },
  {
   "name": "QcQd4h_cc_4d__ipCheck.json",
   "held": true,
-  "lossPct": 0.511,
+  "lossPct": 2.271,
   "floorPct": 0.028,
   "skipped": 0
  },
  {
   "name": "QcQd4h_cc_4d__oopFacing.json",
   "held": true,
-  "lossPct": 5.711,
+  "lossPct": 3.298,
   "floorPct": 0.032,
   "skipped": 0
  },
  {
   "name": "QcQd4h_cc_4d__root.json",
   "held": true,
-  "lossPct": 0.671,
+  "lossPct": 1.154,
   "floorPct": 0.063,
   "skipped": 0
  },
  {
   "name": "QcQd4h_cc_9s__ipCheck.json",
   "held": true,
-  "lossPct": 0.486,
+  "lossPct": 0.575,
   "floorPct": 0.02,
   "skipped": 0
  },
  {
   "name": "QcQd4h_cc_9s__oopFacing.json",
   "held": true,
-  "lossPct": 5.727,
+  "lossPct": 0.853,
   "floorPct": 0.027,
   "skipped": 0
  },
  {
   "name": "QcQd4h_cc_9s__root.json",
   "held": true,
-  "lossPct": 0.274,
+  "lossPct": 0.936,
   "floorPct": 0.052,
   "skipped": 0
  },
  {
   "name": "Tc9c6d_cbc_2h__ipCheck.json",
   "held": false,
-  "lossPct": 1.05,
+  "lossPct": 1.053,
   "floorPct": 0.021,
   "skipped": 0
  },
  {
   "name": "Tc9c6d_cbc_2h__oopFacing.json",
   "held": false,
-  "lossPct": 0.846,
+  "lossPct": 0.843,
   "floorPct": 0.244,
   "skipped": 0
  },
  {
   "name": "Tc9c6d_cbc_2h__root.json",
   "held": false,
-  "lossPct": 0.357,
+  "lossPct": 0.358,
   "floorPct": 0.01,
   "skipped": 0
  },
@@ -695,28 +695,28 @@
  {
   "name": "Tc9c6d_cbc_8c__oopFacing.json",
   "held": false,
-  "lossPct": 0.588,
+  "lossPct": 0.585,
   "floorPct": 0.024,
   "skipped": 0
  },
  {
   "name": "Tc9c6d_cbc_8c__root.json",
   "held": false,
-  "lossPct": 0.262,
+  "lossPct": 0.259,
   "floorPct": 0.021,
   "skipped": 0
  },
  {
   "name": "Tc9c6d_cc_2h__ipCheck.json",
   "held": false,
-  "lossPct": 0.58,
+  "lossPct": 0.581,
   "floorPct": 0.025,
   "skipped": 0
  },
  {
   "name": "Tc9c6d_cc_2h__oopFacing.json",
   "held": false,
-  "lossPct": 0.639,
+  "lossPct": 0.637,
   "floorPct": 0.034,
   "skipped": 0
  },
@@ -730,21 +730,21 @@
  {
   "name": "Tc9c6d_cc_8c__ipCheck.json",
   "held": false,
-  "lossPct": 0.524,
+  "lossPct": 0.523,
   "floorPct": 0.018,
   "skipped": 0
  },
  {
   "name": "Tc9c6d_cc_8c__oopFacing.json",
   "held": false,
-  "lossPct": 0.621,
+  "lossPct": 0.617,
   "floorPct": 0.034,
   "skipped": 0
  },
  {
   "name": "Tc9c6d_cc_8c__root.json",
   "held": false,
-  "lossPct": 0.408,
+  "lossPct": 0.409,
   "floorPct": 0.064,
   "skipped": 0
  },
@@ -765,14 +765,14 @@
  {
   "name": "5c4c3c_S1_root_thin_m1.json:check,bet:33",
   "held": false,
-  "lossPct": 0.433,
+  "lossPct": 0.431,
   "floorPct": 0.066,
   "skipped": 0
  },
  {
   "name": "5c4c3c_S1_root_thin_m1.json:check,bet:75",
   "held": false,
-  "lossPct": 0.594,
+  "lossPct": 0.595,
   "floorPct": 0.388,
   "skipped": 0
  },
@@ -793,21 +793,21 @@
  {
   "name": "7c4c2d_S1_root_thin_m1.json:check,bet:33",
   "held": false,
-  "lossPct": 0.85,
+  "lossPct": 0.848,
   "floorPct": 0.094,
   "skipped": 0
  },
  {
   "name": "7c4c2d_S1_root_thin_m1.json:check,bet:75",
   "held": false,
-  "lossPct": 0.682,
+  "lossPct": 0.68,
   "floorPct": 0.08,
   "skipped": 0
  },
  {
   "name": "7c6c5c_6max_root_thin_m1.json:root",
   "held": false,
-  "lossPct": 0.089,
+  "lossPct": 0.088,
   "floorPct": 0.018,
   "skipped": 0
  },
@@ -821,14 +821,14 @@
  {
   "name": "7c6c5c_6max_root_thin_m1.json:check,bet:33",
   "held": false,
-  "lossPct": 0.318,
+  "lossPct": 0.317,
   "floorPct": 0.059,
   "skipped": 0
  },
  {
   "name": "7c6c5c_6max_root_thin_m1.json:check,bet:75",
   "held": false,
-  "lossPct": 0.582,
+  "lossPct": 0.583,
   "floorPct": 0.44,
   "skipped": 0
  },
@@ -849,7 +849,7 @@
  {
   "name": "7c6c5c_S1_root_thin_m1.json:check,bet:33",
   "held": false,
-  "lossPct": 0.256,
+  "lossPct": 0.255,
   "floorPct": 0.064,
   "skipped": 0
  },
@@ -870,7 +870,7 @@
  {
   "name": "7c6c5c_S2_root_thin_m1.json:check",
   "held": false,
-  "lossPct": 0.352,
+  "lossPct": 0.35,
   "floorPct": 0.064,
   "skipped": 0
  },
@@ -884,21 +884,21 @@
  {
   "name": "7c6c5c_S2_root_thin_m1.json:check,bet:75",
   "held": false,
-  "lossPct": 1.416,
+  "lossPct": 1.418,
   "floorPct": 1.731,
   "skipped": 0
  },
  {
   "name": "7c6c5c_squeeze_root_thin_m1.json:root",
   "held": false,
-  "lossPct": 0.186,
+  "lossPct": 0.184,
   "floorPct": 0.081,
   "skipped": 0
  },
  {
   "name": "7c6c5c_squeeze_root_thin_m1.json:check",
   "held": false,
-  "lossPct": 0.618,
+  "lossPct": 0.621,
   "floorPct": 0.184,
   "skipped": 0
  },
@@ -912,7 +912,7 @@
  {
   "name": "7c6c5c_squeeze_root_thin_m1.json:check,bet:75",
   "held": false,
-  "lossPct": 0.601,
+  "lossPct": 0.602,
   "floorPct": 0.193,
   "skipped": 0
  },
@@ -926,21 +926,21 @@
  {
   "name": "8d7d2c_S1_root_thin_m1.json:check",
   "held": false,
-  "lossPct": 0.507,
+  "lossPct": 0.508,
   "floorPct": 0.11,
   "skipped": 0
  },
  {
   "name": "8d7d2c_S1_root_thin_m1.json:check,bet:33",
   "held": false,
-  "lossPct": 0.878,
+  "lossPct": 0.879,
   "floorPct": 0.289,
   "skipped": 0
  },
  {
   "name": "8d7d2c_S1_root_thin_m1.json:check,bet:75",
   "held": false,
-  "lossPct": 0.56,
+  "lossPct": 0.557,
   "floorPct": 0.062,
   "skipped": 0
  },
@@ -961,21 +961,21 @@
  {
   "name": "Ac6d2h_S1_root_thin_m1.json:check,bet:33",
   "held": false,
-  "lossPct": 0.502,
+  "lossPct": 0.503,
   "floorPct": 0.074,
   "skipped": 0
  },
  {
   "name": "Ac6d2h_S1_root_thin_m1.json:check,bet:75",
   "held": false,
-  "lossPct": 0.952,
+  "lossPct": 0.954,
   "floorPct": 0.69,
   "skipped": 0
  },
  {
   "name": "AcKd7h_6max_root_thin_m1.json:root",
   "held": true,
-  "lossPct": 0.061,
+  "lossPct": 0.062,
   "floorPct": 0.027,
   "skipped": 0
  },
@@ -989,42 +989,42 @@
  {
   "name": "AcKd7h_6max_root_thin_m1.json:check,bet:33",
   "held": true,
-  "lossPct": 0.543,
+  "lossPct": 0.54,
   "floorPct": 0.097,
   "skipped": 0
  },
  {
   "name": "AcKd7h_6max_root_thin_m1.json:check,bet:75",
   "held": true,
-  "lossPct": 1.17,
+  "lossPct": 1.159,
   "floorPct": 0.03,
   "skipped": 0
  },
  {
   "name": "AcKd7h_S2_root_thin_m1.json:root",
   "held": true,
-  "lossPct": 0.364,
+  "lossPct": 0.363,
   "floorPct": 0.136,
   "skipped": 0
  },
  {
   "name": "AcKd7h_S2_root_thin_m1.json:check",
   "held": true,
-  "lossPct": 0.432,
+  "lossPct": 0.431,
   "floorPct": 0.323,
   "skipped": 0
  },
  {
   "name": "AcKd7h_S2_root_thin_m1.json:check,bet:33",
   "held": true,
-  "lossPct": 0.711,
+  "lossPct": 0.708,
   "floorPct": 0.413,
   "skipped": 0
  },
  {
   "name": "AcKd7h_S2_root_thin_m1.json:check,bet:75",
   "held": true,
-  "lossPct": 0.753,
+  "lossPct": 0.752,
   "floorPct": 0.121,
   "skipped": 0
  },
@@ -1045,14 +1045,14 @@
  {
   "name": "AcKd7h_squeeze_root_thin_m1.json:check,bet:33",
   "held": true,
-  "lossPct": 1.38,
+  "lossPct": 1.379,
   "floorPct": 0.131,
   "skipped": 0
  },
  {
   "name": "AcKd7h_squeeze_root_thin_m1.json:check,bet:75",
   "held": true,
-  "lossPct": 1.569,
+  "lossPct": 1.567,
   "floorPct": 0.087,
   "skipped": 0
  },
@@ -1066,21 +1066,21 @@
  {
   "name": "AsKh7d_S1_root_thin_m1.json:check",
   "held": true,
-  "lossPct": 0.544,
+  "lossPct": 0.543,
   "floorPct": 0.122,
   "skipped": 0
  },
  {
   "name": "AsKh7d_S1_root_thin_m1.json:check,bet:33",
   "held": true,
-  "lossPct": 0.472,
+  "lossPct": 0.47,
   "floorPct": 0.073,
   "skipped": 0
  },
  {
   "name": "AsKh7d_S1_root_thin_m1.json:check,bet:75",
   "held": true,
-  "lossPct": 0.817,
+  "lossPct": 0.809,
   "floorPct": 0.036,
   "skipped": 0
  },
@@ -1094,7 +1094,7 @@
  {
   "name": "Kc9d6h_S1_root_thin_m1.json:check",
   "held": true,
-  "lossPct": 0.518,
+  "lossPct": 0.519,
   "floorPct": 0.131,
   "skipped": 0
  },
@@ -1108,7 +1108,7 @@
  {
   "name": "Kc9d6h_S1_root_thin_m1.json:check,bet:75",
   "held": true,
-  "lossPct": 1.131,
+  "lossPct": 1.127,
   "floorPct": 0.041,
   "skipped": 0
  },
@@ -1129,126 +1129,126 @@
  {
   "name": "Qc7d5h_S1_root_thin_m1.json:check,bet:33",
   "held": false,
-  "lossPct": 0.64,
+  "lossPct": 0.641,
   "floorPct": 0.087,
   "skipped": 0
  },
  {
   "name": "Qc7d5h_S1_root_thin_m1.json:check,bet:75",
   "held": false,
-  "lossPct": 0.557,
+  "lossPct": 0.556,
   "floorPct": 0.155,
   "skipped": 0
  },
  {
   "name": "QcQd4h_6max_root_thin_m1.json:root",
   "held": true,
-  "lossPct": 0,
+  "lossPct": 0.177,
   "floorPct": 0.045,
   "skipped": 0
  },
  {
   "name": "QcQd4h_6max_root_thin_m1.json:check",
   "held": true,
-  "lossPct": 2.792,
+  "lossPct": 1.169,
   "floorPct": 0.083,
   "skipped": 0
  },
  {
   "name": "QcQd4h_6max_root_thin_m1.json:check,bet:33",
   "held": true,
-  "lossPct": 1.887,
+  "lossPct": 1.766,
   "floorPct": 0.066,
   "skipped": 0
  },
  {
   "name": "QcQd4h_6max_root_thin_m1.json:check,bet:75",
   "held": true,
-  "lossPct": 3.591,
+  "lossPct": 2.38,
   "floorPct": 0.55,
   "skipped": 0
  },
  {
   "name": "QcQd4h_S1_root_thin_m1.json:root",
   "held": true,
-  "lossPct": 0,
+  "lossPct": 0.097,
   "floorPct": 0.035,
   "skipped": 0
  },
  {
   "name": "QcQd4h_S1_root_thin_m1.json:check",
   "held": true,
-  "lossPct": 0.686,
+  "lossPct": 0.465,
   "floorPct": 0.102,
   "skipped": 0
  },
  {
   "name": "QcQd4h_S1_root_thin_m1.json:check,bet:33",
   "held": true,
-  "lossPct": 0.708,
+  "lossPct": 0.83,
   "floorPct": 0.126,
   "skipped": 0
  },
  {
   "name": "QcQd4h_S1_root_thin_m1.json:check,bet:75",
   "held": true,
-  "lossPct": 1.919,
+  "lossPct": 1.294,
   "floorPct": 0.493,
   "skipped": 0
  },
  {
   "name": "QcQd4h_S2_root_thin_m1.json:root",
   "held": true,
-  "lossPct": 0.542,
+  "lossPct": 0.541,
   "floorPct": 0.272,
   "skipped": 0
  },
  {
   "name": "QcQd4h_S2_root_thin_m1.json:check",
   "held": true,
-  "lossPct": 0.11,
+  "lossPct": 0.3,
   "floorPct": 0.109,
   "skipped": 0
  },
  {
   "name": "QcQd4h_S2_root_thin_m1.json:check,bet:33",
   "held": true,
-  "lossPct": 0.043,
+  "lossPct": 0.502,
   "floorPct": 0.313,
   "skipped": 0
  },
  {
   "name": "QcQd4h_S2_root_thin_m1.json:check,bet:75",
   "held": true,
-  "lossPct": 0.448,
+  "lossPct": 1.2,
   "floorPct": 0.833,
   "skipped": 0
  },
  {
   "name": "QcQd4h_squeeze_root_thin_m1.json:root",
   "held": true,
-  "lossPct": 0.347,
+  "lossPct": 0.39,
   "floorPct": 0.246,
   "skipped": 0
  },
  {
   "name": "QcQd4h_squeeze_root_thin_m1.json:check",
   "held": true,
-  "lossPct": 0.092,
+  "lossPct": 0.484,
   "floorPct": 0.143,
   "skipped": 0
  },
  {
   "name": "QcQd4h_squeeze_root_thin_m1.json:check,bet:33",
   "held": true,
-  "lossPct": 6.26,
+  "lossPct": 4.87,
   "floorPct": 0.093,
   "skipped": 0
  },
  {
   "name": "QcQd4h_squeeze_root_thin_m1.json:check,bet:75",
   "held": true,
-  "lossPct": 10.266,
+  "lossPct": 4.831,
   "floorPct": 0.84,
   "skipped": 0
  }
