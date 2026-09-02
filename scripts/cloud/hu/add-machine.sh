@@ -24,6 +24,7 @@ for i in $(seq 1 60); do
 done
 $SSH 'tail -2 /root/autodl-tmp/setup.log; ls -la /root/autodl-tmp/gto-trainer/pipeline/target/release/gto-pipeline'
 echo "== $HOST: 启动 S1H（偏移 $ROT）"
-$SSH "bash /root/autodl-tmp/s1h-launch.sh $ROT 4 8"
+# 3 路 × 10 线程：每个 S1H 解压缩后 11–16GB，4 路会顶到 60GB 的 cgroup 上限
+$SSH "bash /root/autodl-tmp/s1h-launch.sh $ROT 3 10"
 echo "$PORT $HOST" >> "$REPO/docs/gto-research-data/hu-preflop/machines.txt"
 echo "已加入 machines.txt；中继 relay3.sh 下一轮会把它纳入同步"
