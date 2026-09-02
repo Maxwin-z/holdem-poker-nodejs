@@ -38,6 +38,16 @@ export interface ScenarioMatch {
   borrowed: boolean;
   /** True when the roles match but the preflop route to them does not. */
   lineBorrowed: boolean;
+  /**
+   * `solved starting pot / observed starting pot`, both in bb — the factor
+   * that turns a real chip amount into the tree's own scale and back.
+   *
+   * Bet menus are quoted as pot fractions, so this is 1 exactly when the live
+   * pot equals the solved one; with the measured S1 band it ranges over about
+   * 0.8–1.8. It is carried on the match rather than recomputed at each
+   * conversion so both directions cannot drift apart.
+   */
+  potScale: number;
   observed: { potBb: number; effectiveStackBb: number; spr: number; openBb: number };
 }
 
@@ -50,30 +60,65 @@ export interface ScenarioMiss {
 export type ScenarioDecision = ScenarioMatch | ScenarioMiss;
 
 /**
- * The library was solved at fixed pot/stack depths. Playing an S1 tree in a pot
- * that drifted away from 5bb/97.5bb is a different game, so each scenario is
- * gated by a band rather than assumed. Bands are deliberately tight: LIBRARY_V1
- * §5.3 showed that borrowing a neighbouring scenario moved BB's check frequency
- * by 39 points, so a near miss is worse than a heuristic fallback.
+ * The library was solved at fixed pot/stack depths. What has to match is the
+ * **stack-to-pot ratio**, not the pot and the stack separately: the solved
+ * tree's shape is fixed by how many pot-sized bets fit behind, and the bet menu
+ * is quoted as fractions of the pot, so two spots with equal SPR play the same
+ * game whatever their absolute size. Six-max dead money makes this concrete — a
+ * folded small blind turns a 5bb pot into 5.5bb and drags SPR from 19.5 down
+ * to 17.7.
  */
 /**
- * What actually has to match is the **stack-to-pot ratio**, not the pot and the
- * stack separately. The solved tree's shape is fixed by how many pot-sized bets
- * fit behind, and the bet menu is quoted as fractions of the pot, so two spots
- * with equal SPR play the same game whatever their absolute size.
+ * Accepted stack-to-pot ratio as multipliers of the solved SPR, per scenario.
  *
- * Banding the two quantities independently was wrong: the errors compound in
- * the ratio, and a ±20% pot with a ±15% stack admitted SPR from −29% to +44%
- * of the solved value. Six-max dead money makes this concrete — a folded small
- * blind turns a 5bb pot into 5.5bb and drags SPR from 19.5 down to 17.7.
+ * S1 was measured (docs/GTO_RESEARCH_2026-09.md §3.4–3.5, 2026-09-01): playing
+ * the solved strategy with the stack anywhere between 0.55× and 1.25× of the
+ * solved one costs ≤0.07% of the pot on average and 0.31% at worst across 25
+ * turn nodes and one full flop tree — all inside the solver's own convergence
+ * noise. The old ±10% band was inherited from a *range* mismatch (a limp pot
+ * borrowing S1 moved BB's check frequency by 39 points), which is a different
+ * thing from an SPR mismatch.
  *
- * The stack is still checked in big blinds, but for a different reason: it
- * decides which preflop ranges reach the flop at all, and those are baked into
- * the tree.
+ * S2 (SPR 4.5) was measured the same way on 10 turn nodes: 0.7×–1.25× costs
+ * ≤0.16% of the pot on average (max 0.33%), but 0.55× costs 0.40% on average
+ * and more than 0.5% on 3 of 10 nodes, so its floor is 0.7. S3 (SPR 1.8) is
+ * close to all-in territory: the bet-facing nodes lose 0.2–0.35% on average and
+ * up to 0.9% at 0.7×–1.25×, so it keeps the narrow band.
+ *
+ * `GTO_SPR_TOLERANCE` (a symmetric ± fraction) overrides every scenario for
+ * measurement runs such as the coverage simulation.
  */
-const SPR_TOLERANCE = 0.1;
-const STACK_TOLERANCE = 0.15;
-const OPEN_BB = { min: 2.0, max: 3.0 };
+const SPR_BAND: Record<ScenarioId, [number, number]> = {
+  S1: [0.55, 1.25],
+  S2: [0.7, 1.25],
+  S3: [0.9, 1.1],
+};
+
+function sprBand(scenario: ScenarioId): [number, number] {
+  const override = process.env.GTO_SPR_TOLERANCE;
+  if (override) {
+    const t = Number(override);
+    return [1 - t, 1 + t];
+  }
+  return SPR_BAND[scenario];
+}
+
+/**
+ * The stack is also checked in big blinds, but only for the advice shown to a
+ * human. That band guards the assumption that the preflop ranges baked into the
+ * tree are the ones that reached the flop. For a bot decision the assumption
+ * holds at any depth — the bots open and defend from one 100bb chart whatever
+ * their stack — so the SPR band above is the only thing that matters. A human
+ * seat gives no such guarantee, and the advice card claims "solved", so there
+ * the depth stays inside the band the ranges were built for.
+ */
+const STACK_TOLERANCE = Number(process.env.GTO_STACK_TOLERANCE || 0.15);
+/**
+ * Which raise sizes count as an open. The upper end used to be 3bb because the
+ * SPR band could not admit anything larger; with the measured band a 4bb open
+ * (pot 8bb, SPR 12 ≈ 0.62×) is served from S1 like a 2.5bb one.
+ */
+const OPEN_BB = { min: 2.0, max: 4.0 };
 const THREE_BET_BB = { min: 8, max: 12 };
 const FOUR_BET_BB = { min: 18, max: 26 };
 
@@ -95,9 +140,19 @@ function withinTolerance(actual: number, target: number, tolerance: number): boo
  * Decide whether a live decision point is covered by the precomputed library,
  * and if so build the exact query for it.
  */
+export interface MatchOptions {
+  /**
+   * True when the answer will be shown to a human as advice. Keeps the
+   * big-blind depth band on; a bot decision is gated on SPR alone (see
+   * `STACK_TOLERANCE`).
+   */
+  forHumanAdvice?: boolean;
+}
+
 export function matchScenario(
   request: BotStrategyRequest,
-  metas: Record<ScenarioId, ScenarioMeta>
+  metas: Record<ScenarioId, ScenarioMeta>,
+  options: MatchOptions = {}
 ): ScenarioDecision {
   const { round, sortedUsers, players, bbChips, boardCards, actingToken } = request;
 
@@ -170,7 +225,10 @@ export function matchScenario(
   const effectiveStackBb =
     Math.min(...live.map((token) => players[token].stack - (contributions[token] || 0))) / bbChips;
 
-  if (!withinTolerance(effectiveStackBb, meta.effective_stack_bb, STACK_TOLERANCE)) {
+  if (
+    options.forHumanAdvice &&
+    !withinTolerance(effectiveStackBb, meta.effective_stack_bb, STACK_TOLERANCE)
+  ) {
     return {
       ok: false,
       reason: "stack-out-of-tolerance",
@@ -180,18 +238,17 @@ export function matchScenario(
 
   const spr = effectiveStackBb / potBb;
   const solvedSpr = meta.effective_stack_bb / meta.starting_pot_bb;
-  if (!withinTolerance(spr, solvedSpr, SPR_TOLERANCE)) {
+  const [low, high] = sprBand(line.scenario);
+  const ratio = spr / solvedSpr;
+  if (ratio < low || ratio > high) {
     // Same verdict either way, but the two causes need different fixes and one
-    // reported as the other sends you chasing the wrong one. The stack already
-    // passed its own band above, so if SPR is off it is the *pot* that is wrong:
-    // either the preflop sizing differs from the solved line (a bot opening 3bb
-    // into a 2.5bb solve) or dead money inflated it (a folded limper). Neither
-    // is stacks drifting over a session, which is what the other label means.
-    //
-    // The open-size case is the common one and it is a band mismatch, not bad
-    // luck: `OPEN_BB` admits 2.0–3.0bb, but at 100bb only 2.3–2.75bb survives
-    // the ±10% SPR band, so two thirds of the accepted range lands here.
-    const potIsOff = !withinTolerance(potBb, meta.starting_pot_bb, SPR_TOLERANCE);
+    // reported as the other sends you chasing the wrong one. If the pot alone
+    // would already push the ratio out of the band with the solved stack, the
+    // *pot* is what is wrong: the preflop sizing differs from the solved line
+    // or dead money inflated it (a folded limper). Otherwise it is the stack
+    // drifting over a session, which is what the other label means.
+    const potRatio = potBb / meta.starting_pot_bb;
+    const potIsOff = potRatio > 1 / low || potRatio < 1 / high;
     return {
       ok: false,
       reason: potIsOff ? "pot-off-solved-line" : "spr-out-of-tolerance",
@@ -207,7 +264,8 @@ export function matchScenario(
   const hero = players[actingToken]?.hands;
   if (!hero || hero.length < 2) return { ok: false, reason: "missing-hand" };
 
-  const history = buildPostflopHistory(request, meta.chips_per_bb);
+  const potScale = meta.starting_pot_bb / potBb;
+  const history = buildPostflopHistory(request, meta.chips_per_bb, potScale);
 
   return {
     ok: true,
@@ -218,6 +276,7 @@ export function matchScenario(
     expectedPlayer: actingToken === oop ? "OOP" : "IP",
     borrowed: sortedUsers.length !== 2 || !!line.lineBorrowed,
     lineBorrowed: !!line.lineBorrowed,
+    potScale,
     observed: { potBb, effectiveStackBb, spr, openBb: line.openBb },
   };
 }
@@ -439,7 +498,8 @@ export function allowLineBorrow(): boolean {
  */
 export function buildPostflopHistory(
   request: BotStrategyRequest,
-  chipsPerBb: number
+  chipsPerBb: number,
+  potScale = 1
 ): Array<{ action: string } | { card: string }> {
   const history: Array<{ action: string } | { card: string }> = [];
   for (let street = 1; street <= request.round; street += 1) {
@@ -449,7 +509,9 @@ export function buildPostflopHistory(
     request.actionHistory
       .filter((entry) => entry.round === street)
       .forEach((entry) => {
-        history.push({ action: toSolverAction(entry, request.bbChips, chipsPerBb) });
+        history.push({
+          action: toSolverAction(entry, request.bbChips, chipsPerBb, potScale),
+        });
       });
   }
   return history;
@@ -458,9 +520,10 @@ export function buildPostflopHistory(
 function toSolverAction(
   entry: { type: string; amount?: number },
   bbChips: number,
-  chipsPerBb: number
+  chipsPerBb: number,
+  potScale: number
 ): string {
-  const chips = gameChipsToSolverChips(entry.amount || 0, bbChips, chipsPerBb);
+  const chips = gameChipsToSolverChips(entry.amount || 0, bbChips, chipsPerBb, potScale);
   switch (entry.type) {
     case "check":
       return "Check";

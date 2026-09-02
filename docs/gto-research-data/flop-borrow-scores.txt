@@ -1,0 +1,41 @@
+all 7 borrow solves done
+== (C) representative -> member
+{"label":"rep 8c7c2d -> member 7c4c2d","line":"(root)","pot":100,"lossPct":0.0285,"floorPct":0.0172,"skipped":34,"weightCovered":0.946,
+{"label":"rep 8c7c2d -> member 7c4c2d","line":"check","pot":100,"lossPct":0.8042,"floorPct":0.0749,"skipped":37,"weightCovered":0.954,
+{"label":"rep 8c7c2d -> member 7c4c2d","line":"check,bet:33","pot":133,"lossPct":3.0411,"floorPct":0.0942,"skipped":34,"weightCovered":0.946,
+{"label":"rep 8c7c2d -> member 7c4c2d","line":"check,bet:75","pot":175,"lossPct":5.6178,"floorPct":0.0802,"skipped":34,"weightCovered":0.948,
+{"label":"rep AcKd7h -> member Ac6d2h","line":"(root)","pot":100,"lossPct":0.1027,"floorPct":0.0388,"skipped":66,"weightCovered":0.896,
+{"label":"rep AcKd7h -> member Ac6d2h","line":"check","pot":100,"lossPct":1.0339,"floorPct":0.0866,"skipped":78,"weightCovered":0.901,
+{"label":"rep AcKd7h -> member Ac6d2h","line":"check,bet:33","pot":133,"lossPct":3.2956,"floorPct":0.0739,"skipped":66,"weightCovered":0.895,
+{"label":"rep AcKd7h -> member Ac6d2h","line":"check,bet:75","pot":175,"lossPct":5.8263,"floorPct":0.69,"skipped":66,"weightCovered":0.894,
+{"label":"rep Kc9d6h -> member Qc7d5h","line":"(root)","pot":100,"lossPct":0.0438,"floorPct":0.0335,"skipped":80,"weightCovered":0.871,
+{"label":"rep Kc9d6h -> member Qc7d5h","line":"check","pot":100,"lossPct":1.2694,"floorPct":0.0941,"skipped":104,"weightCovered":0.867,
+{"label":"rep Kc9d6h -> member Qc7d5h","line":"check,bet:33","pot":133,"lossPct":8.9749,"floorPct":0.0873,"skipped":80,"weightCovered":0.871,
+{"label":"rep Kc9d6h -> member Qc7d5h","line":"check,bet:75","pot":175,"lossPct":10.923,"floorPct":0.1548,"skipped":80,"weightCovered":0.873,
+{"label":"rep 7c6c5c -> member 5c4c3c","line":"(root)","pot":100,"lossPct":0.025,"floorPct":0.0251,"skipped":55,"weightCovered":0.916,
+{"label":"rep 7c6c5c -> member 5c4c3c","line":"check","pot":100,"lossPct":0.2207,"floorPct":0.1011,"skipped":65,"weightCovered":0.92,
+{"label":"rep 7c6c5c -> member 5c4c3c","line":"check,bet:33","pot":133,"lossPct":3.5566,"floorPct":0.0656,"skipped":55,"weightCovered":0.917,
+{"label":"rep 7c6c5c -> member 5c4c3c","line":"check,bet:75","pot":175,"lossPct":3.9919,"floorPct":0.3883,"skipped":55,"weightCovered":0.917,
+== (C) reverse: member -> representative
+{"label":"member 7c4c2d -> rep 8c7c2d","line":"(root)","pot":100,"lossPct":0.0202,"floorPct":0.0273,"skipped":14,"weightCovered":0.977,
+{"label":"member 7c4c2d -> rep 8c7c2d","line":"check","pot":100,"lossPct":0.641,"floorPct":0.1098,"skipped":22,"weightCovered":0.971,
+{"label":"member 7c4c2d -> rep 8c7c2d","line":"check,bet:33","pot":133,"lossPct":7.6245,"floorPct":0.289,"skipped":14,"weightCovered":0.977,
+{"label":"member 7c4c2d -> rep 8c7c2d","line":"check,bet:75","pot":175,"lossPct":5.5476,"floorPct":0.0617,"skipped":14,"weightCovered":0.977,
+{"label":"member Ac6d2h -> rep AcKd7h","line":"(root)","pot":100,"lossPct":0.0334,"floorPct":0.0385,"skipped":35,"weightCovered":0.941,
+{"label":"member Ac6d2h -> rep AcKd7h","line":"check","pot":100,"lossPct":0.7765,"floorPct":0.1222,"skipped":46,"weightCovered":0.938,
+{"label":"member Ac6d2h -> rep AcKd7h","line":"check,bet:33","pot":133,"lossPct":5.2879,"floorPct":0.0727,"skipped":35,"weightCovered":0.94,
+{"label":"member Ac6d2h -> rep AcKd7h","line":"check,bet:75","pot":175,"lossPct":5.4607,"floorPct":0.036,"skipped":35,"weightCovered":0.941,
+== (D) S1 (heads-up) ranges -> six-max BTN/BB ranges, same board
+== (D) reverse: six-max solution scored on the S1-range table
+
+[exited with code 0]
+{"label":"S1 ranges -> 6max ranges on QcQd4h","line":"(root)","pot":100,"lossPct":0.0586,"floorPct":0.0447,
+{"label":"S1 ranges -> 6max ranges on QcQd4h","line":"check","pot":100,"lossPct":0.5169,"floorPct":0.0827,
+{"label":"S1 ranges -> 6max ranges on QcQd4h","line":"check,bet:33","pot":133,"lossPct":0.6245,"floorPct":0.0656,
+{"label":"S1 ranges -> 6max ranges on QcQd4h","line":"check,bet:75","pot":175,"lossPct":0.521,"floorPct":0.5499,
+{"label":"S1 ranges -> 6max ranges on QcQd4h","srcExpl":0.963,"dstExpl":0.719}
+{"label":"6max solution -> S1 table on QcQd4h","line":"(root)","pot":100,"lossPct":0.0312,"floorPct":0.0346,
+{"label":"6max solution -> S1 table on QcQd4h","line":"check","pot":100,"lossPct":0.1294,"floorPct":0.1022,
+{"label":"6max solution -> S1 table on QcQd4h","line":"check,bet:33","pot":133,"lossPct":0.9462,"floorPct":0.1256,
+{"label":"6max solution -> S1 table on QcQd4h","line":"check,bet:75","pot":175,"lossPct":1.2254,"floorPct":0.4927,
+{"label":"6max solution -> S1 table on QcQd4h","srcExpl":0.719,"dstExpl":0.963}

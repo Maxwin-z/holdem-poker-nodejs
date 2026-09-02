@@ -184,9 +184,30 @@ describe("gto-library scenario matcher", () => {
     const short = srpRequest();
     short.players.sb.stack = 100; // 50bb, not the solved 100bb
     short.players.bb.stack = 100;
+    // A bot is gated on SPR alone: 47.5bb behind a 5bb pot is 0.49× the solved
+    // ratio, below the measured 0.55× floor.
     const decision = matchScenario(short, METAS);
     assert.isFalse(decision.ok);
-    if (!decision.ok) assert.equal(decision.reason, "stack-out-of-tolerance");
+    if (!decision.ok) assert.equal(decision.reason, "spr-out-of-tolerance");
+    // The advice a human sees keeps the big-blind depth band, and that band
+    // fires first.
+    const advice = matchScenario(short, METAS, { forHumanAdvice: true });
+    assert.isFalse(advice.ok);
+    if (!advice.ok) assert.equal(advice.reason, "stack-out-of-tolerance");
+  });
+
+  it("serves a bot at any depth inside the measured S1 band", () => {
+    // 60bb and 120bb effective are 0.6× and 1.23× the solved SPR: both inside
+    // [0.55, 1.25], both served; the same seats as human advice are not.
+    [120, 240].forEach((chips) => {
+      const drift = srpRequest();
+      drift.players.sb.stack = chips;
+      drift.players.bb.stack = chips;
+      const decision = matchScenario(drift, METAS);
+      assert.isTrue(decision.ok, `${chips / 2}bb should be served: ${JSON.stringify(decision)}`);
+      const advice = matchScenario(drift, METAS, { forHumanAdvice: true });
+      assert.isFalse(advice.ok);
+    });
   });
 
   describe("positional borrowing at a larger table", () => {
@@ -465,7 +486,14 @@ describe("gto-library scenario matcher", () => {
       const decision = matchScenario(shallow, METAS);
       assert.isFalse(decision.ok, JSON.stringify(decision));
       if (!decision.ok) {
-        assert.oneOf(decision.reason, ["stack-out-of-tolerance", "spr-out-of-tolerance"]);
+        // Any of the depth gate's three labels: the squeeze pot carries the
+        // folded opener's chips, so the pot is off as well as the stack, and
+        // which one gets blamed is an attribution detail, not the point here.
+        assert.oneOf(decision.reason, [
+          "stack-out-of-tolerance",
+          "spr-out-of-tolerance",
+          "pot-off-solved-line",
+        ]);
       }
     });
 
@@ -503,9 +531,11 @@ describe("gto-library scenario matcher", () => {
         grid!.actionLabels.map((a) => a.action),
         ["check", "bet"]
       );
-      // Bet(132) 是求解器筹码（20/bb = 6.6bb）；这张桌子的大盲是 2 筹码，
-      // 换算后取整到 13 —— 表上写的必须是能真按下去的筹码数。
-      assert.equal(grid!.actionLabels[1].sizeChips, 13);
+      // Bet(132) 是 S2 那个 400 筹码底池的三分之一，而这个 squeeze 底池实际是
+      // 23.5bb —— 菜单报的是**底池比例**，所以换算要按底池比例走：23.5bb 的
+      // 三分之一 = 7.76bb = 15.5 筹码，取整 16。按 bb 直接换会得到 13（= 解算
+      // 底池 20bb 的三分之一），在这张桌子上偏小 17%。
+      assert.equal(grid!.actionLabels[1].sizeChips, 16);
       assert.deepEqual(grid!.cells, [{ hand: "AKs", combos: 4, freqs: [0.55, 0.45] }]);
     });
 
@@ -642,6 +672,52 @@ describe("gto-library action mapping", () => {
     assert.equal(toBotChoice("Call", 1, BB_CHIPS, CHIPS_PER_BB).action, "call");
     assert.equal(toBotChoice("Raise(188)", 1, BB_CHIPS, CHIPS_PER_BB).action, "raise");
     assert.equal(toBotChoice("AllIn(1560)", 1, BB_CHIPS, CHIPS_PER_BB).action, "allin");
+  });
+
+  /**
+   * A menu entry is a fraction of the pot, not an amount in big blinds. Reading
+   * it back through the bb ratio alone is only correct while the live pot
+   * equals the solved one — which is what the ±10% SPR band enforces today and
+   * what any widening of that band would break.
+   */
+  it("scales sizes by the pot ratio, not by bb, when the pot differs", () => {
+    const s2Pot = 20; // S2 is solved at a 20bb starting pot
+    // Bet(132) is a third of S2's 400-chip pot.
+    const exact = toBotChoice("Bet(132)", 1, BB_CHIPS, CHIPS_PER_BB, 1);
+    assert.equal(exact.sizeChips, 13); // 6.6bb = a third of 20bb
+
+    // The same node, reached in a 24bb pot: a third of it is 7.92bb = 16 chips.
+    const scaled = toBotChoice("Bet(132)", 1, BB_CHIPS, CHIPS_PER_BB, s2Pot / 24);
+    assert.equal(scaled.sizeChips, 16);
+
+    // And a shallower pot pulls it the other way.
+    const smaller = toBotChoice("Bet(132)", 1, BB_CHIPS, CHIPS_PER_BB, s2Pot / 18);
+    assert.equal(smaller.sizeChips, 12); // a third of 18bb = 5.94bb
+
+    // A missing or nonsensical scale must not zero the size.
+    assert.equal(toBotChoice("Bet(132)", 1, BB_CHIPS, CHIPS_PER_BB, 0).sizeChips, 13);
+    assert.equal(toBotChoice("Bet(132)", 1, BB_CHIPS, CHIPS_PER_BB, NaN).sizeChips, 13);
+  });
+
+  it("maps a real bet onto the menu by pot fraction on the way in", () => {
+    const request = srpRequest({
+      round: 1,
+      boardCards: cards("KhQh4h"),
+      actionHistory: [
+        { round: 0, type: "raise", token: "sb", amount: 5 },
+        { round: 0, type: "call", token: "bb", amount: 5 },
+        // A third of a 24bb pot is 7.92bb = 15.84 game chips.
+        { round: 1, type: "bet", token: "bb", amount: 15.84 },
+      ],
+    });
+    // Unscaled this is 158 solver chips — between the 132 and 264 menu entries
+    // and no longer obviously the third-pot bet it actually was.
+    assert.deepEqual(buildPostflopHistory(request, CHIPS_PER_BB), [
+      { action: "Bet(158)" },
+    ]);
+    assert.deepEqual(buildPostflopHistory(request, CHIPS_PER_BB, 20 / 24), [
+      { action: "Bet(132)" },
+    ]);
   });
 });
 
@@ -790,7 +866,7 @@ describe("gto-library SPR rejection is attributed", () => {
   const RANKS = "__23456789TJQKA";
   const card = (c: string) => ({ num: RANKS.indexOf(c[0]), suit: c[1] });
 
-  function srp(openBb: number, stackBb: number) {
+  function srp(openBb: number, stackBb: number, options: { forHumanAdvice?: boolean } = {}) {
     const chips = openBb * 20;
     const stack = stackBb * 20;
     const players: any = {
@@ -808,28 +884,39 @@ describe("gto-library SPR rejection is attributed", () => {
         ],
         heroPositionLabel: "BB", style: "standard",
       } as any,
-      METAS
+      METAS,
+      options
     );
   }
 
-  it("blames the betting line when the stack is right but the open is not", () => {
-    // 100bb behind, but 3bb open makes a 6bb pot against the solved 5bb.
-    const decision = srp(3.0, 100);
-    assert.isFalse(decision.ok);
-    if (!decision.ok) assert.equal(decision.reason, "pot-off-solved-line");
-  });
-
-  it("still accepts the sizes the solve actually covers", () => {
-    [2.3, 2.5, 2.75].forEach((open) => {
+  it("serves every open size the measured S1 band covers, 3bb included", () => {
+    // A 3bb open makes a 6bb pot: SPR 16.2 against the solved 19.5, 0.83× —
+    // measured at ≤0.07% of the pot in EV loss, so it is served, not refused.
+    // 4bb (pot 8bb, 0.62×) is the widest open still inside the band.
+    [2.3, 2.5, 2.75, 3.0, 4.0].forEach((open) => {
       const decision = srp(open, 100);
       assert.isTrue(decision.ok, `${open}bb open should be served: ${JSON.stringify(decision)}`);
+      if (decision.ok) assert.closeTo(decision.potScale, 5 / (2 * open), 1e-9);
     });
   });
 
+  it("blames the betting line when the pot alone breaks the band", () => {
+    // 100bb behind but a 5bb open: the pot is 10bb, twice the solved one, and
+    // 5bb is past what counts as an open at all.
+    const decision = srp(5.0, 100);
+    assert.isFalse(decision.ok);
+    if (!decision.ok) assert.equal(decision.reason, "preflop-line-unsupported");
+  });
+
   it("blames drift when the stack itself has run away", () => {
-    // A 2.5bb open keeps the pot right; the stack is what moved.
+    // A 2.5bb open keeps the pot right; the stack is what moved. 200bb behind
+    // is 2× the solved SPR — outside the band for a bot, and outside the
+    // depth band for a human, each with its own label.
     const decision = srp(2.5, 200);
     assert.isFalse(decision.ok);
-    if (!decision.ok) assert.equal(decision.reason, "stack-out-of-tolerance");
+    if (!decision.ok) assert.equal(decision.reason, "spr-out-of-tolerance");
+    const advice = srp(2.5, 200, { forHumanAdvice: true });
+    assert.isFalse(advice.ok);
+    if (!advice.ok) assert.equal(advice.reason, "stack-out-of-tolerance");
   });
 });

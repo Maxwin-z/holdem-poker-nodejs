@@ -165,6 +165,11 @@ export function decidePostflop(sit: PostflopSituation): PostflopDecision {
 
   let decision: PostflopDecision;
   let trust: AdviceTrust = "heuristic";
+  // True when the heads-up net path produced the decision, whatever guard
+  // inside it may have rewritten the action. The soundness call floor is
+  // skipped for this path (see soundness.ts); it stays on for the ranged
+  // heuristic paths.
+  let fromNet = false;
   if (sit.activeVillainCount === 1) {
     const netDecision = decidePostflopNet(
       sit,
@@ -175,6 +180,7 @@ export function decidePostflop(sit: PostflopSituation): PostflopDecision {
     );
     if (netDecision) {
       decision = netDecision;
+      fromNet = true;
       // decidePostflopNet labels each of its exits; "model" only when the
       // net's own argmax survived every guard.
       trust = netDecision.trust || "model";
@@ -199,7 +205,7 @@ export function decidePostflop(sit: PostflopSituation): PostflopDecision {
 
   // Soundness gate: veto punts on every path.
   const beforeGate = decision.action;
-  decision = applySoundnessGate(decision, sit, equityVsRandom);
+  decision = applySoundnessGate(decision, sit, equityVsRandom, fromNet);
   // The gate decides from range equity, so it owns the label when it fires.
   if (decision.action !== beforeGate) trust = "heuristic";
 
@@ -317,7 +323,17 @@ function decidePostflopNet(
     eqRange = r.range;
     eqRangeDetails = r.details;
     const potOdds = sit.toCall / (sit.pot + sit.toCall);
-    if (eqR < potOdds + 0.02) {
+    // The floor is OFF by default since 2026-09-01. Measured against solver EV
+    // tables on 25 heads-up turn nodes (docs/GTO_RESEARCH_2026-09.md §3.8), the
+    // hand-written continuing range it prices against understates hero's
+    // equity by 17 points, so the floor folded ten hands for every three the
+    // solver folds and cost 0.9% of the pot per decision together with the
+    // soundness call floor. `GTO_ANTIPUNT_MARGIN=<number>` re-enables it with
+    // that margin over pot odds (the old behaviour was 0.02); read at call
+    // time so an evaluation run can flip it without a rebuild.
+    const mode = process.env.GTO_ANTIPUNT_MARGIN;
+    const margin = mode === undefined || mode === "" || mode === "off" ? -Infinity : Number(mode);
+    if (eqR < potOdds + margin) {
       return {
         action: "fold",
         confidence: 1 - eqR,
@@ -783,7 +799,8 @@ export function isDangerousFlushBoard(
 function applySoundnessGate(
   decision: PostflopDecision,
   sit: PostflopSituation,
-  equityVsRandom: number
+  equityVsRandom: number,
+  fromNet = false
 ): PostflopDecision {
   if (!["call", "allin", "bet", "raise"].includes(decision.action)) {
     return decision;
@@ -822,6 +839,7 @@ function applySoundnessGate(
     commit,
     effStackBB: sit.effectiveStackBB,
     eqVsRange,
+    modelDecision: fromNet,
   });
   if (result.override && (result.action === "fold" || result.action === "check")) {
     const safe = result.action;

@@ -18,6 +18,8 @@ export interface SoundnessInput {
   commit: number;
   effStackBB: number;
   eqVsRange: number;
+  /** The action came from the heads-up distilled-net path (even if a guard inside it rewrote the action). */
+  modelDecision?: boolean;
 }
 
 export interface SoundnessResult {
@@ -36,7 +38,15 @@ export function evaluateSoundness(i: SoundnessInput): SoundnessResult {
   // RULE 1 — PRICE / COMMITMENT FLOOR ON CALLS.
   // Never call when equity vs the betting range can't beat the price. The
   // required margin grows with how much of the stack we're putting in.
-  if (i.action === "call" && i.facingBet) {
+  // Skipped for the distilled net's own heads-up calls since 2026-09-01: the
+  // net was fitted to solver labels, and this floor — priced against a
+  // continuing range that understates hero's equity by 17 points — turned its
+  // correct calls into folds (docs/GTO_RESEARCH_2026-09.md §3.6, §3.8). It
+  // still guards every heuristic path. `GTO_SOUNDNESS_CALL=on` forces it back
+  // on everywhere, `off` disables it everywhere, for measurement runs.
+  const env = process.env.GTO_SOUNDNESS_CALL;
+  const callFloor = env === "on" ? true : env === "off" ? false : !i.modelDecision;
+  if (i.action === "call" && i.facingBet && callFloor) {
     const margin = 0.01 + 0.06 * clamp01(i.commit);
     if (i.eqVsRange < 0.6 && i.eqVsRange < i.potOdds + margin) {
       return {

@@ -1,0 +1,13 @@
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== cash (stacks carry over) 200 hands | SPR band ±0.1 stack band ±0.15 ===
+  hands 200  decisions 1565  postflop 272  served 0  (all 0.0% / postflop 0.0%)
+  misses: preflop=1293  preflop-line-unsupported=81  stack-out-of-tolerance=77  river-not-in-library=44  not-two-players=29  pot-off-solved-line=21  spr-out-of-tolerance=20
+  final stacks(bb) 206 / 40 / 369 / 95 / 333 / 58
+FOLD: not action Coverage
+
+=== drill (reset each hand) 200 hands | SPR band ±0.1 stack band ±0.15 ===
+  hands 200  decisions 2868  postflop 363  served 53  (all 1.8% / postflop 14.6%)
+  misses: preflop=2505  preflop-line-unsupported=144  pot-off-solved-line=58  not-two-players=54  river-not-in-library=53
+  failures: hand-out-of-range=1
+  final stacks(bb) 100 / 100 / 100 / 100 / 100 / 100

@@ -19,10 +19,41 @@ import { solverChipsToGameChips } from "./cards";
 // client instead. Type imports are erased at compile time, so this is free.
 import type { LibraryQueryResponse, ScenarioMeta } from "./client";
 import type { LibraryClient } from "./library-client";
-import { matchScenario, ScenarioId, ScenarioMatch } from "./scenario";
+import { matchScenario, MatchOptions, ScenarioId, ScenarioMatch } from "./scenario";
 import { getLibraryTelemetry } from "./telemetry";
 
 const SCENARIOS: ScenarioId[] = ["S1", "S2", "S3"];
+
+/**
+ * One console line per decision saying whether the library served it and why.
+ *
+ * The counters in `telemetry.ts` answer "how often" but nobody reads them
+ * during a hand, and every miss looks identical from the outside: the card
+ * just says 简化规则. `matchScenario` already builds the numbers that explain
+ * a rejection (observed pot/stack/SPR against the solved ones) and then throws
+ * them away — this prints them at the moment the decision is made.
+ *
+ * Off unless `GTO_LIBRARY_DEBUG=1`: production serves ~1.8 QPS at a hundred
+ * tables and this would be a line per decision. Read at call time, not module
+ * load, so a test can flip it.
+ */
+function debug(event: string, fields: Record<string, unknown>) {
+  if (process.env.GTO_LIBRARY_DEBUG !== "1") return;
+  const body = Object.entries(fields)
+    .filter(([, value]) => value !== undefined && value !== "")
+    .map(([key, value]) => `${key}=${value}`)
+    .join(" ");
+  console.log(`[gto-library] ${event} ${body}`);
+}
+
+/** Who is asking, for the debug line. Never includes hole cards. */
+function who(request: BotStrategyRequest): Record<string, unknown> {
+  return {
+    seat: request.heroPositionLabel,
+    street: ["preflop", "flop", "turn", "river"][request.round] || request.round,
+    seats: request.sortedUsers.length,
+  };
+}
 
 /**
  * Serves bot decisions from the precomputed V1 library when the live state is
@@ -137,7 +168,9 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
    * existed. Returns null on any miss, which leaves the caller on the heuristic.
    */
   async adviceFor(request: BotStrategyRequest): Promise<PostflopAdvice | null> {
-    const solved = await this.lookup(request);
+    // A human seat keeps the big-blind depth band (see `STACK_TOLERANCE` in
+    // scenario.ts); a bot decision is gated on SPR alone.
+    const solved = await this.lookup(request, { forHumanAdvice: true });
     if (!solved) return null;
     const advice = buildLibraryAdvice(
       request,
@@ -183,7 +216,13 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
         player: raw.player,
         actions: raw.actions,
         actionLabels: raw.actions.map((label) => {
-          const choice = toBotChoice(label, 0, request.bbChips, chipsPerBb);
+          const choice = toBotChoice(
+            label,
+            0,
+            request.bbChips,
+            chipsPerBb,
+            match.potScale
+          );
           return {
             action: choice.action as PostflopAction,
             label,
@@ -205,7 +244,10 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
    * Gate, query, and validate — everything the two entry points share. A null
    * return means the spot is not served; the reason has already been counted.
    */
-  private async lookup(request: BotStrategyRequest): Promise<LibraryLookup | null> {
+  private async lookup(
+    request: BotStrategyRequest,
+    options: MatchOptions = {}
+  ): Promise<LibraryLookup | null> {
     const telemetry = getLibraryTelemetry();
 
     const metas = await this.loadMetas();
@@ -215,12 +257,14 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
       // like a silent fallback to the heuristic engine. It is the difference
       // between a broken deployment and a working one, so it has to be named.
       telemetry.recordQueryFailure("library-unreachable");
+      debug("unreachable", { ...who(request), client: this.client.status });
       return null;
     }
 
-    const match = matchScenario(request, metas);
+    const match = matchScenario(request, metas, options);
     if (!match.ok) {
       telemetry.recordMiss(match.reason);
+      debug("miss", { ...who(request), reason: match.reason, detail: match.detail });
       return null;
     }
 
@@ -233,6 +277,12 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
 
     if (!response.ok || !response.actions || !response.freqs) {
       telemetry.recordQueryFailure(response.error || "unknown");
+      debug("query-failed", {
+        ...who(request),
+        scenario: match.scenario,
+        flop: match.flop,
+        error: response.error || "unknown",
+      });
       return null;
     }
 
@@ -262,7 +312,13 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
 
     const meta = metas[match.scenario];
     const choices = response.actions.map((label, index) =>
-      toBotChoice(label, response.freqs![index], request.bbChips, meta.chips_per_bb)
+      toBotChoice(
+        label,
+        response.freqs![index],
+        request.bbChips,
+        meta.chips_per_bb,
+        match.potScale
+      )
     );
 
     telemetry.recordHit(match.scenario);
@@ -279,6 +335,19 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
     }
     telemetry.observedPots.push(match.observed.potBb);
     telemetry.observedStacks.push(match.observed.effectiveStackBb);
+    debug("hit", {
+      ...who(request),
+      scenario: match.scenario,
+      flop: `${match.flop}${response.canon_flop ? `→${response.canon_flop}` : ""}`,
+      node: response.node,
+      player: response.player,
+      face: response.exact_face ? "exact" : "cluster-rep",
+      borrowed: match.borrowed ? (match.lineBorrowed ? "line" : "position") : undefined,
+      spr: match.observed.spr.toFixed(2),
+      actions: response.actions.join("/"),
+      freqs: response.freqs.map((f) => `${Math.round(f * 100)}%`).join("/"),
+      latencyMs: response.latency_ms,
+    });
 
     return {
       match,
@@ -412,11 +481,13 @@ export function toBotChoice(
   label: string,
   probability: number,
   bbChips: number,
-  chipsPerBb: number
+  chipsPerBb: number,
+  /** `ScenarioMatch.potScale`; 1 when the live pot is the solved one. */
+  potScale = 1
 ): BotStrategyChoice {
   const amount = label.match(/\((\d+)\)/);
   const sizeChips = amount
-    ? solverChipsToGameChips(Number(amount[1]), bbChips, chipsPerBb)
+    ? solverChipsToGameChips(Number(amount[1]), bbChips, chipsPerBb, potScale)
     : undefined;
 
   let action: BotAction;

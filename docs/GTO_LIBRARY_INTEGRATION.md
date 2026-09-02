@@ -13,11 +13,29 @@ npm run watch-server
 启动日志会打印 `[gto-library] bots now query the V1 library at ...`。盘没插时打印一行警告，
 机器人继续用原引擎，服务不受影响。
 
-三个环境变量：
+### 盘没插的时候：查线上库
+
+盘不在手边（或者根本不在这台机器上）时，node api 可以查线上那台跑着 `serve.py`
+的服务 —— 和生产查的是同一个库，所以本地看到的命中/未命中与线上一致。把两个变量
+写进 `.dev.vars`（已 gitignore，`wrangler dev` 本来就读它，`dev.sh` 现在也会 source）：
+
+```bash
+cp .dev.vars.example .dev.vars   # 然后填 GTO_LIBRARY_SECRET
+./dev.sh
+```
+
+启动日志变成 `[gto-library] volume not mounted at ...; falling back to HTTP` +
+`[gto-library] GTO bots now query https://...`。**优先级是盘 > HTTP**：盘挂着时
+这两个变量被忽略，走本地边车（无网络、无限流）。
+
+环境变量：
 
 | 变量 | 默认 | 用途 |
 |---|---|---|
 | `GTO_LIBRARY_DIR` | `/Volumes/mxSSD/gto-library/v1` | 库路径 |
+| `GTO_LIBRARY_URL` | 无 | 盘没挂时改查这个 HTTP 服务 |
+| `GTO_LIBRARY_SECRET` | 无 | HTTP 请求签名密钥（与线上 Cloudflare secret 同一个） |
+| `GTO_QUERY_TIMEOUT_MS` | `3000` | 单次查询超时，两种传输都用 |
 | `GTO_PIPELINE_SCRIPTS` | `~/workspace/gto-trainer/pipeline/scripts` | 复用 `bot.py` 读取器 |
 | `GTO_LIBRARY_ENABLED` | `1` | 设 `0` 强制走原引擎 |
 | `GTO_ALLOW_POSITIONAL_BORROW` | `1`（默认开） | 设 `0` 关掉非两人桌的同形底池借用 |
@@ -70,8 +88,17 @@ S2 是 `Bet(132)`、S3 是 `Bet(290)`。按百分比理解在 S2/S3 上会全错
 
 - 桌上**恰好两个座位**（真单挑）
 - 翻牌或转牌（河牌不在库内）
-- 翻前线是 S1/S2/S3 之一（开池 2–3bb、3bet 8–12bb、4bet 18–26bb）
-- 翻牌时底池与有效筹码在剧本配置的 ±20% / ±15% 内
+- 翻前线是 S1/S2/S3 之一（开池 2–4bb、3bet 8–12bb、4bet 18–26bb）
+- 翻牌时的 **SPR** 落在剧本解算值的带宽内：S1 为 **[0.55×, 1.25×]**，S2 为
+  **[0.7×, 1.25×]**，S3 仍是 ±10%（2026-09-01 实测，见 `docs/GTO_RESEARCH_2026-09.md`
+  §3.4–3.5：S1 区间内用错 SPR 的 EV 损失 ≤0.07% 底池、均在求解噪声内；S2 在 0.55×
+  已超 0.5%；S3 面对下注在任何偏离下都有节点超标）。于是 3bb 开池、4bb 开池、带一个
+  弃牌者死钱的底池都从 S1 服务，尺寸按底池比例缩放
+- 后手 bb 深度 ±15% 的检查**只保留在给真人的建议路径**（`adviceFor`）——它守的是
+  「树里的翻前范围就是走到翻牌的范围」这个假设，机器人只用一张 100bb 翻前表所以任何
+  深度都成立，真人座位不成立。机器人决策只看 SPR 带
+
+测量用开关：`GTO_SPR_TOLERANCE=0.45`（对称覆盖所有剧本）、`GTO_STACK_TOLERANCE=0.5`。
 
 判据是**角色**不是座位。每棵树把下注角色绑在位置上：
 
