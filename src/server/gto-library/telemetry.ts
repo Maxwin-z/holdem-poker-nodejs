@@ -29,6 +29,8 @@ export class LibraryTelemetry
   /** River decisions where hero's hand was outside the reach range and was added at epsilon weight. */
   riverEpsilonHands = 0;
   riverSolveMs: number[] = [];
+  /** Flop/turn advice for a human whose hand was outside the range, served with the closest in-range hand's strategy. */
+  substituteHands = 0;
   translatedActions = 0;
   playerMismatches = 0;
   latenciesMs: number[] = [];
@@ -78,6 +80,7 @@ export class LibraryTelemetry
     this.riverResolvedHits = 0;
     this.riverEpsilonHands = 0;
     this.riverSolveMs = [];
+    this.substituteHands = 0;
     this.translatedActions = 0;
     this.playerMismatches = 0;
     this.latenciesMs = [];

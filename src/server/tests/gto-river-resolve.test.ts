@@ -271,6 +271,48 @@ describe("river re-solve through the provider", () => {
     assert.equal(getLibraryTelemetry().missesByReason["river-not-in-library"], 1);
   });
 
+  it("stands in the closest in-range hand for a human's out-of-range flop hand", async () => {
+    resetLibraryTelemetry();
+    // A library that knows two hands on the flop: the strategy grid says which
+    // classes reach the node, `query` answers only for hands in range.
+    const queried: string[] = [];
+    const client: LibraryClient = {
+      ...stubClient(),
+      async query(req): Promise<LibraryQueryResponse> {
+        queried.push(req.hand);
+        if (req.hand === "7d2h") return { ok: false, error: "7d2h 不在 OOP 的到达范围里" };
+        return { ok: true, actions: ["Check", "Bet(33)", "Bet(75)"], freqs: [0.7, 0.2, 0.1], player: "OOP", node: 0, canon_flop: "KcQc4c", exact_face: true };
+      },
+      async strategy() {
+        // Reaching classes on K Q 4: 22 (nothing), K5s (top pair), 76s (nothing, but a draw-less air hand).
+        return { player: "OOP", actions: ["Check", "Bet(33)", "Bet(75)"], cells: [
+          { hand: "22", combos: 6, weight: 6, freqs: [1, 0, 0] },
+          { hand: "K5s", combos: 3, weight: 3, freqs: [0.5, 0.3, 0.2] },
+          { hand: "76s", combos: 4, weight: 4, freqs: [0.9, 0.1, 0] },
+        ] };
+      },
+    };
+    const provider = new LibraryStrategyProvider(client, undefined, false, null);
+    const flop: BotStrategyRequest = { ...riverRequest("bb", "7d2h"), round: 1, boardCards: cards("KhQh4h"), actionHistory: [
+      { round: 0, type: "raise", token: "sb", amount: 50 },
+      { round: 0, type: "call", token: "bb", amount: 50 },
+    ] } as BotStrategyRequest;
+    flop.players.sb.totalBets = 50;
+    flop.players.bb.totalBets = 50;
+    // A bot with the same hand is simply not served.
+    const bot = await provider.decide(flop);
+    assert.notInclude(bot!.source, "gto-library");
+    // A human gets the closest in-range hand's strategy: 7d2h is seven-high on
+    // KhQh4h (high card), so 22 (a pair) and K5s (top pair) are further away
+    // than 76s (also high card).
+    const advice = await provider.adviceFor(flop);
+    assert.ok(advice, "no advice");
+    assert.equal(advice!.trust, "solved-approx");
+    assert.match(queried[queried.length - 1], /^[76][cdhs][76][cdhs]$/);
+    assert.isTrue(advice!.notes.some((n) => n.includes("牌力最接近")));
+    assert.equal(getLibraryTelemetry().substituteHands, 1);
+  });
+
   it("converts river labels through toBotChoice without pot scaling", () => {
     const bet = toBotChoice("Bet(124)", 0.4, 20, 20, 1);
     assert.equal(bet.action, "bet");

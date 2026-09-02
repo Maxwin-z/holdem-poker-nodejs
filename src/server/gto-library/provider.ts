@@ -13,7 +13,9 @@ import type {
   BotStrategyRequest,
   BotStrategyResult,
 } from "../bot/types";
-import { permuteCardString, solverChipsToGameChips } from "./cards";
+import { cardToId } from "../../gto/postflop/cards";
+import { evaluateHand } from "../../gto/postflop/hand-eval";
+import { cardToString, permuteCardString, solverChipsToGameChips } from "./cards";
 // Type-only: importing `client` for its value would drag `child_process` into
 // the Cloudflare Worker bundle, where the provider has to run against the HTTP
 // client instead. Type imports are erased at compile time, so this is free.
@@ -283,12 +285,40 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
       return this.resolveRiver(request, match, match.river, metas[match.scenario], options);
     }
 
-    const response = await this.client.query({
+    let response = await this.client.query({
       flop: match.flop,
       scenario: match.scenario,
       hand: match.hand,
       history: match.history,
     });
+
+    // A human holding a hand the solved range never reaches (a bot cannot:
+    // it plays the same chart). On the flop and turn the library has nothing
+    // for that combo, so the advice borrows the strategy of the closest hand
+    // that *is* in range — same made hand where possible, nearest strength
+    // otherwise — and says so. The river path solves the hand itself instead.
+    let substituteHand: string | undefined;
+    if (
+      options.forHumanAdvice &&
+      !response.ok &&
+      /不在.*到达范围/.test(response.error || "") &&
+      this.client.strategy
+    ) {
+      const substitute = await this.substituteHand(request, match);
+      if (substitute) {
+        const retry = await this.client.query({
+          flop: match.flop,
+          scenario: match.scenario,
+          hand: substitute,
+          history: match.history,
+        });
+        if (retry.ok && retry.actions && retry.freqs) {
+          response = retry;
+          substituteHand = substitute;
+          telemetry.substituteHands += 1;
+        }
+      }
+    }
 
     if (!response.ok || !response.actions || !response.freqs) {
       telemetry.recordQueryFailure(response.error || "unknown");
@@ -365,10 +395,60 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
     });
 
     return {
-      match,
+      match: substituteHand ? { ...match, substituteHand } : match,
       response: { ...response, actions: response.actions, freqs: response.freqs },
       choices,
     };
+  }
+
+  /**
+   * The in-range hand whose made hand on this board is closest to hero's
+   * (same category first, then nearest strength), rendered in real suits for
+   * a library query. Null when the range grid is unavailable or empty.
+   */
+  private async substituteHand(request: BotStrategyRequest, match: ScenarioMatch): Promise<string | null> {
+    try {
+      const grid = await this.client.strategy!(match.flop, match.scenario, match.history);
+      if (!grid || grid.player !== match.expectedPlayer || !grid.cells.length) return null;
+      const board = request.boardCards.slice(0, match.river ? 5 : request.round >= 2 ? 4 : 3);
+      const boardIds = board.map(cardToId);
+      const hero = request.players[request.actingToken].hands.slice(0, 2);
+      const heroRank = evaluateHand([...hero.map(cardToId), ...boardIds]);
+      const heroCategory = Math.floor(heroRank / 1_000_000);
+      const blocked = new Set(boardIds);
+      const RANKS = "23456789TJQKA";
+      const SUITS = ["c", "d", "h", "s"];
+      let best: { hand: string; score: number } | null = null;
+      for (const cell of grid.cells) {
+        if (!(cell.weight > 0) || cell.combos <= 0) continue;
+        const r1 = RANKS.indexOf(cell.hand[0]);
+        const r2 = RANKS.indexOf(cell.hand[1]);
+        if (r1 < 0 || r2 < 0) continue;
+        const pairs: Array<[number, number]> = [];
+        if (r1 === r2) {
+          for (let a = 0; a < 4; a++) for (let b = a + 1; b < 4; b++) pairs.push([r1 * 4 + a, r1 * 4 + b]);
+        } else if (cell.hand[2] === "s") {
+          for (let s = 0; s < 4; s++) pairs.push([r1 * 4 + s, r2 * 4 + s]);
+        } else {
+          for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) if (a !== b) pairs.push([r1 * 4 + a, r2 * 4 + b]);
+        }
+        for (const [c1, c2] of pairs) {
+          if (blocked.has(c1) || blocked.has(c2)) continue;
+          const rank = evaluateHand([c1, c2, ...boardIds]);
+          const category = Math.floor(rank / 1_000_000);
+          // Same made hand beats a nearer number in another category: a pair
+          // and a flush draw may sit close in rank and play nothing alike.
+          const score = Math.abs(rank - heroRank) + (category === heroCategory ? 0 : 5_000_000);
+          if (!best || score < best.score) {
+            const toCard = (id: number) => cardToString({ num: (id >> 2) + 2, suit: SUITS[id & 3] } as never);
+            best = { hand: toCard(c1) + toCard(c2), score };
+          }
+        }
+      }
+      return best ? best.hand : null;
+    } catch (e) {
+      return null;
+    }
   }
 
   /**
@@ -466,7 +546,7 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
 }
 
 interface LibraryLookup {
-  match: ScenarioMatch & { riverResolved?: boolean; riverEpsilonHand?: boolean };
+  match: ScenarioMatch & { riverResolved?: boolean; riverEpsilonHand?: boolean; substituteHand?: string };
   /** Narrowed: `lookup` only returns once the strategy arrays are present. */
   response: LibraryQueryResponse & { actions: string[]; freqs: number[] };
   choices: BotStrategyChoice[];
@@ -504,6 +584,9 @@ function buildLibraryAdvice(
     lineBorrowed?: boolean;
     riverResolved?: boolean;
     riverEpsilonHand?: boolean;
+    /** The in-range hand whose strategy stands in for hero's out-of-range one. */
+    substituteHand?: string;
+    hand?: string;
   },
   response: { actions?: string[]; freqs?: number[]; canon_flop?: string; exact_face?: boolean },
   choices: BotStrategyChoice[]
@@ -553,17 +636,21 @@ function buildLibraryAdvice(
     // 借用来的解不能标成 "solved"。位置与底池类型对得上，但范围是别的局面的，
     // 把它呈现成精确解正是这个项目一路在躲的那类错误。范围外手牌的河牌建议
     // 是对均衡的最优回应，同样不是均衡本身。
-    trust: match.borrowed || match.riverEpsilonHand ? "solved-approx" : "solved",
+    trust: match.borrowed || match.riverEpsilonHand || match.substituteHand ? "solved-approx" : "solved",
     notes: [
       match.riverResolved
         ? `河牌实时重解（剧本 ${match.scenario} 的转牌到达范围 + 真实底池/后手，可利用度 ≤ 0.5% 底池）`
         : `预计算解 ${match.scenario}（${match.flop} → 同构类 ${response.canon_flop}）`,
+      ...(match.substituteHand ? [`手牌 ${match.hand} 不在该剧本的到达范围内，采用牌力最接近的范围内手牌 ${match.substituteHand} 的策略`] : []),
       `求解器频率：${sizeBreakdown}`,
       ...scaffold.notes,
     ],
     limitations: [
       ...(match.riverEpsilonHand
         ? ["这手牌不在该剧本的翻前到达范围内：建议是对对手均衡策略的最优回应，不是均衡本身，不适用 0.5% 底池的验收"]
+        : []),
+      ...(match.substituteHand
+        ? ["这手牌不在该剧本的翻前到达范围内：建议借用牌力最接近的范围内手牌的策略，是近似，不适用 0.5% 底池的验收"]
         : []),
       // Two different approximations can be live at once — a squeeze pot at a
       // six-max table is both — and they cost different things, so review has

@@ -10,6 +10,7 @@ import { addBot, createRoom, createUser, roomMap, startGame, userMap } from "/Us
 import type { Game } from "/Users/maxwin/workspace/holdem-poker-nodejs/src/server/service/Room";
 import { HttpLibraryClient } from "/Users/maxwin/workspace/holdem-poker-nodejs/src/server/gto-library/http-client";
 import { LibraryStrategyProvider } from "/Users/maxwin/workspace/holdem-poker-nodejs/src/server/gto-library/provider";
+import { WasmRiverResolver } from "/Users/maxwin/workspace/holdem-poker-nodejs/src/server/gto-library/river-resolver";
 import { setBotStrategyProvider } from "/Users/maxwin/workspace/holdem-poker-nodejs/src/server/bot/strategy-registry";
 import { getLibraryTelemetry, resetLibraryTelemetry } from "/Users/maxwin/workspace/holdem-poker-nodejs/src/server/gto-library/telemetry";
 
@@ -26,7 +27,7 @@ function silenceTable() {
 }
 function compressTimers() {
   const original = global.setTimeout;
-  (global as any).setTimeout = (fn: any, d?: number, ...a: any[]) => original(fn, Math.max(0, Math.floor((d || 0) * 0.002)), ...a);
+  (global as any).setTimeout = (fn: any, d?: number, ...a: any[]) => original(fn, Math.max(0, Math.floor((d || 0) * Number(process.env.TIMER_SCALE || 0.05))), ...a);
   return () => { (global as any).setTimeout = original; };
 }
 
@@ -75,6 +76,7 @@ function report(label: string, c: Coverage) {
   const pct = (n: number, d: number) => (d ? `${((n / d) * 100).toFixed(1)}%` : "-");
   console.log(`\n=== ${label} | SPR band ±${process.env.GTO_SPR_TOLERANCE || "0.1"} stack band ±${process.env.GTO_STACK_TOLERANCE || "0.15"} ===`);
   console.log(`  hands ${c.hands}  decisions ${c.decisions}  postflop ${c.postflopDecisions}  served ${c.hits}  (all ${pct(c.hits, c.decisions)} / postflop ${pct(c.hits, c.postflopDecisions)})`);
+  console.log(`  river resolved ${getLibraryTelemetry().riverResolvedHits}, epsilon hands ${getLibraryTelemetry().riverEpsilonHands}, river solve p50 ${getLibraryTelemetry().riverSolveMs.length ? [...getLibraryTelemetry().riverSolveMs].sort((a,b)=>a-b)[Math.floor(getLibraryTelemetry().riverSolveMs.length/2)] : "-"}ms max ${Math.max(0, ...getLibraryTelemetry().riverSolveMs)}ms`);
   console.log("  misses: " + Object.entries(c.misses).sort((a, b) => b[1] - a[1]).map(([r, n]) => `${r}=${n}`).join("  "));
   const f = Object.entries(c.failures).sort((a, b) => b[1] - a[1]);
   if (f.length) console.log("  failures: " + f.map(([r, n]) => `${r}=${n}`).join("  "));
@@ -85,7 +87,7 @@ async function main() {
   (process.env as Record<string, string>).NODE_ENV = "test";
   const client = new HttpLibraryClient(process.env.GTO_LIBRARY_URL!, process.env.GTO_LIBRARY_SECRET!);
   if ((await client.meta("S1")) === null) { console.error("library unreachable"); process.exit(1); }
-  setBotStrategyProvider(new LibraryStrategyProvider(client));
+  setBotStrategyProvider(new LibraryStrategyProvider(client, undefined, undefined, process.env.GTO_RIVER_RESOLVE === "0" ? null : new WasmRiverResolver()));
   if (MODE === "cash" || MODE === "both") report(`cash (stacks carry over) ${HANDS} hands`, await run(false));
   if (MODE === "drill" || MODE === "both") report(`drill (reset each hand) ${HANDS} hands`, await run(true));
   process.exit(0);
