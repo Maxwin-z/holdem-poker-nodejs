@@ -1,0 +1,1044 @@
+{
+ "source": "hu-preflop.py fixed point, round 2, 20 flops, damping 0.5",
+ "sizes": {
+  "open": 2.5,
+  "3bet": 10.0,
+  "4bet": 22.0,
+  "jam": 100.0
+ },
+ "charts": {
+  "SB-RFI": {
+   "AA": "raise",
+   "KK": "raise",
+   "QQ": "raise",
+   "JJ": "raise",
+   "TT": "raise",
+   "99": "raise",
+   "88": "raise",
+   "77": "raise",
+   "66": "raise",
+   "55": "raise",
+   "44": "raise",
+   "33": "raise",
+   "22": "raise",
+   "AKs": "raise",
+   "AKo": "raise",
+   "AQs": "raise",
+   "AQo": "raise",
+   "AJs": "raise",
+   "AJo": "raise",
+   "ATs": "raise",
+   "ATo": "raise",
+   "A9s": "raise",
+   "A9o": "raise",
+   "A8s": "raise",
+   "A8o": "raise",
+   "A7s": "raise",
+   "A7o": "raise",
+   "A6s": "raise",
+   "A6o": "raise",
+   "A5s": "raise",
+   "A5o": "raise",
+   "A4s": "raise",
+   "A4o": "raise",
+   "A3s": "raise",
+   "A3o": "raise",
+   "A2s": "raise",
+   "A2o": "raise",
+   "KQs": "raise",
+   "KQo": "raise",
+   "KJs": "raise",
+   "KJo": "raise",
+   "KTs": "raise",
+   "KTo": "raise",
+   "K9s": "raise",
+   "K9o": "raise",
+   "K8s": "raise",
+   "K8o": "raise",
+   "K7s": "raise",
+   "K7o": "raise",
+   "K6s": "raise",
+   "K6o": "raise",
+   "K5s": "raise",
+   "K5o": "raise",
+   "K4s": "raise",
+   "K4o": "raise",
+   "K3s": "raise",
+   "K3o": {
+    "weight": 87.5,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "K2s": "raise",
+   "K2o": {
+    "weight": 87.5,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "QJs": "raise",
+   "QJo": "raise",
+   "QTs": "raise",
+   "QTo": "raise",
+   "Q9s": "raise",
+   "Q9o": "raise",
+   "Q8s": "raise",
+   "Q8o": "raise",
+   "Q7s": "raise",
+   "Q7o": "raise",
+   "Q6s": "raise",
+   "Q6o": "raise",
+   "Q5s": "raise",
+   "Q5o": {
+    "weight": 87.5,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "Q4s": "raise",
+   "Q4o": {
+    "weight": 87.5,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "Q3s": "raise",
+   "Q3o": {
+    "weight": 87.5,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "Q2s": "raise",
+   "Q2o": {
+    "weight": 87.4,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "JTs": "raise",
+   "JTo": "raise",
+   "J9s": "raise",
+   "J9o": "raise",
+   "J8s": "raise",
+   "J8o": "raise",
+   "J7s": "raise",
+   "J7o": "raise",
+   "J6s": "raise",
+   "J6o": {
+    "weight": 87.5,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "J5s": "raise",
+   "J5o": {
+    "weight": 87.5,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "J4s": "raise",
+   "J4o": {
+    "weight": 87.5,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "J3s": "raise",
+   "J3o": {
+    "weight": 87.5,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "J2s": "raise",
+   "J2o": {
+    "weight": 87.5,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "T9s": "raise",
+   "T9o": "raise",
+   "T8s": "raise",
+   "T8o": "raise",
+   "T7s": "raise",
+   "T7o": "raise",
+   "T6s": "raise",
+   "T6o": {
+    "weight": 87.5,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "T5s": "raise",
+   "T5o": {
+    "weight": 87.5,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "T4s": "raise",
+   "T4o": {
+    "weight": 87.5,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "T3s": "raise",
+   "T3o": {
+    "weight": 87.5,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "T2s": "raise",
+   "T2o": {
+    "weight": 61.8,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "98s": "raise",
+   "98o": "raise",
+   "97s": "raise",
+   "97o": "raise",
+   "96s": "raise",
+   "96o": {
+    "weight": 87.5,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "95s": "raise",
+   "95o": {
+    "weight": 87.5,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "94s": "raise",
+   "94o": {
+    "weight": 85.5,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "93s": "raise",
+   "93o": {
+    "weight": 2.4,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "92s": "raise",
+   "87s": "raise",
+   "87o": "raise",
+   "86s": "raise",
+   "86o": "raise",
+   "85s": "raise",
+   "85o": {
+    "weight": 87.5,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "84s": "raise",
+   "84o": {
+    "weight": 66.4,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "83s": "raise",
+   "82s": "raise",
+   "76s": "raise",
+   "76o": "raise",
+   "75s": "raise",
+   "75o": {
+    "weight": 74.9,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "74s": "raise",
+   "73s": "raise",
+   "72s": "raise",
+   "65s": "raise",
+   "65o": "raise",
+   "64s": "raise",
+   "63s": "raise",
+   "62s": "raise",
+   "54s": "raise",
+   "54o": "raise",
+   "53s": "raise",
+   "52s": "raise",
+   "43s": "raise",
+   "42s": "raise",
+   "32s": "raise"
+  },
+  "BB-vs-open-SB": {
+   "AA": "raise",
+   "KK": "raise",
+   "QQ": "raise",
+   "JJ": "raise",
+   "TT": "raise",
+   "99": "raise",
+   "88": "call",
+   "77": "call",
+   "66": "call",
+   "55": "call",
+   "44": "call",
+   "33": "call",
+   "22": "call",
+   "AKs": "raise",
+   "AKo": "raise",
+   "AQs": "raise",
+   "AQo": "raise",
+   "AJs": "raise",
+   "AJo": {
+    "weight": 100.0,
+    "actions": {
+     "call": 12.5,
+     "raise": 87.5
+    }
+   },
+   "ATs": "raise",
+   "ATo": {
+    "weight": 100.0,
+    "actions": {
+     "call": 12.5,
+     "raise": 87.5
+    }
+   },
+   "A9s": {
+    "weight": 100.0,
+    "actions": {
+     "call": 12.6,
+     "raise": 87.4
+    }
+   },
+   "A9o": {
+    "weight": 100.0,
+    "actions": {
+     "call": 12.6,
+     "raise": 87.4
+    }
+   },
+   "A8s": {
+    "weight": 100.0,
+    "actions": {
+     "call": 12.8,
+     "raise": 87.2
+    }
+   },
+   "A8o": {
+    "weight": 100.0,
+    "actions": {
+     "call": 12.6,
+     "raise": 87.4
+    }
+   },
+   "A7s": "call",
+   "A7o": "call",
+   "A6s": "call",
+   "A6o": "call",
+   "A5s": "raise",
+   "A5o": "call",
+   "A4s": "raise",
+   "A4o": "call",
+   "A3s": "raise",
+   "A3o": "call",
+   "A2s": "call",
+   "A2o": "call",
+   "KQs": "raise",
+   "KQo": {
+    "weight": 100.0,
+    "actions": {
+     "call": 27.1,
+     "raise": 72.9
+    }
+   },
+   "KJs": "raise",
+   "KJo": "call",
+   "KTs": "call",
+   "KTo": {
+    "weight": 100.0,
+    "actions": {
+     "call": 83.0,
+     "raise": 17.0
+    }
+   },
+   "K9s": "call",
+   "K9o": {
+    "weight": 100.0,
+    "actions": {
+     "call": 16.0,
+     "raise": 84.0
+    }
+   },
+   "K8s": "call",
+   "K8o": "call",
+   "K7s": "call",
+   "K7o": "call",
+   "K6s": "call",
+   "K6o": "call",
+   "K5s": "call",
+   "K5o": "call",
+   "K4s": "call",
+   "K4o": {
+    "weight": 87.5,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "K3s": "call",
+   "K3o": {
+    "weight": 87.5,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "K2s": "call",
+   "K2o": {
+    "weight": 87.5,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "QJs": "raise",
+   "QJo": "call",
+   "QTs": "call",
+   "QTo": {
+    "weight": 100.0,
+    "actions": {
+     "call": 86.7,
+     "raise": 13.3
+    }
+   },
+   "Q9s": {
+    "weight": 100.0,
+    "actions": {
+     "call": 31.7,
+     "raise": 68.3
+    }
+   },
+   "Q9o": {
+    "weight": 100.0,
+    "actions": {
+     "call": 87.4,
+     "raise": 12.6
+    }
+   },
+   "Q8s": "call",
+   "Q8o": {
+    "weight": 100.0,
+    "actions": {
+     "call": 83.1,
+     "raise": 16.9
+    }
+   },
+   "Q7s": "call",
+   "Q7o": "call",
+   "Q6s": "call",
+   "Q6o": {
+    "weight": 68.1,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "Q5s": "call",
+   "Q5o": {
+    "weight": 37.5,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "Q4s": "call",
+   "Q4o": {
+    "weight": 87.5,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "Q3s": "call",
+   "Q3o": {
+    "weight": 87.5,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "Q2s": "call",
+   "Q2o": {
+    "weight": 62.3,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "JTs": "raise",
+   "JTo": "call",
+   "J9s": "call",
+   "J9o": "call",
+   "J8s": "call",
+   "J8o": "call",
+   "J7s": "call",
+   "J7o": "call",
+   "J6s": "call",
+   "J6o": {
+    "weight": 87.5,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "J5s": "call",
+   "J5o": {
+    "weight": 87.5,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "J4s": "call",
+   "J3s": "call",
+   "J2s": "call",
+   "T9s": "raise",
+   "T9o": "call",
+   "T8s": {
+    "weight": 100.0,
+    "actions": {
+     "call": 12.8,
+     "raise": 87.2
+    }
+   },
+   "T8o": {
+    "weight": 100.0,
+    "actions": {
+     "call": 12.6,
+     "raise": 87.4
+    }
+   },
+   "T7s": "call",
+   "T7o": "call",
+   "T6s": "call",
+   "T6o": {
+    "weight": 11.2,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "T5s": "call",
+   "T4s": "call",
+   "T3s": "call",
+   "T2s": {
+    "weight": 95.4,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "98s": "call",
+   "98o": "call",
+   "97s": "call",
+   "97o": "call",
+   "96s": "call",
+   "95s": "call",
+   "94s": "call",
+   "93s": "call",
+   "92s": "call",
+   "87s": "call",
+   "87o": "call",
+   "86s": "call",
+   "85s": "call",
+   "84s": "call",
+   "83s": "call",
+   "82s": "call",
+   "76s": "raise",
+   "76o": "call",
+   "75s": "call",
+   "74s": "call",
+   "73s": "call",
+   "72s": "call",
+   "65s": "raise",
+   "64s": "call",
+   "63s": "call",
+   "62s": {
+    "weight": 12.5,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "54s": "raise",
+   "53s": "call",
+   "52s": "call",
+   "43s": "call",
+   "42s": "call",
+   "32s": "call"
+  },
+  "SB-vs-3bet-BB": {
+   "AA": "raise",
+   "KK": "raise",
+   "QQ": "raise",
+   "JJ": {
+    "weight": 100.0,
+    "actions": {
+     "call": 67.9,
+     "raise": 32.1
+    }
+   },
+   "TT": {
+    "weight": 100.0,
+    "actions": {
+     "call": 97.2,
+     "raise": 2.8
+    }
+   },
+   "99": "call",
+   "88": "call",
+   "77": "call",
+   "66": "call",
+   "55": "call",
+   "44": "call",
+   "33": "call",
+   "22": "call",
+   "AKs": "raise",
+   "AKo": {
+    "weight": 100.0,
+    "actions": {
+     "call": 2.3,
+     "raise": 97.7
+    }
+   },
+   "AQs": {
+    "weight": 100.0,
+    "actions": {
+     "call": 87.2,
+     "raise": 12.8
+    }
+   },
+   "AQo": "call",
+   "AJs": "call",
+   "AJo": "call",
+   "ATs": "call",
+   "ATo": "call",
+   "A9s": "call",
+   "A9o": {
+    "weight": 74.9,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "A8s": "call",
+   "A8o": {
+    "weight": 37.4,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "A7s": "call",
+   "A7o": {
+    "weight": 87.3,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "A6s": "call",
+   "A6o": {
+    "weight": 64.8,
+    "actions": {
+     "call": 96.8,
+     "raise": 3.2
+    }
+   },
+   "A5s": {
+    "weight": 100.0,
+    "actions": {
+     "call": 87.5,
+     "raise": 12.5
+    }
+   },
+   "A5o": {
+    "weight": 83.6,
+    "actions": {
+     "call": 31.6,
+     "raise": 68.4
+    }
+   },
+   "A4s": {
+    "weight": 100.0,
+    "actions": {
+     "call": 87.5,
+     "raise": 12.5
+    }
+   },
+   "A4o": {
+    "weight": 87.5,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "A3s": {
+    "weight": 100.0,
+    "actions": {
+     "call": 87.5,
+     "raise": 12.5
+    }
+   },
+   "A3o": {
+    "weight": 87.4,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "A2s": "call",
+   "A2o": {
+    "weight": 23.3,
+    "actions": {
+     "call": 33.9,
+     "raise": 66.1
+    }
+   },
+   "KQs": "call",
+   "KQo": {
+    "weight": 96.9,
+    "actions": {
+     "call": 78.1,
+     "raise": 21.9
+    }
+   },
+   "KJs": "call",
+   "KJo": "call",
+   "KTs": "call",
+   "KTo": {
+    "weight": 18.8,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "K9s": {
+    "weight": 87.6,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "K9o": {
+    "weight": 12.5,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "K8s": "call",
+   "K7s": "call",
+   "K7o": {
+    "weight": 7.9,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "K6s": "call",
+   "K6o": {
+    "weight": 19.4,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "K5s": "call",
+   "K4s": {
+    "weight": 87.5,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "K3s": {
+    "weight": 87.2,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "K3o": {
+    "weight": 10.1,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "K2s": {
+    "weight": 76.9,
+    "actions": {
+     "call": 9.8,
+     "raise": 90.2
+    }
+   },
+   "QJs": "call",
+   "QJo": {
+    "weight": 62.6,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "QTs": {
+    "weight": 87.4,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "QTo": {
+    "weight": 12.5,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "Q9s": {
+    "weight": 17.6,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "Q8s": {
+    "weight": 12.5,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "Q4s": {
+    "weight": 11.7,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "Q2s": {
+    "weight": 7.7,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "JTs": "call",
+   "J9s": "call",
+   "J8s": "call",
+   "J7s": {
+    "weight": 11.0,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "J7o": {
+    "weight": 3.0,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "J6s": {
+    "weight": 5.8,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "J4s": {
+    "weight": 2.6,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "T9s": "call",
+   "T8s": {
+    "weight": 12.5,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "T7s": "call",
+   "98s": {
+    "weight": 12.5,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "97s": {
+    "weight": 87.6,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "93o": {
+    "weight": 3.9,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "87s": "call",
+   "76s": "call",
+   "75s": {
+    "weight": 49.5,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "65s": "call",
+   "54s": "call",
+   "53s": {
+    "weight": 83.7,
+    "actions": {
+     "raise": 100.0
+    }
+   },
+   "43s": {
+    "weight": 85.4,
+    "actions": {
+     "raise": 100.0
+    }
+   }
+  },
+  "BB-vs-4bet-SB": {
+   "AA": "allin",
+   "KK": "allin",
+   "QQ": "allin",
+   "JJ": {
+    "weight": 100.0,
+    "actions": {
+     "call": 42.2,
+     "allin": 57.8
+    }
+   },
+   "TT": {
+    "weight": 87.0,
+    "actions": {
+     "allin": 100.0
+    }
+   },
+   "99": {
+    "weight": 87.3,
+    "actions": {
+     "allin": 100.0
+    }
+   },
+   "AKs": "allin",
+   "AKo": "allin",
+   "AQs": {
+    "weight": 99.9,
+    "actions": {
+     "call": 17.7,
+     "allin": 82.3
+    }
+   },
+   "AQo": {
+    "weight": 60.4,
+    "actions": {
+     "call": 76.2,
+     "allin": 23.8
+    }
+   },
+   "AJs": {
+    "weight": 87.4,
+    "actions": {
+     "call": 3.4,
+     "allin": 96.6
+    }
+   },
+   "AJo": {
+    "weight": 70.5,
+    "actions": {
+     "call": 96.6,
+     "allin": 3.4
+    }
+   },
+   "ATs": {
+    "weight": 87.3,
+    "actions": {
+     "call": 21.2,
+     "allin": 78.8
+    }
+   },
+   "A9s": {
+    "weight": 11.8,
+    "actions": {
+     "allin": 100.0
+    }
+   },
+   "A8s": {
+    "weight": 86.0,
+    "actions": {
+     "allin": 100.0
+    }
+   },
+   "A5s": {
+    "weight": 87.4,
+    "actions": {
+     "allin": 100.0
+    }
+   },
+   "A4s": {
+    "weight": 87.3,
+    "actions": {
+     "allin": 100.0
+    }
+   },
+   "A3s": {
+    "weight": 77.0,
+    "actions": {
+     "call": 85.3,
+     "allin": 14.7
+    }
+   },
+   "KQs": {
+    "weight": 30.4,
+    "actions": {
+     "call": 7.2,
+     "allin": 92.8
+    }
+   },
+   "Q9o": {
+    "weight": 2.4,
+    "actions": {
+     "allin": 100.0
+    }
+   },
+   "T9s": {
+    "weight": 2.3,
+    "actions": {
+     "allin": 100.0
+    }
+   },
+   "76s": {
+    "weight": 83.1,
+    "actions": {
+     "allin": 100.0
+    }
+   }
+  },
+  "SB-vs-5bet-BB": {
+   "AA": "call",
+   "KK": "call",
+   "QQ": "call",
+   "JJ": {
+    "weight": 87.5,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "TT": {
+    "weight": 87.5,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "AKs": "call",
+   "AKo": "call",
+   "AQs": {
+    "weight": 87.5,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "A4s": {
+    "weight": 68.4,
+    "actions": {
+     "call": 100.0
+    }
+   },
+   "A3s": {
+    "weight": 61.7,
+    "actions": {
+     "call": 100.0
+    }
+   }
+  }
+ }
+}

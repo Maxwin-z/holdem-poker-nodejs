@@ -15,7 +15,7 @@
 | 1.3 浏览器路径 | ⏸ 未做 | 服务端已 <300ms 且轻量；客户端 wasm 需要一个取到达范围的 API + Worker，列为后续 |
 | 1.4 Worker 打包 | ⏸ 未做 | `wrangler deploy --dry-run` 通过（Worker 不含 wasm，河牌回落）；打包 wasm 进 Worker 是独立任务 |
 | 2 重蒸馏 | 🟡 流水线跑通，试点未达标 | `scripts/gto-distill/`；留出面 EV 损失 1.04%（7 个训练面），等全库数据 |
-| 3.0 翻前表重算 | ⏸ 云端 | 手册 §1 |
+| 3.0 翻前表重算 | 🟡 单挑 100bb 已算出 | 不动点法（研究文档 §7.5）：两台云机 3 轮，开池 86.5%、BB 3-bet 16.3%、弃 30.5%，都在公开求解区间；`docs/gto-research-data/hu-preflop/hu100-charts.json`（桌上图表格式）和 `hu100-scenarios.json`（S1H/S2H/S3H 重解范围）已导出；六人桌表仍待算 |
 | 3.1 新树 | 📐 设计完成 | `docs/CLOUD_RUNBOOK_2026-09.md` + `docs/cloud/scenarios-6max.json`；流水线 `--scenario-file` 已实现并冒烟 |
 | 3.2 接回产品 | ⏸ 等树 | 手册 §5 |
 

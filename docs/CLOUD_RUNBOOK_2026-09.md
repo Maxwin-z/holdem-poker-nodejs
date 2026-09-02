@@ -23,9 +23,21 @@
 **两条线的范围还没有来源**：S4 的跛入范围（表里没有跛入）和 S3P 的 BTN 跟 4-bet 范围（表里没有）。
 它们等 3.0（重算翻前表）之后再生成，或者按 LIBRARY_V1 §7 的不动点法迭代。
 
-## 1. 先做 3.0：重算翻前表（可选但建议，1 台机 2–3 天）
+## 1. 先做 3.0：重算翻前表
 
-现网翻前表是 GreenCharts2024 转抄，许可来源未查，而且 LIBRARY_V1 §7 实证它有 11 个手牌类型该跛入却弃牌。
+**单挑 100bb 已经用自己的求解器算出来了**（研究文档 §7.5，`scripts/gto-research/hu-preflop.py`，两台 32 核云机每轮约 50 分钟）。
+产物 `docs/gto-research-data/hu-preflop/hu100-scenarios.json` 就是流水线的剧本文件：S1H / S2H / S3H 三条线、
+带混合频率的到达范围、与现库相同的菜单。重解命令与 §3 相同，把 `scenarios-6max.json` 换成它、剧本 id 换成 S1H：
+
+```bash
+SCENARIO_FILE=$PWD/hu100-scenarios.json SHARD_TOTAL=14 SHARD_BASE=0 OUT=/data/out bash scripts/cloud-run.sh . S1H
+```
+
+解完后 S1/S2/S3 的范围和机器人的单挑翻前打法一致，机器人翻后不再落回模型（`hu100-charts.json` 是桌上图表格式，
+换表是产品决定）。要更准的范围：`hu-preflop.py --flops 40 --rounds 4`，两台机器约 4 小时。
+
+**六人桌表**仍待算。现网翻前表是 GreenCharts2024 转抄，许可来源未查，而且 LIBRARY_V1 §7 实证它有 11 个手牌类型该跛入却弃牌。
+六人桌位置多、树大，不动点法要每个位置对每个位置各解三棵树，先用下面的 MCCFR 出初版更省：
 
 ```bash
 git clone https://github.com/exinori/DCFR-SOLVER && cd DCFR-SOLVER && cargo build --release

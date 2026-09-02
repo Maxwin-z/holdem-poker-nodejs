@@ -209,19 +209,44 @@ def sample_flops(n, seed):
 
 
 # ---------------------------------------------------------------- solving
-def solve_tree(scen_file, tid, flop, out_dir, target, log):
+def solve_tree(scen_file, tid, flop, out_dir, target, log, threads=None):
     out = out_dir / f"{flop}_{tid}.json"
     if out.exists():
         return out
     cmd = [str(BIN), "solve", "--scenario-file", str(scen_file), "--flop", flop, "--scenario", tid,
            "--out", str(out_dir), "--target-pct", str(target), "--compression", "on", "--force"]
+    env = dict(os.environ)
+    if threads:
+        env["RAYON_NUM_THREADS"] = str(threads)
     t0 = time.time()
     with open(log, "a") as lf:
-        r = subprocess.run(cmd, cwd=PIPELINE, stdout=lf, stderr=subprocess.STDOUT)
+        r = subprocess.run(cmd, cwd=PIPELINE, stdout=lf, stderr=subprocess.STDOUT, env=env)
     if r.returncode != 0 or not out.exists():
         raise RuntimeError(f"solve failed: {tid} {flop} (see {log})")
     print(f"    {tid} {flop} {time.time() - t0:.0f}s", flush=True)
     return out
+
+
+def solve_all(scen, flops, sdir, target, log, jobs=1, threads=None, reverse=False):
+    """按 (翻牌, 树) 逐个求解；jobs>1 时并行，每个求解用 threads 个线程（云机多核用）。
+
+    reverse=True 让第二台机器从任务表尾部往前解；两台机器的 solve 目录由外部脚本
+    互相同步，已存在的文件直接跳过，于是两台在中间会合，各解一半。
+    """
+    tasks = [(f, tid) for f in flops for tid in TREES]
+    if reverse:
+        tasks.reverse()
+    paths = {tid: {} for tid in TREES}
+    if jobs <= 1:
+        for f, tid in tasks:
+            paths[tid][f] = solve_tree(scen, tid, f, sdir, target, log, threads)
+    else:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=jobs) as pool:
+            futs = {pool.submit(solve_tree, scen, tid, f, sdir, target, log, threads): (f, tid) for f, tid in tasks}
+            for fut, (f, tid) in futs.items():
+                paths[tid][f] = fut.result()
+    return {tid: [paths[tid][f] for f in flops] for tid in TREES}
 
 
 def tree_evs(json_path):
@@ -365,28 +390,42 @@ def inner_equilibrium(evs, eq, W, ranges, iters=3000):
         full = (Mx * EQx).sum(1) / Mx.sum(1)
         return np.where(tot > 1e-9, (w * EQx).sum(1) / np.maximum(tot, 1e-12), full)
 
-    class Terminal:
-        """E(h) = a + b·eq(h | 对手当前范围) + r(h)，r 在解算范围上把模型钉到求解值。"""
+    class Tree:
+        """一棵树两边共用的入口模型，守恒：E_ip(e) + E_oop(1−e) = 底池 对任意 e 成立。
 
-        def __init__(self, ev_dict, Mx, EQx, opp_reach0):
-            self.E0 = arr(ev_dict)
-            self.Mx, self.EQx = Mx, EQx
-            eq0 = eq_vs(Mx, EQx, opp_reach0)
-            self.b, self.a = np.polyfit(eq0, self.E0, 1, w=np.sqrt(NC))
-            self.r = self.E0 - (self.a + self.b * eq0)
+        E_ip(h) = a + b·eq_ip(h) + r_ip(h)，E_oop(v) = (pot − b − a) + b·eq_oop(v) + r_oop(v)。
+        a、b 只用**真正在范围里**的手牌拟合（按到达权重加权）；残差也按到达权重打折：
+        范围外手牌的求解 EV 是对一个没防备它的对手的最优回应，系统性偏高（4-bet 池里
+        高 12bb），不能当均衡值用，所以它们只拿模型值，进入范围后残差再逐渐生效。
+        两边各自单独拟合会让杂牌对杂牌时两边 EV 之和超过底池，翻前就人人都想进池。
+        """
 
-        def __call__(self, opp_reach):
-            return self.a + self.b * eq_vs(self.Mx, self.EQx, opp_reach) + self.r
+        def __init__(self, pot, ev_oop, ev_ip, oop_reach, ip_reach):
+            self.pot = pot
+            Ei, Eo = arr(ev_ip), arr(ev_oop)
+            e_ip0, e_oop0 = eq_vs(M, EQ, oop_reach), eq_vs(MT, EQB, ip_reach)
+            w_ip, w_oop = NC * np.minimum(1.0, ip_reach), NC * np.minimum(1.0, oop_reach)
+            rows = np.vstack([np.column_stack([np.ones(n), e_ip0]), np.column_stack([-np.ones(n), e_oop0 - 1.0])])
+            y = np.concatenate([Ei, Eo - pot])
+            w = np.sqrt(np.concatenate([w_ip, w_oop]))
+            (self.a, self.b), *_ = np.linalg.lstsq(rows * w[:, None], y * w, rcond=None)
+            self.ao = pot - self.b - self.a
+            self.r_ip = (Ei - (self.a + self.b * e_ip0)) * np.minimum(1.0, ip_reach)
+            self.r_oop = (Eo - (self.ao + self.b * e_oop0)) * np.minimum(1.0, oop_reach)
 
-    r1o, r1i = (arr(x) for x in ranges["T1"])
-    r2o, r2i = (arr(x) for x in ranges["T2"])
-    r3o, r3i = (arr(x) for x in ranges["T3"])
-    T1i, T1o = Terminal(evs["T1"][1], M, EQ, r1o), Terminal(evs["T1"][0], MT, EQB, r1i)
-    T2i, T2o = Terminal(evs["T2"][1], M, EQ, r2o), Terminal(evs["T2"][0], MT, EQB, r2i)
-    T3i, T3o = Terminal(evs["T3"][1], M, EQ, r3o), Terminal(evs["T3"][0], MT, EQB, r3i)
-    fit_note = {k: (round(float(t.a), 3), round(float(t.b), 3), round(float(np.sqrt((t.r ** 2 * NC).sum() / NC.sum())), 3))
-                for k, t in (("T1 ip", T1i), ("T1 oop", T1o), ("T2 ip", T2i), ("T2 oop", T2o), ("T3 ip", T3i), ("T3 oop", T3o))}
-    print("  terminal fit (a, b per unit equity, residual rms bb): " + ", ".join(f"{k} {v}" for k, v in fit_note.items()))
+        def ip(self, opp_reach):
+            return self.a + self.b * eq_vs(M, EQ, opp_reach) + self.r_ip
+
+        def oop(self, opp_reach):
+            return self.ao + self.b * eq_vs(MT, EQB, opp_reach) + self.r_oop
+
+    trees = {}
+    for tid, pot in (("T1", 5.0), ("T2", 20.0), ("T3", 44.0)):
+        oop_reach, ip_reach = (arr(x) for x in ranges[tid])
+        trees[tid] = Tree(pot, evs[tid][0], evs[tid][1], oop_reach, ip_reach)
+    T1, T2, T3 = trees["T1"], trees["T2"], trees["T3"]
+    print("  terminal fit (a_ip, a_oop, slope per unit equity): " + ", ".join(
+        f"{tid} ({t.a:.2f}, {t.ao:.2f}, {t.b:.1f})" for tid, t in trees.items()))
 
     def uniform(k):
         return np.full((n, k), 1.0 / k)
@@ -404,9 +443,9 @@ def inner_equilibrium(evs, eq, W, ranges, iters=3000):
 
     for t in range(1, iters + 1):
         # 翻后入口 EV 随当前对手范围更新
-        E1i, E1o = T1i(B[:, 1]), T1o(A[:, 1])
-        E2i, E2o = T2i(B[:, 2]), T2o(A[:, 1] * C[:, 1])
-        E3i, E3o = T3i(B[:, 2] * D[:, 1]), T3o(A[:, 1] * C[:, 2])
+        E1i, E1o = T1.ip(B[:, 1]), T1.oop(A[:, 1])
+        E2i, E2o = T2.ip(B[:, 2]), T2.oop(A[:, 1] * C[:, 1])
+        E3i, E3o = T3.ip(B[:, 2] * D[:, 1]), T3.oop(A[:, 1] * C[:, 2])
         # ---- SB：矩阵行 h，列 v ----
         P5 = E[:, 1, None] * SD + E[:, 0, None] * (-FOUR)
         P4 = D[None, :, 0] * THREE + D[None, :, 1] * (E3i[:, None] - FOUR) + D[None, :, 2] * P5
@@ -467,15 +506,31 @@ def blend(strategy, target, damping):
     return new, moved
 
 
+def reach_of(strategy, node, h):
+    """英雄拿 h 到达该节点的概率（只含自己的先前动作；对手的动作是条件）。"""
+    A, B, C = strategy["sb_open"], strategy["bb_vs_open"], strategy["sb_vs_3bet"]
+    if node == "sb_vs_3bet":
+        return A[h].get("raise", 0.0)
+    if node == "sb_vs_jam":
+        return A[h].get("raise", 0.0) * C[h].get("4bet", 0.0)
+    if node == "bb_vs_4bet":
+        return B[h].get("3bet", 0.0)
+    return 1.0
+
+
 def summarize(strategy, values=None):
+    """每个节点的动作占比：按到达该节点的手牌加权（没到达的手牌的策略无意义）。"""
     lines = []
     for node, actions in NODES.items():
         tot = {a: 0.0 for a in actions}
+        mass = 0.0
         for h in CLASSES:
+            w = NCOMB[h] * reach_of(strategy, node, h)
+            mass += w
             for a, p in strategy[node][h].items():
-                tot[a] += p * NCOMB[h]
-        parts = "  ".join(f"{a} {100 * tot[a] / 1326:5.1f}%" for a in actions)
-        lines.append(f"  {node:12s} {parts}")
+                tot[a] += p * w
+        parts = "  ".join(f"{a} {100 * tot[a] / max(mass, 1e-9):5.1f}%" for a in actions)
+        lines.append(f"  {node:12s} {parts}   (到达 {100 * mass / 1326:.1f}% 手牌)")
     return "\n".join(lines)
 
 
@@ -484,9 +539,9 @@ def chart(strategy, node, action, threshold=0.5):
 
 
 def run(args):
-    out = Path(args.out)
+    out = Path(args.out).resolve()        # 求解器在流水线目录里运行，路径必须是绝对的
     out.mkdir(parents=True, exist_ok=True)
-    eq_path = Path(args.equity)
+    eq_path = Path(args.equity).resolve()
     eqd = json.loads(eq_path.read_text())
     eq_idx = {c: k for k, c in enumerate(eqd["classes"])}
     eq = [[eqd["equity"][eq_idx[h]][eq_idx[v]] for v in CLASSES] for h in CLASSES]
@@ -517,10 +572,7 @@ def run(args):
         write_scenarios(scen, strategy)
         sdir = out / "solve" / f"r{k}"
         sdir.mkdir(parents=True, exist_ok=True)
-        paths = {tid: [] for tid in TREES}
-        for f in flops:                      # 翻牌在外层：先解完的面三棵树都齐，方便中途抽查
-            for tid in TREES:
-                paths[tid].append(solve_tree(scen, tid, f, sdir, args.target, log))
+        paths = solve_all(scen, flops, sdir, args.target, log, args.jobs, args.threads, args.reverse)
         evs = {tid: average_evs(paths[tid]) for tid in TREES}
         equilibrium = inner_equilibrium(evs, eq, W, reach_ranges(strategy), iters=args.iters)
         new, moved = blend(strategy, equilibrium, args.damping)
@@ -541,20 +593,86 @@ def run(args):
             break
 
 
-def report(path):
+def report(path, key="strategy"):
     d = json.loads(Path(path).read_text())
-    s = d["strategy"]
+    s = d[key]
     print(f"round {d['round']}  flops {len(d['flops'])}  moved " + ", ".join(f"{n} {100 * m:.1f}%" for n, m in d["moved"].items()))
     print(summarize(s))
     for node, actions in NODES.items():
         for a in actions:
             if a == "fold":
                 continue
-            hs = chart(s, node, a)
-            mixed = [h for h in CLASSES if 0.2 <= s[node][h].get(a, 0) < 0.5]
+            reached = [h for h in CLASSES if reach_of(s, node, h) >= 0.2]
+            hs = [h for h in reached if s[node][h].get(a, 0) >= 0.5]
+            mixed = [f"{h}:{s[node][h].get(a, 0):.0%}" for h in reached if 0.15 <= s[node][h].get(a, 0) < 0.5]
             print(f"\n[{node} · {a}] ({len(hs)} 类 ≥50%): {' '.join(hs)}")
             if mixed:
-                print(f"   混合 20–50%: {' '.join(mixed)}")
+                print(f"   混合 15–50%: {' '.join(mixed)}")
+
+
+APP_KEYS = {
+    # 翻前节点 → 桌上图表的键（单挑 BTN 按 SB 表查）与动作名映射
+    "sb_open": ("SB-RFI", {"raise": "raise"}),
+    "bb_vs_open": ("BB-vs-open-SB", {"call": "call", "3bet": "raise"}),
+    "sb_vs_3bet": ("SB-vs-3bet-BB", {"call": "call", "4bet": "raise"}),
+    "bb_vs_4bet": ("BB-vs-4bet-SB", {"call": "call", "jam": "allin"}),
+    "sb_vs_jam": ("SB-vs-5bet-BB", {"call": "call"}),
+}
+
+
+def export(path, out_dir):
+    """导出：(1) 桌上图表格式（每手牌动作或加权格）；(2) S1/S2/S3 重解用的到达范围（求解器写法）。"""
+    d = json.loads(Path(path).read_text())
+    s = d["strategy"]
+    out_dir = Path(out_dir)
+    charts = {}
+    for node, (key, amap) in APP_KEYS.items():
+        cell = {}
+        for h in CLASSES:
+            if reach_of(s, node, h) < 0.02:
+                continue                      # 到不了这个节点的手牌不写进表
+            acts = {amap[a]: round(100 * p, 1) for a, p in s[node][h].items() if a in amap and p >= 0.02}
+            fold = round(100 * s[node][h].get("fold", 0.0), 1)
+            if not acts:
+                continue
+            if len(acts) == 1 and fold < 2:
+                cell[h] = next(iter(acts))
+            else:
+                total = sum(acts.values())
+                cell[h] = {"weight": round(min(100.0, total), 1), "actions": {a: round(100 * p / total, 1) for a, p in acts.items()}}
+        charts[key] = cell
+    ranges = reach_ranges(s)
+    solver = {}
+    for tid, (pot, eff, *_rest) in TREES.items():
+        oop, ip = ranges[tid]
+        fmt = lambda r: ", ".join(f"{c}:{w:.3f}" if w < 0.999 else c for c, w in r.items() if w >= 0.005)
+        solver[tid] = {"pot_bb": pot, "eff_bb": eff, "oop_range": fmt(oop), "ip_range": fmt(ip),
+                       "oop_combos": round(sum(w * NCOMB[c] for c, w in oop.items()), 1),
+                       "ip_combos": round(sum(w * NCOMB[c] for c, w in ip.items()), 1)}
+    (out_dir / "hu100-charts.json").write_text(json.dumps({
+        "source": f"hu-preflop.py fixed point, round {d['round']}, {len(d['flops'])} flops, damping {d['damping']}",
+        "sizes": {"open": OPEN, "3bet": THREE, "4bet": FOUR, "jam": JAM},
+        "charts": charts}, ensure_ascii=False, indent=1))
+    (out_dir / "hu100-solver-ranges.json").write_text(json.dumps({
+        "source": f"hu-preflop.py fixed point, round {d['round']}", "chips_per_bb": 20, "trees": solver}, ensure_ascii=False, indent=1))
+    # 云端重解 S1/S2/S3 用的剧本文件（gto-trainer 流水线 --scenario-file 格式，菜单与现库一致）
+    menus = {
+        "T1": ("S1H", "单加注池（单挑，不动点范围）", "SB open 2.5x, BB call", ["33%, 75%", "2.5x"], ["75%, 125%", "2.5x"], ["75%, 150%", "2.5x"]),
+        "T2": ("S2H", "3-bet 池（单挑，不动点范围）", "SB open 2.5x, BB 3-bet 10bb, SB call", ["33%, 66%", "2.5x"], ["66%", "2.5x"], ["66%", "2.5x"]),
+        "T3": ("S3H", "4-bet 池（单挑，不动点范围）", "SB open 2.5x, BB 3-bet 10bb, SB 4-bet 22bb, BB call", ["33%, 66%", "2.5x"], ["66%", "2.5x"], ["66%", "2.5x"]),
+    }
+    scen = []
+    for tid, (sid, desc, line, fs, ts, rs) in menus.items():
+        t = solver[tid]
+        scen.append({"id": sid, "description": desc, "preflop_line": line, "pot_bb": t["pot_bb"], "eff_bb": t["eff_bb"],
+                     "oop_range": t["oop_range"], "ip_range": t["ip_range"], "flop_sizes": fs, "turn_sizes": ts, "river_sizes": rs})
+    (out_dir / "hu100-scenarios.json").write_text(json.dumps({
+        "generated": time.strftime("%Y-%m-%d"), "source": f"hu-preflop.py fixed point, round {d['round']}, {len(d['flops'])} flops",
+        "note": "S1H/S2H/S3H 用不动点法算出的单挑 100bb 翻前到达范围重解 S1/S2/S3；带权重的类别表示混合频率",
+        "scenarios": scen}, ensure_ascii=False, indent=1))
+    print(f"wrote {out_dir / 'hu100-charts.json'}, {out_dir / 'hu100-solver-ranges.json'} and {out_dir / 'hu100-scenarios.json'}")
+    for tid, t in solver.items():
+        print(f"  {tid}: OOP {t['oop_combos']} combos, IP {t['ip_combos']} combos")
 
 
 if __name__ == "__main__":
@@ -567,12 +685,18 @@ if __name__ == "__main__":
     ap.add_argument("--target", type=float, default=1.0, help="每面可利用度目标（% 底池）")
     ap.add_argument("--damping", type=float, default=0.5)
     ap.add_argument("--iters", type=int, default=3000, help="翻前小博弈 CFR+ 迭代数")
+    ap.add_argument("--jobs", type=int, default=1, help="并行求解数（每个约 9GB 内存）")
+    ap.add_argument("--threads", type=int, default=None, help="每个求解的线程数（RAYON_NUM_THREADS）")
+    ap.add_argument("--reverse", action="store_true", help="从任务表尾部往前解（第二台机器用，配合目录同步）")
     ap.add_argument("--stop", type=float, default=0.02)
     ap.add_argument("--report")
+    ap.add_argument("--export", help="把某轮结果导出成图表和求解范围：round-N.json 路径")
     ap.add_argument("--inner-only", help="只用某轮已解好的翻后 EV 跑翻前均衡（调试）：round-N.json 路径")
     a = ap.parse_args()
     if a.report:
         report(a.report)
+    elif a.export:
+        export(a.export, Path(a.export).parent)
     elif a.inner_only:
         sdir = Path(a.inner_only)
         evs = {tid: average_evs(sorted(sdir.glob(f"*_{tid}.json"))) for tid in TREES}
@@ -584,8 +708,9 @@ if __name__ == "__main__":
         base = json.loads(prev.read_text())["strategy"] if prev.exists() else initial_strategy()
         equilibrium = inner_equilibrium(evs, eq, pair_weights(), reach_ranges(base), iters=a.iters)
         print(f"inner equilibrium in {time.time() - t0:.1f}s\n{summarize(equilibrium)}")
-        for node, action in (("sb_open", "raise"), ("bb_vs_open", "3bet"), ("bb_vs_open", "call"), ("sb_vs_3bet", "4bet"), ("sb_vs_3bet", "call"), ("bb_vs_4bet", "jam"), ("bb_vs_4bet", "call")):
-            hs = [f"{h}:{equilibrium[node][h].get(action, 0):.2f}" for h in CLASSES if equilibrium[node][h].get(action, 0) >= 0.2]
+        for node, action in (("sb_open", "raise"), ("bb_vs_open", "3bet"), ("bb_vs_open", "call"), ("sb_vs_3bet", "4bet"), ("sb_vs_3bet", "call"), ("bb_vs_4bet", "jam"), ("bb_vs_4bet", "call"), ("sb_vs_jam", "call")):
+            hs = [f"{h}:{equilibrium[node][h].get(action, 0):.2f}" for h in CLASSES
+                  if equilibrium[node][h].get(action, 0) >= 0.2 and reach_of(equilibrium, node, h) >= 0.2]
             print(f"  [{node} {action}] {len(hs)}: {' '.join(hs)}")
     else:
         run(a)
