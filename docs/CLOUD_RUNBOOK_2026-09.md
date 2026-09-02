@@ -61,16 +61,20 @@ cargo build --release           # 国内机房走镜像：MIRROR=cn，见 cloud-
 # 2) 把剧本文件放进去（本仓库 docs/cloud/scenarios-6max.json），确认 ranges 解析
 ./target/release/gto-pipeline scenarios --scenario-file scenarios-6max.json
 
-# 3) 冒烟：一个面一条线，看耗时/内存/可利用度
-./target/release/gto-pipeline solve --scenario-file scenarios-6max.json --flop 7c6c5c --scenario S1P --out out-smoke
+# 3) 冒烟：一个面一条线，带树导出，看耗时/内存/可利用度；再用查表层读一次，证明产物可用
+#    （本机已跑通 7c6c5c × S2CC：8 秒收敛到 0.319%，.gtof 1.97MB，gtof.py 校验全过，bot.py 能查）
+./target/release/gto-pipeline solve --scenario-file scenarios-6max.json --flop 7c6c5c --scenario S1P --out out-smoke --emit-tree turn
+python3 scripts/gtof.py out-smoke/7c6c5c_S1P.gtof
+python3 scripts/bot.py --lib out-smoke --flop 7c6c5c --scenario S1P --hand AhKh --history ""
 
-# 4) 生成 manifest（带配置指纹，防止不同配置的产物混库），分片跑批（幂等、可续跑、看门狗）
-python3 scripts/runner.py gen-manifest --binary ./target/release/gto-pipeline \
-    --flops-file flops-all-1755.txt --scenarios S1P --scenario-file scenarios-6max.json --out m-s1p.manifest
-SHARD_TOTAL=14 SHARD_BASE=0 OUT=/data/out bash scripts/cloud-run.sh . S1P      # 每台认领自己的分片；看门狗预算用 SLOW_FACTOR 放大
+# 4) 分片跑批（幂等、可续跑、看门狗）。SCENARIO_FILE 会进指纹、manifest 和每个分片，
+#    产物不会和内置剧本混库；cloud-run.sh 自己生成 manifest，不用手工 gen-manifest
+SCENARIO_FILE=$PWD/scenarios-6max.json SHARD_TOTAL=14 SHARD_BASE=0 OUT=/data/out \
+    bash scripts/cloud-run.sh . S1P      # 每台认领自己的分片；看门狗预算用 SLOW_FACTOR 放大
 ```
 
 `cloud-run.sh` 会自动按内存定并发、setsid 脱离终端、边跑边 rsync（`SHIP_TO`）。多机共用一个网盘时分片互斥。
+超时预算在 `runner.py` 的 DEFAULT_TIMEOUTS 里已经有 S1P/S2P/S2CC/S3P/S4 的条目。
 
 ## 4. 验收（每条线，解完立刻做）
 
