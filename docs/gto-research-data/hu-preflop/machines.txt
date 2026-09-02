@@ -1,3 +1,4 @@
 51061 connect.westc.seetacloud.com
 51598 connect.bjb1.seetacloud.com
 22035 connect.westb.seetacloud.com
+39615 connect.cqa1.seetacloud.com

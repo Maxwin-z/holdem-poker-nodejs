@@ -4,6 +4,7 @@
 # 装好密钥。用法：bash add-machine.sh <port> <host> <rotation 0..1>
 set -eu
 PORT="$1"; HOST="$2"; ROT="$3"
+WORKERS="${4:-3}"; THREADS="${5:-10}"     # 60GB 容器 3×10；120GB 容器可 5×6（每解 11–16GB）
 KEY="$HOME/.ssh/autodl_ed25519"
 S="$(cd "$(dirname "$0")" && pwd)"
 SSH="ssh -i $KEY -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -p $PORT root@$HOST"
@@ -24,7 +25,6 @@ for i in $(seq 1 60); do
 done
 $SSH 'tail -2 /root/autodl-tmp/setup.log; ls -la /root/autodl-tmp/gto-trainer/pipeline/target/release/gto-pipeline'
 echo "== $HOST: 启动 S1H（偏移 $ROT）"
-# 3 路 × 10 线程：每个 S1H 解压缩后 11–16GB，4 路会顶到 60GB 的 cgroup 上限
-$SSH "bash /root/autodl-tmp/s1h-launch.sh $ROT 3 10"
+$SSH "bash /root/autodl-tmp/s1h-launch.sh $ROT $WORKERS $THREADS"
 echo "$PORT $HOST" >> "$REPO/docs/gto-research-data/hu-preflop/machines.txt"
 echo "已加入 machines.txt；中继 relay3.sh 下一轮会把它纳入同步"
