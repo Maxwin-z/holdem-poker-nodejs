@@ -1,0 +1,191 @@
+{
+  "generated": "2026-09-02",
+  "source": "src/gto/preflop (GreenCharts2024 六人桌表) via getPreflopAdvice; rerun after the preflop table is recomputed (work plan 3.0)",
+  "chips_per_bb": 20,
+  "tree": {
+    "add_allin_threshold": 1.5,
+    "force_allin_threshold": 0.15,
+    "merging_threshold": 0.1,
+    "raise_cap": 3,
+    "target_exploitability_pct_pot": 0.5,
+    "max_iter": 1000
+  },
+  "flops": "pipeline/flops-all-1755.txt (all 1755 canonical classes — cluster representatives measured not borrowable, docs/GTO_RESEARCH_2026-09.md §3.9)",
+  "scenarios": [
+    {
+      "id": "S1P",
+      "description": "单加注池，开池方无位置（盲对盲 / 前位开池后位跟）",
+      "preflop_line": "SB open 3bb, BB call",
+      "pot_bb": 6,
+      "eff_bb": 97,
+      "oop_role": "opener (SB)",
+      "ip_role": "caller (BB)",
+      "oop_range": "AA, KK, QQ, AKs, AQs, JJ, AJs, AKo, ATs, KQs, AQo, KJs, TT, AJo, A9s, A8s, A7s, A6s, A5s, A4s, A3s, A2s, KTs, QJs, ATo, K9s, QTs, 99, KQo, Q9s, JTs, KJo, Q8s, J9s, 88, A9o, A8o, A7o, A6o, A5o, A4o, KTo, K8s, K7s, K6s, K5s, K4s, K3s, K2s, QJo, J8s, T9s, K9o, QTo, J7s, T8s, 98s, 77, Q9o, Q7s, Q6s, Q5s, Q4s, Q3s, JTo, T7s, 97s, 87s, J9o, T6s, 96s, 86s, 76s, 66, J8o, J6s, J5s, T9o, 75s, 65s, T8o, 98o, 64s, 55, 54s, 44, 33, 22, 53s, 43s",
+      "ip_range": "A8o, A7o, A6o, A5o, A4o, A3o, A2o, Q8o, K8o, K7o, K6o, K5o, K4o, J8o, T9o, J7o, T8o, 98o, Q7o, Q6o, 97o, 87o, 73s, 63s, 86o, 76o, 52s, 42s, 32s, 83s, 75o, 65o, 54o",
+      "oop_classes": 90,
+      "ip_classes": 33,
+      "flop_sizes": [
+        "33%, 75%",
+        "2.5x"
+      ],
+      "turn_sizes": [
+        "75%, 125%",
+        "2.5x"
+      ],
+      "river_sizes": [
+        "75%, 150%",
+        "2.5x"
+      ],
+      "gate": {
+        "roles": "single raise by OOP, IP calls",
+        "open_bb": [
+          2,
+          4
+        ],
+        "spr_band": "measure after solving (S1 was 0.55x-1.25x)"
+      },
+      "priority": 1,
+      "share_of_unsupported_lines": "36%"
+    },
+    {
+      "id": "S2P",
+      "description": "3-bet 池，3-bet 方有位置",
+      "preflop_line": "CO open 2.5bb, BTN 3-bet 8bb, CO call",
+      "pot_bb": 17.5,
+      "eff_bb": 92,
+      "oop_role": "opener who called the 3-bet (CO)",
+      "ip_role": "three-bettor (BTN)",
+      "oop_range": "AQs, AJs, ATs, KQs, KJs, TT, AJo, A9s, A7s, A6s, KTs, QJs, QTs, 99, KQo, JTs, J9s, 88, T9s, 98s, 77, 87s, 76s, 66, 65s, 55, 54s",
+      "ip_range": "AA, KK, QQ, AKs, AQs, JJ, AJs, AKo, ATs, KQs, AQo, KJs, TT, AJo, A9s, A8s, A7s, A6s, A5s, A4s, A3s, A2s, KTs, QJs, ATo, K9s, QTs, 99, KQo, Q9s, JTs, KJo, Q8s, J9s, 88, A9o, KTo, K8s, K7s, K6s, K5s, QJo, J8s, T9s, J7s, T8s, 98s, 77, Q7s, Q6s, T7s, 97s, 87s, 96s, 86s, 76s, 66, 85s, 75s, 65s, 64s, 55, 54s",
+      "oop_classes": 27,
+      "ip_classes": 63,
+      "flop_sizes": [
+        "33%, 66%",
+        "2.5x"
+      ],
+      "turn_sizes": [
+        "66%",
+        "2.5x"
+      ],
+      "river_sizes": [
+        "66%",
+        "2.5x"
+      ],
+      "gate": {
+        "roles": "OOP opened, IP 3-bet, OOP called",
+        "open_bb": [
+          2,
+          4
+        ],
+        "three_bet_bb": [
+          7,
+          12
+        ],
+        "spr_band": "measure (S2 was 0.7x-1.25x)"
+      },
+      "priority": 2,
+      "share_of_unsupported_lines": "27%"
+    },
+    {
+      "id": "S2CC",
+      "description": "3-bet 池，OOP 3-bet、IP 冷跟 3-bet（开池方弃牌）",
+      "preflop_line": "BTN open 2.5bb, SB 3-bet 10bb, BB cold-call, BTN fold",
+      "pot_bb": 22.5,
+      "eff_bb": 90,
+      "oop_role": "three-bettor (SB)",
+      "ip_role": "cold-caller (BB)",
+      "oop_range": "AA, KK, QQ, AKs, AQs, JJ, AJs, AKo, ATs, KQs, AQo, KJs, TT, AJo, A9s, A8s, A7s, A6s, A5s, A4s, A3s, A2s, KTs, QJs, ATo, K9s, QTs, 99, KQo, Q9s, JTs, KJo, Q8s, J9s, 88, A9o, KTo, K8s, K7s, K6s, K5s, K4s, K3s, K2s, QJo, J8s, T9s, J7s, T8s, 98s, 77, Q7s, Q6s, Q5s, T7s, 97s, 87s, T6s, 96s, 86s, 76s, 66, J6s, 85s, 75s, 65s, 74s, 64s, 55, 54s, 44, 33, 22",
+      "ip_range": "AQs, AJs, ATs, KQs, KJs, QJs, 99, JTs, 88, T9s, 98s, 77, 66",
+      "oop_classes": 73,
+      "ip_classes": 13,
+      "flop_sizes": [
+        "33%, 66%",
+        "2.5x"
+      ],
+      "turn_sizes": [
+        "66%",
+        "2.5x"
+      ],
+      "river_sizes": [
+        "66%",
+        "2.5x"
+      ],
+      "gate": {
+        "roles": "single raise by OOP into the 3-bet band, IP calls with no earlier action",
+        "three_bet_bb": [
+          8,
+          12
+        ],
+        "spr_band": "measure (S2 borrow measured at 1.6-4.9% pot: not borrowable)"
+      },
+      "priority": 3,
+      "share_of_unsupported_lines": "22%"
+    },
+    {
+      "id": "S4",
+      "description": "跛入池",
+      "preflop_line": "SB limp, BB check",
+      "pot_bb": 2,
+      "eff_bb": 99,
+      "oop_role": "limper (SB)",
+      "ip_role": "checker (BB)",
+      "oop_range": "(pipeline SB_LIMP_SEED — the chart has no limp range; iterate per LIBRARY_V1 §7)",
+      "ip_range": "(full range minus the BB's raise set vs a limp — define with the recomputed preflop table)",
+      "oop_classes": 0,
+      "ip_classes": 0,
+      "flop_sizes": [
+        "33%, 75%",
+        "2.5x"
+      ],
+      "turn_sizes": [
+        "75%, 125%",
+        "2.5x"
+      ],
+      "river_sizes": [
+        "75%, 150%",
+        "2.5x"
+      ],
+      "gate": {
+        "roles": "no preflop raise",
+        "spr_band": "measure"
+      },
+      "priority": 4,
+      "share_of_unsupported_lines": "human-only line; 0% with bots"
+    },
+    {
+      "id": "S3P",
+      "description": "4-bet 池，4-bet 方无位置",
+      "preflop_line": "CO open 2.5bb, BTN 3-bet 8bb, CO 4-bet 22bb, BTN call",
+      "pot_bb": 45.5,
+      "eff_bb": 78,
+      "oop_role": "four-bettor (CO)",
+      "ip_role": "caller (BTN)",
+      "oop_range": "AA, KK, QQ, AKs, JJ, AKo",
+      "ip_range": "",
+      "oop_classes": 6,
+      "ip_classes": 0,
+      "flop_sizes": [
+        "33%, 66%",
+        "2.5x"
+      ],
+      "turn_sizes": [
+        "66%",
+        "2.5x"
+      ],
+      "river_sizes": [
+        "66%",
+        "2.5x"
+      ],
+      "gate": {
+        "roles": "OOP opened, IP 3-bet, OOP 4-bet, IP called",
+        "four_bet_bb": [
+          18,
+          26
+        ],
+        "spr_band": "measure (S3 keeps +-10%)"
+      },
+      "priority": 5,
+      "share_of_unsupported_lines": "1%"
+    }
+  ]
+}

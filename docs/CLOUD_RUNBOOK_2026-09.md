@@ -1,0 +1,99 @@
+# 云端跑批手册：翻前线覆盖（阶段 3）
+
+租到机器后照着跑。目标：给库补上六人桌最常见的四条翻前线，每条 1755 个面全解，
+和现有 S1/S2/S3 同一格式（`.gtof` + `.json`），解完直接进现有查表服务。
+
+依据：`docs/GTO_RESEARCH_2026-09.md` §3.9（成本模型）、§7.1（线型直方图）；
+流水线细节见 `~/workspace/gto-trainer/docs/CLOUD_COMPUTE_SPEC.md`（实测数字全在那里）。
+
+## 0. 要解什么，按顺序
+
+| 顺序 | 剧本 | 翻前线 | 底池 / 后手 | 覆盖的未支持线 | 树规模（相对 S1） | 预估机时 |
+|---|---|---|---|---|---|---|
+| 1 | **S1P** 开池方无位置 | SB 开 3bb，BB 跟 | 6bb / 97bb | 36% | ≈ S1（SPR 16，范围 90/33 类） | ≈ S1 的 0.6–0.8× ≈ 250–300 机时 |
+| 2 | **S2P** 3-bet 方有位置 | CO 开 2.5bb，BTN 3-bet 8bb，CO 跟 | 17.5bb / 92bb | 27% | ≈ S2（SPR 5.3） | ≈ 30 机时 |
+| 3 | **S2CC** OOP 3-bet、IP 冷跟 | BTN 开，SB 3-bet 10bb，BB 冷跟，BTN 弃 | 22.5bb / 90bb | 22% | < S2（IP 只有 13 类） | ≈ 15 机时 |
+| 4 | **S4** 跛入池 | SB 跛入，BB 过牌 | 2bb / 99bb | 真人专属线 | 1.9× S1，单解 33GB（M0 实测） | 需 64GB+ 内存的机器 |
+| 5 | **S3P** 4-bet 方无位置 | CO 开，BTN 3-bet，CO 4-bet 22bb，BTN 跟 | 45.5bb / 78bb | 1% | ≈ S3（几秒一面） | ≈ 1 机时 |
+
+机时按 M1 Max 8 线程口径（S1 全量实测 371 机时）；云机核速是本机性能核的 0.4–0.65×，
+先租 1 小时跑 `pipeline/bench` 实测再定租期（CLOUD_COMPUTE_SPEC §8）。
+
+范围在 `docs/cloud/scenarios-6max.json`（由 `scripts/cloud/gen-scenarios.ts` 从现网翻前表生成）。
+**两条线的范围还没有来源**：S4 的跛入范围（表里没有跛入）和 S3P 的 BTN 跟 4-bet 范围（表里没有）。
+它们等 3.0（重算翻前表）之后再生成，或者按 LIBRARY_V1 §7 的不动点法迭代。
+
+## 1. 先做 3.0：重算翻前表（可选但建议，1 台机 2–3 天）
+
+现网翻前表是 GreenCharts2024 转抄，许可来源未查，而且 LIBRARY_V1 §7 实证它有 11 个手牌类型该跛入却弃牌。
+
+```bash
+git clone https://github.com/exinori/DCFR-SOLVER && cd DCFR-SOLVER && cargo build --release
+./target/release/dcfr-solver preflop --iterations 100000000 --output blueprint.bin   # 6-max ES-MCCFR，README 报 2.2M 信息集 14 分钟
+```
+
+导出各位置各线的到达范围（RFI / 面对开池 / 面对 3-bet / 面对 4-bet / 跛入），替换 `src/gto/preflop/data` 后重跑
+`scripts/cloud/gen-scenarios.ts`。验收：机器人翻前频率审计（`sim/` 类脚本）+ 与旧表的差异报告；
+S1/S2/S3 的库范围不动（范围借用已量过便宜，§3.9），新树用新表。
+
+## 2. 机器与拓扑
+
+来自 CLOUD_COMPUTE_SPEC §3.3/§8 的硬约束：每个 S1 规模的解峰值内存 ≤ 17GB，并发数 = (内存 − 6GB) ÷ 17GB，
+每解 4 线程效率最好（8 线程只有 62%）。理想配比 **4.25 GB/核**。
+
+| 剧本 | 推荐 | 说明 |
+|---|---|---|
+| S1P | 64 核 / 256GB × 1 台，或 32 核 / 128GB × 2 台 | 14 并发 × 4 线程；S1 实测 AutoDL 32 核 60GB 只能 3 并发，12 天 |
+| S2P / S2CC / S3P | 任意 16 核 / 32GB | 内存无压力，可塞进 S1P 的空隙 |
+| S4 | 64GB+ 内存/解 | 单解 33GB，先跑 M0 规模（10 面）看耗时再决定 |
+
+GPU 路线（solver-gpu）还没修好，不要租 GPU 机（CLOUD_COMPUTE_SPEC §9）。
+
+## 3. 一台机器上的步骤
+
+```bash
+# 1) 取仓库（私有：先配 ssh key），AGPL 求解器由 setup-vendor.sh 拉到 vendor/，只离线用，不对外服务
+git clone <gto-trainer 仓库> ~/gto-trainer && cd ~/gto-trainer/pipeline
+bash setup-vendor.sh            # 固定到 postflop-solver@9d1509f + 本地补丁
+cargo build --release           # 国内机房走镜像：MIRROR=cn，见 cloud-run.sh 头部注释
+
+# 2) 把剧本文件放进去（本仓库 docs/cloud/scenarios-6max.json），确认 ranges 解析
+./target/release/gto-pipeline scenarios --scenario-file scenarios-6max.json
+
+# 3) 冒烟：一个面一条线，看耗时/内存/可利用度
+./target/release/gto-pipeline solve --scenario-file scenarios-6max.json --flop 7c6c5c --scenario S1P --out out-smoke
+
+# 4) 生成 manifest（带配置指纹，防止不同配置的产物混库），分片跑批（幂等、可续跑、看门狗）
+python3 scripts/runner.py gen-manifest --binary ./target/release/gto-pipeline \
+    --flops-file flops-all-1755.txt --scenarios S1P --scenario-file scenarios-6max.json --out m-s1p.manifest
+SHARD_TOTAL=14 SHARD_BASE=0 OUT=/data/out bash scripts/cloud-run.sh . S1P      # 每台认领自己的分片；看门狗预算用 SLOW_FACTOR 放大
+```
+
+`cloud-run.sh` 会自动按内存定并发、setsid 脱离终端、边跑边 rsync（`SHIP_TO`）。多机共用一个网盘时分片互斥。
+
+## 4. 验收（每条线，解完立刻做）
+
+1. **可利用度**：全部面 ≤ 0.5% 底池，无「跑到迭代上限交货」；`scripts/gtof.py <file>` 校验每个文件。
+2. **独立对拍**：抽 10 个面用本仓库的 MIT 求解器解转牌节点（`scripts/gto-research/spr23.js` 同法），
+   聚合频率偏差 ≤ 5pp、EV 损失 ≤ 0.5% 底池（S1 对拍是 1pp / 0.15%）。
+3. **SPR 容差**：每条线各 6 面 × 5 倍率转牌扫描（`spr.js` / `spr23.js`），得到该线的带宽；不许套用 S1 的。
+4. **范围借用**：S1P 只解了 SB/BB 的范围，UTG 开 BTN 跟等要借用；用 `flop-score.js` 在 3 个面上量一次
+   （§3.9 的 D 法），成对面若超 0.5% 就标 approx。
+
+## 5. 接回产品（本机，每条线约 1 天）
+
+1. `.gtof` + `.json` 拷到库目录（`/Volumes/mxSSD/gto-library/v1/` 或线上 serve.py 的目录），
+   `sidecar.py` 的剧本表加上新 id 和 meta（chips_per_bb / starting_pot_bb / effective_stack_bb / preflop_line）。
+2. `src/server/gto-library/scenario.ts`：`ScenarioId` 加新 id；`classifyPreflop` 加角色识别
+   （S1P：OOP 单次加注、IP 跟；S2P：OOP 开、IP 3-bet、OOP 跟；S2CC：OOP 在 3-bet 带内单次加注、IP 无前置动作直接跟；
+   S4：无加注；S3P：OOP 开、IP 3-bet、OOP 4-bet、IP 跟）；`SPR_BAND` 填第 4 步量出来的带。
+3. `gto-library.test.ts` 加每条线的正反用例；`sim:gto-coverage`（用 `scripts/gto-research/coverage-http.ts`，
+   `TIMER_SCALE=0.05`）看 `preflop-line-unsupported` 对应线型归零。
+4. 河牌重解自动覆盖新线（它只看 `weights` 操作），不用改。
+
+## 6. 顺带的云端任务
+
+- **蒸馏数据集**（阶段 2）：在挂着全库的机器上跑 `scripts/gto-distill/build_dataset.py --gtof-dir <库目录>`，
+  导出全部翻牌 + 转牌节点的逐手混合分布（每个剧本几百万样本），再跑 `train.py`；验收用本仓库的 EV 框架。
+- **现金桌深度**：S1 在 SPR ≈ 8（3bb 开 + 60bb 后手）和 ≈ 30（150bb）各补一套，用 `--pot-bb/--eff-bb` 覆盖；
+  或者产品上只保留每手重置的陪练桌。
