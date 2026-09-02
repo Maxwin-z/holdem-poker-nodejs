@@ -1,0 +1,2 @@
+51061 connect.westc.seetacloud.com
+51598 connect.bjb1.seetacloud.com

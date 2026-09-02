@@ -36,6 +36,19 @@ SCENARIO_FILE=$PWD/hu100-scenarios.json SHARD_TOTAL=14 SHARD_BASE=0 OUT=/data/ou
 解完后 S1/S2/S3 的范围和机器人的单挑翻前打法一致，机器人翻后不再落回模型（`hu100-charts.json` 是桌上图表格式，
 换表是产品决定）。要更准的范围：`hu-preflop.py --flops 40 --rounds 4`，两台机器约 4 小时。
 
+**2026-09-02 进度**：S3H、S2H 已在两台 32 核 AutoDL 机器上全量解完（各 1755 面，可利用度全部 ≤ 0.5%，
+中位 0.32% / 0.38%，EV 守恒全过），产物在 U 盘 `/Volumes/mxSSD/gto-library/v1/`（与现库同目录，
+`*_S2H.*` / `*_S3H.*`）。S1H 正在同两台机器上跑（每台 4 路 × 8 线程，单面 30–40 分钟，两台约 6 天），
+多机协作方式见 `scripts/cloud/hu/`：
+- 每台机器按**不同的起点偏移**解同一张 1755 面的表（`s1h-launch.sh <偏移>`：A 0、B 0.5、新机 0.25 / 0.75 …），
+  本机 `relay3.sh` 每 3 分钟收集各机已解的面，在其他机器上放零字节占位文件，runner 逐项按「产物存在」跳过，
+  各机在中途会合；真实产物按 0.5–1 MB/s 慢慢拉回本机，再由 `usb-sync.sh` 每 5 分钟同步到 U 盘。
+- **加机器**：用户先 `ssh-copy-id -i ~/.ssh/autodl_ed25519.pub -p <port> root@<host>`（密码由用户输），
+  然后 `bash scripts/cloud/hu/add-machine.sh <port> <host> <偏移>`：同步源码、装依赖、编译、启动，并把机器追加进
+  `docs/gto-research-data/hu-preflop/machines.txt`，中继下一轮自动纳入。
+- 云机 ssh 会先打一段欢迎横幅，脚本里解析输出要过滤；脚本内的 ssh 必须带 `-n`，否则读走脚本 stdin 挂住；
+  `pkill -f` 的模式不能出现在发起它的 ssh 命令行里（会杀掉自己），所以停止/启动都走机器上的脚本文件。
+
 **六人桌表**仍待算。现网翻前表是 GreenCharts2024 转抄，许可来源未查，而且 LIBRARY_V1 §7 实证它有 11 个手牌类型该跛入却弃牌。
 六人桌位置多、树大，不动点法要每个位置对每个位置各解三棵树，先用下面的 MCCFR 出初版更省：
 
