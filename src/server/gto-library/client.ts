@@ -2,6 +2,7 @@ import { ChildProcessWithoutNullStreams, spawn } from "child_process";
 import * as fs from "fs";
 import * as path from "path";
 import * as readline from "readline";
+import type { ReachWeights } from "./library-client";
 
 export interface LibraryQueryRequest {
   flop: string;
@@ -257,7 +258,7 @@ export class GtoLibraryClient {
     flop: string,
     scenario: string,
     history: Array<{ action: string } | { card: string }>
-  ): Promise<{ oop: number[]; ip: number[]; node: number; canonFlop: string } | null> {
+  ): Promise<ReachWeights | null> {
     const response = (await this.send({ op: "weights", flop, scenario, history })) as
       LibraryQueryResponse & { oop?: number[]; ip?: number[]; canon_flop?: string };
     return response.ok && response.oop && response.ip
@@ -266,6 +267,7 @@ export class GtoLibraryClient {
           ip: response.ip,
           node: response.node ?? 0,
           canonFlop: response.canon_flop || flop,
+          perm: response.perm || [0, 1, 2, 3],
         }
       : null;
   }

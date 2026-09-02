@@ -20,7 +20,11 @@ export type RejectReason =
   | "pot-off-solved-line"
   | "stack-out-of-tolerance"
   | "missing-board"
-  | "missing-hand";
+  | "missing-hand"
+  /** River on a covered line, but the library gave no reach weights for the turn node. */
+  | "river-reach-unavailable"
+  /** River on a covered line, but the re-solve failed (bad tree, desynced history, solver error). */
+  | "river-resolve-failed";
 
 export interface ScenarioMatch {
   ok: true;
@@ -49,6 +53,21 @@ export interface ScenarioMatch {
    */
   potScale: number;
   observed: { potBb: number; effectiveStackBb: number; spr: number; openBb: number };
+  /**
+   * Present for a river decision on a covered line. `history` then stops at
+   * the turn's last action (the library's export depth), and the river is
+   * solved from the reach weights at that node with these real numbers.
+   */
+  river?: {
+    /** Real (unpermuted) turn and river cards. */
+    turnCard: string;
+    riverCard: string;
+    /** Pot as the river was dealt and effective stack behind, in solver chips. */
+    potChips: number;
+    stackChips: number;
+    /** River actions already taken, street totals in solver chips. */
+    actions: Array<{ player: "OOP" | "IP"; type: string; amountTo?: number }>;
+  };
 }
 
 export interface ScenarioMiss {
@@ -147,6 +166,12 @@ export interface MatchOptions {
    * `STACK_TOLERANCE`).
    */
   forHumanAdvice?: boolean;
+  /**
+   * True when a river resolver is available: a river decision then passes the
+   * flop/turn gates like any other and comes back with `river` filled in,
+   * instead of being refused as `river-not-in-library`.
+   */
+  allowRiver?: boolean;
 }
 
 export function matchScenario(
@@ -157,7 +182,8 @@ export function matchScenario(
   const { round, sortedUsers, players, bbChips, boardCards, actingToken } = request;
 
   if (round === 0) return { ok: false, reason: "preflop" };
-  if (round >= 3) return { ok: false, reason: "river-not-in-library" };
+  if (round >= 3 && !options.allowRiver) return { ok: false, reason: "river-not-in-library" };
+  if (round > 3) return { ok: false, reason: "river-not-in-library" };
 
   // The library models a two-handed game, where the small blind is the button
   // and therefore acts last after the flop. At a six-max table the button is a
@@ -261,11 +287,47 @@ export function matchScenario(
 
   if (boardCards.length < 3) return { ok: false, reason: "missing-board" };
   if (round >= 2 && boardCards.length < 4) return { ok: false, reason: "missing-board" };
+  if (round >= 3 && boardCards.length < 5) return { ok: false, reason: "missing-board" };
   const hero = players[actingToken]?.hands;
   if (!hero || hero.length < 2) return { ok: false, reason: "missing-hand" };
 
   const potScale = meta.starting_pot_bb / potBb;
-  const history = buildPostflopHistory(request, meta.chips_per_bb, potScale);
+  // The library's trees stop at the turn, so a river request's history stops
+  // there too; the river itself is solved from that node (see `river` below).
+  const history = buildPostflopHistory(request, meta.chips_per_bb, potScale, Math.min(round, 2));
+
+  let river: ScenarioMatch["river"];
+  if (round >= 3) {
+    // Real numbers, unscaled: the river subgame is built from the pot as the
+    // river was dealt and the chips behind, both in solver chips (20/bb).
+    const streetTotals: Record<string, number> = {};
+    request.actionHistory
+      .filter((entry) => entry.round <= 2)
+      .forEach((entry) => {
+        if (typeof entry.amount === "number") streetTotals[`${entry.round}:${entry.token}`] = entry.amount;
+      });
+    const contributed = (token: string) =>
+      [0, 1, 2].reduce((sum, street) => sum + (streetTotals[`${street}:${token}`] || 0), 0);
+    const potAtRiver = live.reduce((total, token) => total + contributed(token), 0) + deadChips;
+    const stackAtRiver = Math.min(...live.map((token) => players[token].stack - contributed(token)));
+    const toSolverChips = (chips: number) => (chips / bbChips) * meta.chips_per_bb;
+    river = {
+      turnCard: cardToString(boardCards[3]),
+      riverCard: cardToString(boardCards[4]),
+      potChips: toSolverChips(potAtRiver),
+      stackChips: toSolverChips(stackAtRiver),
+      actions: request.actionHistory
+        .filter((entry) => entry.round === 3 && (entry.token === oop || entry.token === ip))
+        .map((entry) => ({
+          player: entry.token === oop ? ("OOP" as const) : ("IP" as const),
+          type: entry.type,
+          amountTo:
+            typeof entry.amount === "number" && entry.type !== "check" && entry.type !== "fold"
+              ? toSolverChips(entry.amount)
+              : undefined,
+        })),
+    };
+  }
 
   return {
     ok: true,
@@ -278,6 +340,7 @@ export function matchScenario(
     lineBorrowed: !!line.lineBorrowed,
     potScale,
     observed: { potBb, effectiveStackBb, spr, openBb: line.openBb },
+    river,
   };
 }
 
@@ -499,10 +562,12 @@ export function allowLineBorrow(): boolean {
 export function buildPostflopHistory(
   request: BotStrategyRequest,
   chipsPerBb: number,
-  potScale = 1
+  potScale = 1,
+  /** Last street to include; the library's trees end at the turn (2). */
+  throughStreet: number = request.round
 ): Array<{ action: string } | { card: string }> {
   const history: Array<{ action: string } | { card: string }> = [];
-  for (let street = 1; street <= request.round; street += 1) {
+  for (let street = 1; street <= Math.min(request.round, throughStreet); street += 1) {
     if (street === 2) {
       history.push({ card: cardToString(request.boardCards[3]) });
     }

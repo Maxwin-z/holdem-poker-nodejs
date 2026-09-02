@@ -13,12 +13,14 @@ import type {
   BotStrategyRequest,
   BotStrategyResult,
 } from "../bot/types";
-import { solverChipsToGameChips } from "./cards";
+import { permuteCardString, solverChipsToGameChips } from "./cards";
 // Type-only: importing `client` for its value would drag `child_process` into
 // the Cloudflare Worker bundle, where the provider has to run against the HTTP
 // client instead. Type imports are erased at compile time, so this is free.
 import type { LibraryQueryResponse, ScenarioMeta } from "./client";
 import type { LibraryClient } from "./library-client";
+// Type-only for the same reason: the wasm resolver reads its binary with `fs`.
+import type { RiverAction, RiverResolution, RiverResolver } from "./river-resolver";
 import { matchScenario, MatchOptions, ScenarioId, ScenarioMatch } from "./scenario";
 import { getLibraryTelemetry } from "./telemetry";
 
@@ -77,7 +79,13 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
     private readonly client: LibraryClient,
     private readonly fallback: BotStrategyProvider = new CurrentGtoStrategyProvider(),
     /** Also compute the heuristic answer at matched points, for comparison. */
-    private readonly shadowCompare: boolean = process.env.GTO_SHADOW_COMPARE === "1"
+    private readonly shadowCompare: boolean = process.env.GTO_SHADOW_COMPARE === "1",
+    /**
+     * Solves river decisions on covered lines from the library's turn-node
+     * reach ranges. Without one, the river stays `river-not-in-library` and
+     * falls back exactly as before.
+     */
+    private readonly riverResolver: RiverResolver | null = null
   ) {}
 
   private async loadMetas(): Promise<Record<ScenarioId, ScenarioMeta> | null> {
@@ -135,7 +143,7 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
     return {
       choices,
       fallbackAction: best.action,
-      source: `${this.id}:${match.scenario}${match.borrowed ? ":approx" : ""}`,
+      source: `${this.id}:${match.scenario}${match.riverResolved ? ":river" : ""}${match.borrowed ? ":approx" : ""}`,
       advice: buildLibraryAdvice(request, match, response, choices),
       diagnostics: {
         scenario: match.scenario,
@@ -261,11 +269,18 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
       return null;
     }
 
-    const match = matchScenario(request, metas, options);
+    const match = matchScenario(request, metas, {
+      ...options,
+      allowRiver: !!this.riverResolver && process.env.GTO_RIVER_RESOLVE !== "0",
+    });
     if (!match.ok) {
       telemetry.recordMiss(match.reason);
       debug("miss", { ...who(request), reason: match.reason, detail: match.detail });
       return null;
+    }
+
+    if (match.river) {
+      return this.resolveRiver(request, match, match.river, metas[match.scenario], options);
     }
 
     const response = await this.client.query({
@@ -355,10 +370,103 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
       choices,
     };
   }
+
+  /**
+   * A river decision on a covered line: the library carries the reach ranges
+   * up to the end of the turn, the resolver solves the river from there with
+   * the real pot and stacks. Everything downstream (choices, advice card,
+   * telemetry) is the same shape as a library hit, with its own labels.
+   */
+  private async resolveRiver(
+    request: BotStrategyRequest,
+    match: ScenarioMatch,
+    river: NonNullable<ScenarioMatch["river"]>,
+    meta: ScenarioMeta,
+    options: MatchOptions
+  ): Promise<LibraryLookup | null> {
+    const telemetry = getLibraryTelemetry();
+    const resolver = this.riverResolver!;
+    const reach = await this.client.weights(match.flop, match.scenario, match.history);
+    if (!reach) {
+      telemetry.recordMiss("river-reach-unavailable");
+      debug("miss", { ...who(request), reason: "river-reach-unavailable", scenario: match.scenario });
+      return null;
+    }
+    // Everything the reach weights are combined with has to be in the same
+    // canonical suit space the sidecar put the flop into.
+    const perm = reach.perm;
+    const board = reach.canonFlop + permuteCardString(river.turnCard, perm) + permuteCardString(river.riverCard, perm);
+    const heroCards = match.hand.match(/.{2}/g) || [];
+    const hand = heroCards.map((c) => permuteCardString(c, perm)).join("");
+
+    let resolution: RiverResolution | null;
+    try {
+      resolution = await resolver.resolve({
+        board,
+        reach: { oop: reach.oop, ip: reach.ip },
+        pot: river.potChips,
+        stack: river.stackChips,
+        hero: match.expectedPlayer,
+        hand,
+        riverActions: river.actions as RiverAction[],
+        // A bot's hand is always inside the solved range (it plays the same
+        // chart). A human's may not be; their advice is then the best response
+        // to the equilibrium, labelled as such below.
+        epsilonHand: options.forHumanAdvice ? 0.001 : undefined,
+      });
+    } catch (e) {
+      telemetry.recordMiss("river-resolve-failed");
+      debug("miss", { ...who(request), reason: "river-resolve-failed", error: e instanceof Error ? e.message : String(e) });
+      return null;
+    }
+    if (!resolution) {
+      telemetry.recordMiss("river-resolve-failed");
+      debug("miss", { ...who(request), reason: "river-resolve-failed", scenario: match.scenario, board });
+      return null;
+    }
+
+    const solved = resolution;
+    const choices = solved.actions.map((label, index) =>
+      toBotChoice(label, solved.freqs[index], request.bbChips, meta.chips_per_bb, 1)
+    );
+    telemetry.recordHit(match.scenario);
+    telemetry.riverResolvedHits += 1;
+    telemetry.riverSolveMs.push(resolution.latencyMs);
+    if (resolution.heroWeightAdded) telemetry.riverEpsilonHands += 1;
+    if (match.lineBorrowed) telemetry.lineBorrowedHits += 1;
+    debug("hit", {
+      ...who(request),
+      scenario: match.scenario,
+      river: board,
+      node: resolution.node,
+      player: resolution.player,
+      iterations: resolution.iterations,
+      expl: resolution.exploitabilityPct.toFixed(3),
+      epsilonHand: resolution.heroWeightAdded || undefined,
+      actions: resolution.actions.join("/"),
+      freqs: resolution.freqs.map((f) => `${Math.round(f * 100)}%`).join("/"),
+      latencyMs: resolution.latencyMs,
+    });
+    return {
+      match: { ...match, riverResolved: true, riverEpsilonHand: resolution.heroWeightAdded },
+      response: {
+        ok: true,
+        actions: resolution.actions,
+        freqs: resolution.freqs,
+        player: resolution.player,
+        node: resolution.node,
+        canon_flop: reach.canonFlop,
+        perm,
+        exact_face: true,
+        latency_ms: resolution.latencyMs,
+      },
+      choices,
+    };
+  }
 }
 
 interface LibraryLookup {
-  match: ScenarioMatch;
+  match: ScenarioMatch & { riverResolved?: boolean; riverEpsilonHand?: boolean };
   /** Narrowed: `lookup` only returns once the strategy arrays are present. */
   response: LibraryQueryResponse & { actions: string[]; freqs: number[] };
   choices: BotStrategyChoice[];
@@ -394,6 +502,8 @@ function buildLibraryAdvice(
     expectedPlayer: "OOP" | "IP";
     borrowed: boolean;
     lineBorrowed?: boolean;
+    riverResolved?: boolean;
+    riverEpsilonHand?: boolean;
   },
   response: { actions?: string[]; freqs?: number[]; canon_flop?: string; exact_face?: boolean },
   choices: BotStrategyChoice[]
@@ -439,16 +549,22 @@ function buildLibraryAdvice(
     recommendedSizeChips: best.sizeChips,
     recommendedSizeBB:
       best.sizeChips !== undefined ? best.sizeChips / request.bbChips : undefined,
-    dataSource: `gto-library-v1 ${match.scenario}${borrowLabel(match)}`,
+    dataSource: `gto-library-v1 ${match.scenario}${match.riverResolved ? " + river re-solve" : ""}${borrowLabel(match)}`,
     // 借用来的解不能标成 "solved"。位置与底池类型对得上，但范围是别的局面的，
-    // 把它呈现成精确解正是这个项目一路在躲的那类错误。
-    trust: match.borrowed ? "solved-approx" : "solved",
+    // 把它呈现成精确解正是这个项目一路在躲的那类错误。范围外手牌的河牌建议
+    // 是对均衡的最优回应，同样不是均衡本身。
+    trust: match.borrowed || match.riverEpsilonHand ? "solved-approx" : "solved",
     notes: [
-      `预计算解 ${match.scenario}（${match.flop} → 同构类 ${response.canon_flop}）`,
+      match.riverResolved
+        ? `河牌实时重解（剧本 ${match.scenario} 的转牌到达范围 + 真实底池/后手，可利用度 ≤ 0.5% 底池）`
+        : `预计算解 ${match.scenario}（${match.flop} → 同构类 ${response.canon_flop}）`,
       `求解器频率：${sizeBreakdown}`,
       ...scaffold.notes,
     ],
     limitations: [
+      ...(match.riverEpsilonHand
+        ? ["这手牌不在该剧本的翻前到达范围内：建议是对对手均衡策略的最优回应，不是均衡本身，不适用 0.5% 底池的验收"]
+        : []),
       // Two different approximations can be live at once — a squeeze pot at a
       // six-max table is both — and they cost different things, so review has
       // to see each one that actually applies rather than whichever won a
@@ -463,12 +579,14 @@ function buildLibraryAdvice(
           ]
         : []),
       ...(response.exact_face === false ? ["牌面用了聚类代表面，策略为近似"] : []),
-      "河牌不在库内，该街会回落到启发式引擎",
+      ...(match.riverResolved ? [] : ["河牌不在库内，该街由实时重解给出；重解不可用时回落到启发式引擎"]),
       ...scaffold.limitations,
     ],
-    reasoning:
-      `此决策点由 V1 预计算库直接给出（剧本 ${match.scenario}，` +
-      `可利用度 ≤ 0.5% 底池），非启发式估计。`,
+    reasoning: match.riverResolved
+      ? `此河牌决策点由实时重解给出（剧本 ${match.scenario} 的转牌到达范围，真实底池与后手，` +
+        `可利用度 ≤ 0.5% 底池），非启发式估计。`
+      : `此决策点由 V1 预计算库直接给出（剧本 ${match.scenario}，` +
+        `可利用度 ≤ 0.5% 底池），非启发式估计。`,
   };
 }
 

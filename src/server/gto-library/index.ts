@@ -3,6 +3,23 @@ import { setBotStrategyProvider } from "../bot/strategy-registry";
 import { getGtoLibraryClient } from "./client";
 import { installGtoLibraryHttpProvider } from "./install-http";
 import { LibraryStrategyProvider } from "./provider";
+import { WasmRiverResolver } from "./river-resolver";
+
+export { WasmRiverResolver } from "./river-resolver";
+export type { RiverResolver, RiverResolveInput, RiverResolution } from "./river-resolver";
+
+/**
+ * The river re-solver is Node-only (it loads the vendored wasm from disk) and
+ * is shared by both library transports. `GTO_RIVER_RESOLVE=0` leaves the
+ * river on the fallback engine, which is what production's Worker does today.
+ */
+function riverResolver(): WasmRiverResolver | null {
+  if (process.env.GTO_RIVER_RESOLVE === "0") {
+    console.log("[gto-library] river re-solve disabled by GTO_RIVER_RESOLVE=0");
+    return null;
+  }
+  return new WasmRiverResolver();
+}
 
 export { GtoLibraryClient, getGtoLibraryClient, resetGtoLibraryClient } from "./client";
 export { installGtoLibraryHttpProvider } from "./install-http";
@@ -37,8 +54,15 @@ export function installGtoLibraryProvider(): boolean {
   if (fs.existsSync(libDir)) {
     // Only the `gto` engine: `model` bots must keep playing the distilled net,
     // otherwise a table cannot actually compare the two.
-    setBotStrategyProvider(new LibraryStrategyProvider(getGtoLibraryClient()), "gto");
-    console.log(`[gto-library] GTO bots now query the V1 library at ${libDir}`);
+    const resolver = riverResolver();
+    setBotStrategyProvider(
+      new LibraryStrategyProvider(getGtoLibraryClient(), undefined, undefined, resolver),
+      "gto"
+    );
+    console.log(
+      `[gto-library] GTO bots now query the V1 library at ${libDir}` +
+        (resolver ? ` (river re-solve: ${resolver.id})` : " (river: fallback)")
+    );
     return true;
   }
   const url = process.env.GTO_LIBRARY_URL;
@@ -51,6 +75,7 @@ export function installGtoLibraryProvider(): boolean {
       // The sidecar client already reads this; over the network the same
       // deadline is the one that matters, so honour it on both transports.
       timeoutMs: Number(process.env.GTO_QUERY_TIMEOUT_MS) || undefined,
+      riverResolver: riverResolver(),
     });
   }
   console.warn(

@@ -73,6 +73,14 @@ The distilled postflop policy network was trained on the
 (solver-labeled decisions); verify the dataset's license before commercial
 redistribution.
 
+## postflop (river re-solve engine)
+
+`src/server/gto-library/solver-wasm/` is the WebAssembly build of
+[ucsandman/postflop](https://github.com/ucsandman/postflop) (MIT License,
+Copyright (c) 2026 Wes Sander), a heads-up postflop Discounted-CFR solver. It
+is loaded by `river-resolver.ts` to solve river subgames at decision time. The
+full license text is in `solver-wasm/LICENSE`.
+
 ## Strategy caveat
 
 The strategy data is a precomputed 6-max, 100bb-baseline reference. It is

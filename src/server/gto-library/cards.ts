@@ -28,6 +28,20 @@ export function cardsToString(cards: Card[]): string {
   return cards.map(cardToString).join("");
 }
 
+const SUIT_ORDER = "cdhs";
+
+/**
+ * Apply the library's suit permutation (`perm[original] = canonical`, from
+ * the `weights` op) to a solver-notation card, e.g. "Ah" -> "Ac". Anything
+ * combined with canonical-space weights — turn, river, hero's hand — has to go
+ * through the same permutation the flop went through.
+ */
+export function permuteCardString(card: string, perm: number[]): string {
+  const suit = SUIT_ORDER.indexOf(card[1].toLowerCase());
+  if (suit < 0 || perm.length !== 4) return card;
+  return `${card[0]}${SUIT_ORDER[perm[suit]]}`;
+}
+
 /**
  * Solver chips are quoted in the tree's own unit (20 chips per BB in V1).
  *
