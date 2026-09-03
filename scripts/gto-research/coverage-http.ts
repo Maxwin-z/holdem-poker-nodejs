@@ -41,7 +41,8 @@ async function run(fixedDepth: boolean): Promise<Coverage> {
   const owner = createUser("coverage", "Coverage", "");
   const room = createRoom(owner.token, SMALL_BLIND, BUY_IN);
   owner.isBot = true; owner.isReady = true; owner.botEngine = "gto";
-  for (let i = 0; i < 5; i += 1) addBot(owner.token, "standard", "gto");
+  // BOTS=1 就是单挑桌（房主 + 1 个机器人）；默认 6 人桌
+  for (let i = 0; i < Number(process.env.BOTS || 5); i += 1) addBot(owner.token, "standard", "gto");
   room.fixedDepth = fixedDepth;
   startGame(owner.token);
   const restore = compressTimers();
