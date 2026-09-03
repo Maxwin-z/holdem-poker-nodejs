@@ -48,6 +48,10 @@ SCENARIO_FILE=$PWD/hu100-scenarios.json SHARD_TOTAL=14 SHARD_BASE=0 OUT=/data/ou
   `docs/gto-research-data/hu-preflop/machines.txt`，中继下一轮自动纳入。
 - 云机 ssh 会先打一段欢迎横幅，脚本里解析输出要过滤；脚本内的 ssh 必须带 `-n`，否则读走脚本 stdin 挂住；
   `pkill -f` 的模式不能出现在发起它的 ssh 命令行里（会杀掉自己），所以停止/启动都走机器上的脚本文件。
+- **接力**：每台机器上跑着 `next-batch.sh`，等本机 S1H 的 worker 退出后按 S2CC → S2P → S1P 依次解六人桌新线
+  （`scenarios-6max.json`；S3P/S4 范围未定义会被跳过），不依赖本机会话。本机同时跑着 S1H/S2CC/S2P/S1P 四个
+  `relay3.sh` 实例做跨机标记和回传，`usb-sync.sh` 把这几条线一并同步到 U 盘。本机会话重启后要重新拉起这几个循环
+  （脚本都在 `scripts/cloud/hu/`，日志在 `~/workspace/gto-library-hu/.logs/`）。
 
 **六人桌表**仍待算。现网翻前表是 GreenCharts2024 转抄，许可来源未查，而且 LIBRARY_V1 §7 实证它有 11 个手牌类型该跛入却弃牌。
 六人桌位置多、树大，不动点法要每个位置对每个位置各解三棵树，先用下面的 MCCFR 出初版更省：
