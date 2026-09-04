@@ -1,3 +1,3 @@
-51061 connect.westc.seetacloud.com
-27364 connect.westc.seetacloud.com
 27010 connect.westc.seetacloud.com
+27364 connect.westc.seetacloud.com
+51061 connect.westc.seetacloud.com
