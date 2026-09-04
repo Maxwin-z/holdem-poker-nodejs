@@ -24,7 +24,17 @@ for i in $(seq 1 60); do
   if $SSH 'grep -q "=== done" /root/autodl-tmp/setup.log 2>/dev/null'; then break; fi
 done
 $SSH 'tail -2 /root/autodl-tmp/setup.log; ls -la /root/autodl-tmp/gto-trainer/pipeline/target/release/gto-pipeline'
-echo "== $HOST: 启动 S1H（偏移 $ROT）"
-$SSH "bash /root/autodl-tmp/s1h-launch.sh $ROT $WORKERS $THREADS"
+if [ -n "${SKIP_S1H:-}" ]; then
+  echo "== $HOST: 不起 S1H，直接装接力链（S2CC → S2P → S1P，偏移 $ROT）"
+  scp -q -i "$KEY" -o IdentitiesOnly=yes -o BatchMode=yes -P "$PORT" "$S/next-batch.sh" "$S/chain-start.sh" \
+    "$REPO/docs/cloud/scenarios-6max.json" "root@$HOST:/root/autodl-tmp/"
+  # chain-start 会让这次 ssh 挂住（setsid 子进程持有会话），放后台并限时
+  $SSH "bash /root/autodl-tmp/chain-start.sh $ROT $WORKERS $THREADS" > /tmp/chain-start-$PORT.log 2>&1 &
+  sleep 20; kill $! 2>/dev/null
+  $SSH 'echo "chain $(ps -eo args | grep -c "^bash /root/autodl-tmp/next-batch.sh") log: $(tail -1 /root/autodl-tmp/next-batch.log 2>/dev/null | cut -c1-70)"' 2>/dev/null | tail -1
+else
+  echo "== $HOST: 启动 S1H（偏移 $ROT）"
+  $SSH "bash /root/autodl-tmp/s1h-launch.sh $ROT $WORKERS $THREADS"
+fi
 echo "$PORT $HOST" >> "$REPO/docs/gto-research-data/hu-preflop/machines.txt"
 echo "已加入 machines.txt；中继 relay3.sh 下一轮会把它纳入同步"
