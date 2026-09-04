@@ -4,3 +4,4 @@
 31971 connect.westb.seetacloud.com
 48450 connect.westb.seetacloud.com
 29616 connect.westb.seetacloud.com
+17693 connect.westc.seetacloud.com
