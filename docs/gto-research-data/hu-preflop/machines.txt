@@ -1,2 +1,6 @@
 27364 connect.westc.seetacloud.com
 51061 connect.westc.seetacloud.com
+40295 connect.westc.seetacloud.com
+31971 connect.westb.seetacloud.com
+48450 connect.westb.seetacloud.com
+29616 connect.westb.seetacloud.com
