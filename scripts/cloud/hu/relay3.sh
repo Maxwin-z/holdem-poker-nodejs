@@ -15,6 +15,22 @@ mkdir -p "$L"
 # 第三个参数是远端命令。之前漏传了它，ssh 就把 stdin（文件名清单）当脚本执行，占位文件一个也没建成。
 sshto() { ssh -i "$KEY" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -p "$1" "root@$2" "$3"; }
 sshn() { ssh -n -i "$KEY" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -p "$1" "root@$2" "$3"; }   # 不读 stdin
+if [ -n "${PULL_ONLY:-}" ]; then
+  # 只回传：每 5 分钟从各机拉一遍真实产物，直到本机齐 1755
+  while true; do
+    while read -r port host; do
+      [ -n "${port:-}" ] || continue
+      rsync -az --timeout=170 --ignore-existing --min-size=1 --include="*_$SCEN.gtof" --include="*_$SCEN.json" --exclude='*' \
+        -e "ssh -i $KEY -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -p $port" \
+        "root@$host:$R/" "$L/" 2>/dev/null
+    done < "$MACHINES"
+    n=$(ls "$L" | grep -c "_$SCEN.gtof$")
+    echo "$(date '+%m-%d %H:%M') $SCEN pulled $n / 1755"
+    [ "$n" -ge 1755 ] && break
+    sleep 300
+  done
+  exit 0
+fi
 while true; do
   : > "$LIST"
   while read -r port host; do
@@ -30,12 +46,16 @@ while true; do
   done < "$MACHINES"
   n=$(grep -c "_$SCEN.gtof$" "$LIST")
   echo "$(date '+%m-%d %H:%M') $SCEN done $n / 1755, local $(ls "$L" | grep -c "_$SCEN.gtof$")"
-  while read -r port host; do
-    [ -n "${port:-}" ] || continue
-    rsync -az --timeout=170 --ignore-existing --min-size=1 --include="*_$SCEN.gtof" --include="*_$SCEN.json" --exclude='*' \
-      -e "ssh -i $KEY -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -p $port" \
-      "root@$host:$R/" "$L/" 2>/dev/null
-  done < "$MACHINES"
+  # 拉取很慢（0.5–1 MB/s），会把标记周期拖到十几分钟，快解的线（S2CC 每面 29 秒）因此大量重复。
+  # NO_PULL=1 时本循环只做标记（每 60 秒一轮），回传交给另一个循环（PULL_ONLY=1）。
+  if [ -z "${NO_PULL:-}" ]; then
+    while read -r port host; do
+      [ -n "${port:-}" ] || continue
+      rsync -az --timeout=170 --ignore-existing --min-size=1 --include="*_$SCEN.gtof" --include="*_$SCEN.json" --exclude='*' \
+        -e "ssh -i $KEY -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -p $port" \
+        "root@$host:$R/" "$L/" 2>/dev/null
+    done < "$MACHINES"
+  fi
   [ "$n" -ge 1755 ] && [ "$(ls "$L" | grep -c "_$SCEN.gtof$")" -ge 1755 ] && break
-  sleep 180
+  sleep "${NO_PULL:+60}${NO_PULL:-180}"
 done
