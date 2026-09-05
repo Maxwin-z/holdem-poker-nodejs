@@ -13,15 +13,17 @@ R=/root/autodl-tmp/out-hu
 LIST="/tmp/$SCEN-real.txt"
 mkdir -p "$L"
 # 第三个参数是远端命令。之前漏传了它，ssh 就把 stdin（文件名清单）当脚本执行，占位文件一个也没建成。
-sshto() { ssh -i "$KEY" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -p "$1" "root@$2" "$3"; }
-sshn() { ssh -n -i "$KEY" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -p "$1" "root@$2" "$3"; }   # 不读 stdin
+# ServerAlive：宿主机偶尔失联时会话会挂死，没有它整个标记循环就停在那台机器上
+SSHOPT=(-i "$KEY" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=10 -o ServerAliveCountMax=3)
+sshto() { ssh "${SSHOPT[@]}" -p "$1" "root@$2" "$3"; }
+sshn() { ssh -n "${SSHOPT[@]}" -p "$1" "root@$2" "$3"; }   # 不读 stdin
 if [ -n "${PULL_ONLY:-}" ]; then
   # 只回传：每 5 分钟从各机拉一遍真实产物，直到本机齐 1755
   while true; do
     while read -r port host; do
       [ -n "${port:-}" ] || continue
       rsync -az --timeout=170 --ignore-existing --min-size=1 --include="*_$SCEN.gtof" --include="*_$SCEN.json" --exclude='*' \
-        -e "ssh -i $KEY -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -p $port" \
+        -e "ssh -i $KEY -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 -p $port" \
         "root@$host:$R/" "$L/" 2>/dev/null
     done < "$MACHINES"
     n=$(ls "$L" | grep -c "_$SCEN.gtof$")
@@ -52,7 +54,7 @@ while true; do
     while read -r port host; do
       [ -n "${port:-}" ] || continue
       rsync -az --timeout=170 --ignore-existing --min-size=1 --include="*_$SCEN.gtof" --include="*_$SCEN.json" --exclude='*' \
-        -e "ssh -i $KEY -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -p $port" \
+        -e "ssh -i $KEY -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 -p $port" \
         "root@$host:$R/" "$L/" 2>/dev/null
     done < "$MACHINES"
   fi
