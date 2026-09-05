@@ -59,5 +59,6 @@ while true; do
     done < "$MACHINES"
   fi
   [ "$n" -ge 1755 ] && [ "$(ls "$L" | grep -c "_$SCEN.gtof$")" -ge 1755 ] && break
-  sleep "${NO_PULL:+60}${NO_PULL:-180}"
+  # 之前写成 "${NO_PULL:+60}${NO_PULL:-180}"，NO_PULL=1 时拼成 "601" 秒，标记周期变成 10 分钟
+  if [ -n "${NO_PULL:-}" ]; then sleep 60; else sleep 180; fi
 done
