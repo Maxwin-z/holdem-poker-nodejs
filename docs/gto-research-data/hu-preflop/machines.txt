@@ -5,3 +5,4 @@
 48450 connect.westb.seetacloud.com
 29616 connect.westb.seetacloud.com
 17693 connect.westc.seetacloud.com
+27010 connect.westc.seetacloud.com
