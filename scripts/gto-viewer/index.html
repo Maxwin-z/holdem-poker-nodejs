@@ -161,6 +161,9 @@
   .resp .rb i{display:block;height:100%}
   .resp .rt{grid-column:2;font-size:11px;color:var(--dim);margin-top:-4px}
   .evrow{font:12px/1.6 ui-monospace,Menlo,monospace}
+  td.evcell{font:11px ui-monospace,Menlo,monospace;color:var(--dim);text-align:right;
+            white-space:nowrap}
+  td.evcell.evbest{color:var(--fg);font-weight:600}
 
   /* ---- 手机 ---- */
   @media (max-width:860px){
@@ -282,6 +285,14 @@ function colorOf(actions, i) {
   if (k === "allin") return "var(--allin)";
   const sizes = actions.filter(x => x.kind === "bet" || x.kind === "raise");
   return ["var(--bet1)", "var(--bet2)", "var(--bet3)"][Math.min(sizes.indexOf(a), 2)];
+}
+/** EV 热力色：低 → 深蓝，中 → 黄，高 → 绿。t 是在本节点 EV 区间里的相对位置。 */
+function evColor(t) {
+  const stops = [[26, 42, 66], [58, 92, 140], [227, 179, 65], [63, 185, 80]];
+  const x = Math.max(0, Math.min(1, t)) * (stops.length - 1);
+  const i = Math.min(stops.length - 2, Math.floor(x)), f = x - i;
+  const c = stops[i].map((v, k) => Math.round(v + (stops[i + 1][k] - v) * f));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
 }
 function actionLabel(a) {
   if (a.kind === "check") return "过牌";
@@ -635,21 +646,33 @@ function renderGrid(r) {
       r.kind === "chance" ? "先发转牌" : "终局，没有策略"}</div>`;
     return;
   }
-  // 视角：行动方看策略，对手看到达范围（两边都是预计算好的）
-  [["actor", `${r.player} 策略`], ["opp", `${r.opp} 范围`]].forEach(([k, label]) => {
+  // 视角：行动方看策略，对手看到达范围，翻牌根节点还能看逐手 EV（都是预计算好的）
+  const evOK = !!(r.ev && r.ev.mine);
+  if (state.view === "ev" && !evOK) state.view = "actor";
+  [["actor", `${r.player} 策略`], ["opp", `${r.opp} 范围`], ["ev", "EV"]].forEach(([k, label]) => {
     const b = el("button", state.view === k ? "on" : null, label);
-    b.onclick = () => { state.view = k; state.selected = null; renderGrid(state.node);
-                        $("#detail").innerHTML = "<h2>手牌明细</h2>";
-                        if (state.hero) showHero(); };
+    if (k === "ev" && !evOK) {
+      b.disabled = true; b.style.opacity = .4; b.style.cursor = "default";
+      b.title = r.ev?.why || "这条线没存这一侧的逐手 EV";
+    } else {
+      b.onclick = () => { state.view = k; state.selected = null; renderGrid(state.node);
+                          $("#detail").innerHTML = "<h2>手牌明细</h2>";
+                          if (state.hero) showHero(); };
+    }
     view.appendChild(b);
   });
 
-  const actor = state.view === "actor";
-  $("#gridTitle").textContent = actor
-    ? `${r.player} · ${r.player_role} 的策略`
-    : `${r.opp} · ${r.opp_role} 的到达范围`;
+  const evView = state.view === "ev";
+  const actor = state.view === "actor" || evView;
+  $("#gridTitle").textContent = evView
+    ? `${r.player} · ${r.player_role} 的逐手 EV（翻牌根节点，求解器精确值）`
+    : actor ? `${r.player} · ${r.player_role} 的策略`
+            : `${r.opp} · ${r.opp_role} 的到达范围`;
 
   const cells = actor ? r.cells : r.opp_cells;
+  // EV 视角：底色深浅按这个节点上 EV 的高低铺，绝对值在 tooltip 里
+  const evs = evView ? cells.filter(c => c.ev_node != null).map(c => c.ev_node) : [];
+  const evLo = evs.length ? Math.min(...evs) : 0, evHi = evs.length ? Math.max(...evs) : 1;
   const byHand = Object.fromEntries(cells.map(c => [c.hand, c]));
   const heroClass = state.node?.heroClass;
   for (let i = 0; i < 13; i++) for (let j = 0; j < 13; j++) {
@@ -660,7 +683,15 @@ function renderGrid(r) {
       (state.selected === hand ? " sel" : "") + (heroClass === hand ? " hero" : ""));
     if (c) {
       const bars = el("div", "bars");
-      if (actor) {
+      if (evView) {
+        const t = evHi > evLo ? (c.ev_node - evLo) / (evHi - evLo) : 0.5;
+        const b = el("i");
+        b.style.height = "100%"; b.style.background = evColor(t);
+        bars.appendChild(b);
+        cell.title = `${hand} · EV ${c.ev_node}bb（${c.combos} 个组合的加权平均）\n` +
+          (c.ev ? r.actions.map((a, k) =>
+            `${actionLabel(a)}${sizeTag(a)} ${c.ev[k]}bb · 打 ${pct(c.freqs[k])}`).join("\n") : "");
+      } else if (actor) {
         c.freqs.forEach((f, k) => { const b = el("i");
           b.style.height = (f * 100) + "%"; b.style.background = colorOf(r.actions, k);
           bars.appendChild(b); });
@@ -679,7 +710,18 @@ function renderGrid(r) {
     cell.appendChild(el("div", "lbl", hand));
     grid.appendChild(cell);
   }
-  if (actor) {
+  if (evView) {
+    [0, .25, .5, .75, 1].forEach(t => {
+      const s = el("span"); const sw = el("i"); sw.style.background = evColor(t);
+      s.appendChild(sw);
+      s.appendChild(document.createTextNode((evLo + (evHi - evLo) * t).toFixed(1) + "bb"));
+      legend.appendChild(s);
+    });
+    legend.appendChild(el("span", "muted",
+      `底池 ${r.pot_bb}bb　范围平均 ${r.player} ${r.ev.avg?.oop_avg_ev_bb ?? "?"}bb` +
+      (r.ev.avg?.ip_avg_ev_bb != null ? ` / ${r.opp} ${r.ev.avg.ip_avg_ev_bb}bb` : "") +
+      "　（两边相加 = 底池）"));
+  } else if (actor) {
     r.actions.forEach((a, i) => {
       const s = el("span"); const sw = el("i"); sw.style.background = colorOf(r.actions, i);
       s.appendChild(sw);
@@ -741,9 +783,12 @@ async function showCombos(hand) {
     scenario: state.scenario, history: state.history, hand});
   if (!r.ok) { box.appendChild(el("div", "err", clean(r.error))); return; }
   const acts = state.node.actions;
+  const hasEv = r.combos.some(c => c.ev);
   const t = el("table");
   const head = el("tr");
-  ["组合", "权重", "策略"].forEach(x => head.appendChild(el("th", null, x)));
+  ["组合", "权重", "策略"].concat(hasEv
+    ? acts.map(a => actionLabel(a) + sizeTag(a) + " EV").concat("整手")
+    : []).forEach(x => head.appendChild(el("th", null, x)));
   t.appendChild(head);
   r.combos.forEach(row => {
     const tr = el("tr");
@@ -759,9 +804,21 @@ async function showCombos(hand) {
     c3.appendChild(bar);
     c3.title = acts.map((a, k) => `${actionLabel(a)}${sizeTag(a)} ${pct(row.freqs[k])}`).join(" / ");
     tr.appendChild(c3);
+    if (hasEv) {
+      const best = row.ev ? Math.max(...row.ev) : null;
+      (row.ev || acts.map(() => null)).forEach(v => {
+        const td = el("td", "evcell", v == null ? "—" : v.toFixed(2));
+        if (v != null && v === best) td.classList.add("evbest");
+        tr.appendChild(td);
+      });
+      tr.appendChild(el("td", "evcell", row.ev_node == null ? "—" : row.ev_node.toFixed(2)));
+    }
     t.appendChild(tr);
   });
   box.appendChild(t);
+  if (hasEv) box.appendChild(el("div", "muted",
+    "EV 是求解器在翻牌根节点算的精确值（解到河牌），加粗的是这个组合里最高的一档。" +
+    "被混合的几档 EV 本来就该几乎相等 —— 差得明显的那些档位，频率也接近 0。"));
   box.appendChild(el("div", "muted", r.weights_known
     ? "权重 = 翻前拿这手牌的频率 × 这条线上自己的动作频率。翻前混合的手牌（比如" +
       "只有一半跟注的 Q9s）在根节点就不到 1。花色已换回你输入的牌面。"

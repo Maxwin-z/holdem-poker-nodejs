@@ -220,7 +220,9 @@ class Viewer:
         path = self.lib_dir / f"{canon}_{scenario}.json"
         root = None
         if path.exists():
-            root = json.loads(path.read_text())["root"]
+            doc = json.loads(path.read_text())
+            root = doc["root"]
+            root["_checks"] = doc.get("checks", {})
             root["_idx"] = idx = [{}, {}]
             for side, field in ((0, "combos"), (1, "ip_combos")):
                 for i, c in enumerate(root.get(field, [])):
@@ -418,6 +420,10 @@ class Viewer:
         stack_left = money["eff_chips"] - money["invested"][player] - money["street"][player]
         to_call = max(money["street"]) - money["street"][player]
 
+        # 逐手 EV 只有翻牌根节点有（求解解到河牌，导出只存了到转牌的策略）。
+        ev_src = self.ev_table(tree, canon, scenario, player) if not history else None
+        ev_src = ev_src if ev_src and "per_action" in ev_src else None
+
         cells, agg, total_w = {}, [0.0] * len(actions), 0.0
         for combo in tree.combos[player]:
             slot = self.B.combo_slot(combo)
@@ -428,25 +434,42 @@ class Viewer:
             if not freqs:
                 continue
             cell = cells.setdefault(self.B.hand_class(combo),
-                                    {"combos": 0, "weight": 0.0, "freqs": [0.0] * len(actions)})
+                                    {"combos": 0, "weight": 0.0, "freqs": [0.0] * len(actions),
+                                     "ev": [0.0] * len(actions), "ev_node": 0.0, "ev_w": 0.0})
             cell["combos"] += 1
             cell["weight"] += w
             total_w += w
             for i, f in enumerate(freqs):
                 cell["freqs"][i] += w * f
                 agg[i] += w * f
+            if ev_src:
+                j = ev_src["idx"].get(combo)
+                if j is not None:
+                    cell["ev_w"] += w
+                    for i, col in enumerate(ev_src["per_action"]):
+                        cell["ev"][i] += w * col[j]
+                    cell["ev_node"] += w * sum(ev_src["strategy"][a][j] * ev_src["per_action"][a][j]
+                                               for a in range(len(ev_src["per_action"])))
 
         # 对手那一侧：这个节点上他没有策略（不是他行动），但**到达范围**是有的 ——
         # 「他现在还能拿着什么」跟「我该怎么打」一样是预计算好的信息。
         opp, opp_cells, opp_w = 1 - player, {}, 0.0
+        opp_ev = self.ev_table(tree, canon, scenario, opp) if not history else None
+        opp_ev = opp_ev if opp_ev and "total" in opp_ev else None
         for combo in tree.combos[opp]:
             w = reach[opp][self.B.combo_slot(combo)]
             if w <= 0:
                 continue
-            cell = opp_cells.setdefault(self.B.hand_class(combo), {"combos": 0, "weight": 0.0})
+            cell = opp_cells.setdefault(self.B.hand_class(combo),
+                                        {"combos": 0, "weight": 0.0, "ev": 0.0, "ev_w": 0.0})
             cell["combos"] += 1
             cell["weight"] += w
             opp_w += w
+            if opp_ev:
+                j = opp_ev["idx"].get(combo)
+                if j is not None:
+                    cell["ev_w"] += w
+                    cell["ev"] += w * opp_ev["total"][j]
 
         out.update({
             "kind": "player",
@@ -474,6 +497,8 @@ class Viewer:
                 "weight": round(c["weight"], 6),
                 "share": round(c["weight"] / total_w, 6) if total_w else 0.0,
                 "freqs": [round(f / c["weight"], 6) for f in c["freqs"]],
+                **({"ev": [round(e / c["ev_w"], 4) for e in c["ev"]],
+                    "ev_node": round(c["ev_node"] / c["ev_w"], 4)} if c["ev_w"] else {}),
             } for hand, c in sorted(cells.items())],
             "opp": "IP" if opp == 1 else "OOP",
             "opp_role": ip_role if opp == 1 else oop_role,
@@ -482,7 +507,16 @@ class Viewer:
                 "combos": c["combos"],
                 "weight": round(c["weight"], 6),
                 "share": round(c["weight"] / opp_w, 6) if opp_w else 0.0,
+                **({"ev_node": round(c["ev"] / c["ev_w"], 4)} if c["ev_w"] else {}),
             } for hand, c in sorted(opp_cells.items())],
+            # EV 那一档能不能点：只有翻牌根节点有，且这条线存了那一侧的 EV
+            "ev": {"mine": bool(ev_src), "opp": bool(opp_ev),
+                   **({"avg": {k: round(v, 3) for k, v in
+                        ((self.root_data(canon, scenario) or {}).get("_checks") or {}).items()
+                        if k in ("oop_avg_ev_bb", "ip_avg_ev_bb", "pot_bb")}}
+                      if not history else {}),
+                   "why": ("" if not history else
+                           "只有翻牌根节点有精确 EV —— 求解解到河牌，导出只存了到转牌的策略。")},
         })
         return out
 
@@ -527,6 +561,32 @@ class Viewer:
         sides.sort(key=lambda r: not r["acting"])   # 行动方排前面
         return {"ok": True, "hand": hand, "in_range": True,
                 "hand_class": self.B.hand_class(canon_hand), "sides": sides}
+
+    def ev_table(self, tree, canon, scenario, side):
+        """根节点：每个组合的逐动作 EV + 整手 EV（组合 → 值，规范花色）。
+
+        整手 EV 用 `.json` 里的**浮点**策略算 Σ 策略×EV，不用树里的 u8 频率 ——
+        两者只差量化噪声，但既然精确值就在手边，没理由用有损的那份。
+        """
+        root = self.root_data(canon, scenario)
+        if not root:
+            return None
+        if side == 0:
+            if "ev_bb" not in root:
+                return None
+            # EV 的列序来自 .json 的 actions，表头用的是树里的 actions。两边同一个
+            # 节点、同一个求解器，理应一样；一旦不一样，每一列 EV 都会挂错动作名，
+            # 而且不会有任何报错 —— 所以这里挡一道。
+            if root.get("actions") != tree.actions(0):
+                raise ValueError(f"{canon}_{scenario}: 边车与树的根节点动作不一致 "
+                                 f"{root.get('actions')} vs {tree.actions(0)}")
+            ev, st, combos = root["ev_bb"], root["strategy"], root["combos"]
+            return {"actions": root["actions"], "per_action": ev, "strategy": st,
+                    "combos": combos, "idx": root["_idx"][0]}
+        if "ip_ev_bb" not in root:
+            return None
+        return {"total": root["ip_ev_bb"], "combos": root["ip_combos"],
+                "idx": root["_idx"][1]}
 
     def _root_ev(self, canon, scenario, canon_hand, side):
         """翻牌根节点的逐手 EV。
@@ -584,6 +644,7 @@ class Viewer:
         player = tree.player(node)
         actions = tree.actions(node)
         inv = inverse_perm(perm)
+        ev_src = self.ev_table(tree, canon, scenario, player) if not history else None
         rows = []
         for combo in tree.combos[player]:
             if self.B.hand_class(combo) != hand_class:
@@ -592,13 +653,22 @@ class Viewer:
             freqs = tree.freqs(node, combo)
             if not freqs:
                 continue
-            rows.append({
+            row = {
                 "combo": self.B.apply_perm_hand(combo, inv),
                 "canon": combo,
                 "weight": round(w, 6),
                 "live": w > 0,
                 "freqs": [round(f, 6) for f in freqs],
-            })
+            }
+            j = ev_src["idx"].get(combo) if ev_src else None
+            if j is not None:
+                if "per_action" in ev_src:
+                    row["ev"] = [round(col[j], 4) for col in ev_src["per_action"]]
+                    row["ev_node"] = round(sum(ev_src["strategy"][a][j] * ev_src["per_action"][a][j]
+                                               for a in range(len(ev_src["per_action"]))), 4)
+                else:
+                    row["ev_node"] = round(ev_src["total"][j], 4)
+            rows.append(row)
         rows.sort(key=lambda r: (-r["weight"], r["combo"]))
         return {"ok": True, "hand": hand_class, "actions": actions,
                 "player": "OOP" if player == 0 else "IP", "combos": rows,
