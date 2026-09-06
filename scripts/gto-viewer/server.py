@@ -134,6 +134,8 @@ class Viewer:
                               tuple(SCENARIO_INFO))
         self.lock = threading.Lock()
         self._meta = {}
+        self._roots = {}        # (面, 剧本) → 解好的 .json 根节点（EV + 翻前权重）
+        self._roots_max = max(4, cache_size)
 
     # ---- 剧本清单 ----
 
@@ -202,6 +204,67 @@ class Viewer:
         meta = json.loads(path.read_text())["meta"]
         self._meta[scen] = meta
         return meta
+
+    # ---- 根节点边车：翻前权重 + 逐手 EV ----
+
+    def root_data(self, canon, scenario):
+        """`.json` 的根节点，读一次缓存住。
+
+        树里只有量化策略；EV 和**翻前到达权重**都只在这个边车里。90KB 的文件，
+        但一次网格查询要按组合查几百次，每次重新解析 JSON 是不行的，所以连同
+        「组合 → 下标」的表一起缓存。
+        """
+        key = (canon, scenario)
+        if key in self._roots:
+            return self._roots[key]
+        path = self.lib_dir / f"{canon}_{scenario}.json"
+        root = None
+        if path.exists():
+            root = json.loads(path.read_text())["root"]
+            root["_idx"] = idx = [{}, {}]
+            for side, field in ((0, "combos"), (1, "ip_combos")):
+                for i, c in enumerate(root.get(field, [])):
+                    idx[side][c] = i
+                    idx[side][c[2:] + c[:2]] = i     # 两种写法都收
+        if len(self._roots) >= self._roots_max:
+            self._roots.pop(next(iter(self._roots)))
+        self._roots[key] = root
+        return root
+
+    def start_weights(self, tree, canon, scenario):
+        """翻前到达权重：求解器存的 `normalized_weights`，按各自的最大值归一。
+
+        为什么必须用它：ReachTracker 是从 1.0 乘下来的，等于把「BB 里 48% 跟注的
+        Q9s」和「100% 跟注的 QTs」当成一样多，范围占比和加权平均都会偏。实测
+        S1H 的 Q9s/QTs = 0.484，和图表里的 48.3% 对得上。
+
+        这些权重带了约 1% 的挡牌修正（求解器口径：weights × 对手不撞牌的权重和），
+        用来给逐手 EV 加权是**精确**的（Σw·EV/Σw 逐位重现 .json 里的均值）。
+        旧的 S1/S2/S3 没存 IP 侧的权重，那一侧只能按满权重算，接口里标出来。
+        """
+        root = self.root_data(canon, scenario)
+        scale, known = [[1.0] * 1326, [1.0] * 1326], [False, False]
+        if not root:
+            return scale, known
+        for side, field in ((0, "normalized_weights"), (1, "ip_normalized_weights")):
+            raw = root.get(field)
+            combos = root.get("combos" if side == 0 else "ip_combos")
+            if not raw or not combos:
+                continue
+            top = max(raw) or 1.0
+            for combo, w in zip(combos, raw):
+                scale[side][self.B.combo_slot(combo)] = w / top
+            known[side] = True
+        return scale, known
+
+    def reach(self, tree, canon, scenario, history):
+        """到达权重 = 翻前权重 × 这条线上自己的动作频率。"""
+        weights, known = self.start_weights(tree, canon, scenario)
+        reach, node = self.B.reach(tree, history)
+        for side in (0, 1):
+            w = weights[side]
+            reach[side] = [r * w[i] for i, r in enumerate(reach[side])]
+        return reach, node, known
 
     # ---- 走线 ----
 
@@ -292,7 +355,7 @@ class Viewer:
         tree, canon, perm = self.load(flop, scenario)
         history = self.canon_history(steps, perm)
         money = self.walk_money(tree, history)
-        reach, node = self.B.reach(tree, history)
+        reach, node, w_known = self.reach(tree, canon, scenario, history)
         assert node == money["node"], "两次走线结果不一致"
 
         cpb = money["chips_per_bb"]
@@ -325,6 +388,8 @@ class Viewer:
             "pot_bb": to_bb(pot),
             "pot_chips": pot,
             "reach": {"oop": counts[0], "ip": counts[1]},
+            # 哪一侧用上了求解器存的翻前权重（旧的 S1/S2/S3 没存 IP 侧的）
+            "weights": {"oop": w_known[0], "ip": w_known[1]},
             "roles": {"oop": oop_role, "ip": ip_role},
             "history": steps or [],
         }
@@ -426,7 +491,7 @@ class Viewer:
         tree, canon, perm = self.load(flop, scenario)
         canon_hand = self.B.apply_perm_hand(hand, perm)
         history = self.canon_history(steps, perm)
-        reach, node = self.B.reach(tree, history)
+        reach, node, w_known = self.reach(tree, canon, scenario, history)
         board = set(parse_cards(flop)) | {s["card"] for s in (steps or [])
                                           if isinstance(s, dict) and "card" in s}
         if hand[:2] in board or hand[2:] in board:
@@ -464,24 +529,25 @@ class Viewer:
                 "hand_class": self.B.hand_class(canon_hand), "sides": sides}
 
     def _root_ev(self, canon, scenario, canon_hand, side):
-        path = self.lib_dir / f"{canon}_{scenario}.json"
-        if not path.exists():
+        """翻牌根节点的逐手 EV。
+
+        只有根节点有：求解是解到河牌的（所以这些 EV 是全局精确值），但导出只存了
+        到转牌的**策略** —— EV 不是策略，当时没一起导出。根节点以下要 EV 只能重解。
+        IP 侧根节点不行动，所以没有「各个动作」，只有整手 EV；旧的 S1/S2/S3 连这个
+        也没存。
+        """
+        root = self.root_data(canon, scenario)
+        if not root:
             return None
-        root = json.loads(path.read_text())["root"]
-        key = "combos" if side == 0 else "ip_combos"
-        if key not in root:
-            return None
-        combos = root[key]
-        idx = combos.index(canon_hand) if canon_hand in combos else None
+        idx = root["_idx"][side].get(canon_hand)
         if idx is None:
-            flipped = canon_hand[2:] + canon_hand[:2]
-            idx = combos.index(flipped) if flipped in combos else None
-        if idx is None:
             return None
-        if side == 0:
+        if side == 0 and "ev_bb" in root:
             return {"per_action": [round(e[idx], 4) for e in root["ev_bb"]],
                     "actions": root["actions"], "unit": "bb"}
-        return {"total": round(root["ip_ev_bb"][idx], 4), "unit": "bb"}
+        if side == 1 and "ip_ev_bb" in root:
+            return {"total": round(root["ip_ev_bb"][idx], 4), "unit": "bb"}
+        return None
 
     def _group_ev(self, canon, scenario, perm, side, real_combos, actions):
         """一组组合在翻牌根节点的逐动作 EV：每个组合一行 + 均值。
@@ -512,7 +578,7 @@ class Viewer:
         """一个手牌类别在当前节点的逐组合明细（真实花色）。"""
         tree, canon, perm = self.load(flop, scenario)
         history = self.canon_history(steps, perm)
-        reach, node = self.B.reach(tree, history)
+        reach, node, w_known = self.reach(tree, canon, scenario, history)
         if tree.kind(node) != self.B.KIND_PLAYER:
             raise ValueError("这个节点不是决策点")
         player = tree.player(node)
@@ -535,7 +601,8 @@ class Viewer:
             })
         rows.sort(key=lambda r: (-r["weight"], r["combo"]))
         return {"ok": True, "hand": hand_class, "actions": actions,
-                "player": "OOP" if player == 0 else "IP", "combos": rows}
+                "player": "OOP" if player == 0 else "IP", "combos": rows,
+                "weights_known": w_known[player]}
 
     def explain(self, flop, scenario, steps, hand, side=None):
         """「为什么这么打」—— 一张只放**算得出来**的数的卡片。
@@ -555,7 +622,7 @@ class Viewer:
         """
         tree, canon, perm = self.load(flop, scenario)
         history = self.canon_history(steps, perm)
-        reach, node = self.B.reach(tree, history)
+        reach, node, w_known = self.reach(tree, canon, scenario, history)
         if tree.kind(node) != self.B.KIND_PLAYER:
             raise ValueError("这个节点不是决策点")
         actor = tree.player(node)
@@ -707,6 +774,7 @@ class Viewer:
             "actions": [{"label": a, "kind": action_kind(a)} for a in actions],
             "range": {"mine_combos": len(mine), "mine_weight": round(mine_w, 3),
                       "opp_combos": len(theirs), "opp_weight": round(theirs_w, 3)},
+            "weights": {"mine": w_known[me], "opp": w_known[opp]},
             "groups": out,
             "responses": responses,
         }

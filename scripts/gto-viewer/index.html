@@ -762,8 +762,11 @@ async function showCombos(hand) {
     t.appendChild(tr);
   });
   box.appendChild(t);
-  box.appendChild(el("div", "muted",
-    "权重 = 走到这个节点还剩多少（翻牌根节点都是 1）。花色已换回你输入的牌面。"));
+  box.appendChild(el("div", "muted", r.weights_known
+    ? "权重 = 翻前拿这手牌的频率 × 这条线上自己的动作频率。翻前混合的手牌（比如" +
+      "只有一半跟注的 Q9s）在根节点就不到 1。花色已换回你输入的牌面。"
+    : "权重 = 走到这个节点还剩多少。这条线没存这一侧的翻前权重，按满权重算。" +
+      "花色已换回你输入的牌面。"));
   showWhy(box, hand);
 }
 
@@ -934,7 +937,11 @@ async function showWhy(box, hand, side) {
       "扣掉跟这手牌撞牌的组合），不是估的。" : "") +
     (r.groups.some(g => g.ev && g.ev.mean) ? "EV 只有翻牌根节点有；均衡里被混合的几档 EV 本来就该" +
       "相等，所以那一行看不出高下 —— 真正决定选哪一档的信息在上面这段应对里。" : "") +
-    "占比和强弱按到达权重算，翻前混合频率的手牌暂按满权重计。"));
+    (r.weights.mine && r.weights.opp
+      ? "占比和强弱按到达权重算 —— 翻前权重用的是求解器存的那份，混合频率的手牌不按满权重计。"
+      : "占比和强弱按到达权重算；这条线没存" +
+        (r.weights.mine ? "对手侧" : r.weights.opp ? "自己这侧" : "两侧") +
+        "的翻前权重，那一侧按满权重计。")));
   card.appendChild(foot);
   slot.appendChild(card);
 }
