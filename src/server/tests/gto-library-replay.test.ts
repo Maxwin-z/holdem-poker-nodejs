@@ -137,7 +137,7 @@ describe("gto-library hand replay (requires the mounted library)", function (thi
 
     const advice = served!.advice as any;
     assert.equal(advice.trust, "solved");
-    assert.match(advice.dataSource, /^gto-library-v1 S[123]$/);
+    assert.match(advice.dataSource, /^gto-library-v1 S[123]H?$/);
     assert.ok(
       advice.notes.some((note: string) => note.includes("求解器频率")),
       `per-size frequencies should survive into review: ${JSON.stringify(advice.notes)}`
@@ -203,7 +203,7 @@ describe("gto-library hand replay (requires the mounted library)", function (thi
     const published = game.latestAdviceByToken[human.token] as any;
     assert.equal(published.kind, "postflop");
     assert.equal(published.trust, "solved");
-    assert.match(published.dataSource, /^gto-library-v1 S[123]$/);
+    assert.match(published.dataSource, /^gto-library-v1 S[123]H?$/);
 
     // Acting now attaches that advice to the decision review reads back.
     freeze(game);

@@ -3,7 +3,7 @@ import type { Card } from "../../ApiType";
 import type { BotStrategyRequest } from "../bot/types";
 import { GtoLibraryClient } from "../gto-library/client";
 import { buildPostflopHistory, matchScenario } from "../gto-library/scenario";
-import type { ScenarioId } from "../gto-library/scenario";
+import type { ScenarioId, ScenarioMetas } from "../gto-library/scenario";
 import type { ScenarioMeta } from "../gto-library/client";
 import { LibraryStrategyProvider, toBotChoice } from "../gto-library/provider";
 import type { LibraryClient } from "../gto-library/library-client";
@@ -20,7 +20,8 @@ function cards(text: string): Card[] {
   return (text.match(/.{2}/g) || []).map(card);
 }
 
-const METAS: Record<ScenarioId, ScenarioMeta> = {
+/** What the production HTTP library carries: the three original two-handed trees. */
+const METAS: ScenarioMetas = {
   S1: {
     chips_per_bb: 20,
     starting_pot_bb: 5,
@@ -575,6 +576,164 @@ describe("gto-library scenario matcher", () => {
         advice!.limitations.some((l) => l.includes("六人桌")),
         JSON.stringify(advice!.limitations)
       );
+    });
+  });
+
+  describe("the six new trees (local library with all nine scenarios)", () => {
+    /** What the USB library carries since 2026-09-05. */
+    const FULL: ScenarioMetas = {
+      ...METAS,
+      S1H: { chips_per_bb: 20, starting_pot_bb: 5, effective_stack_bb: 97.5, preflop_line: "SB open 2.5x, BB call", faces: 1755 },
+      S2H: { chips_per_bb: 20, starting_pot_bb: 20, effective_stack_bb: 90, preflop_line: "SB open 2.5x, BB 3-bet 10bb, SB call", faces: 1755 },
+      S3H: { chips_per_bb: 20, starting_pot_bb: 44, effective_stack_bb: 78, preflop_line: "4-bet", faces: 1755 },
+      S1P: { chips_per_bb: 20, starting_pot_bb: 6, effective_stack_bb: 97, preflop_line: "SB open 3bb, BB call", faces: 1755 },
+      S2P: { chips_per_bb: 20, starting_pot_bb: 17.5, effective_stack_bb: 92, preflop_line: "CO open 2.5bb, BTN 3-bet 8bb, CO call", faces: 1755 },
+      S2CC: { chips_per_bb: 20, starting_pot_bb: 22.5, effective_stack_bb: 90, preflop_line: "BTN open, SB 3-bet 10bb, BB cold-call", faces: 1755 },
+    };
+
+    /** Six-max seats [SB, BB, UTG, MP, CO, BTN] with explicit preflop totals per seat (chips). */
+    function table(totals: Record<string, number>, live: string[], history: BotStrategyRequest["actionHistory"], acting: string) {
+      const tokens = ["sb", "bb", "utg", "mp", "co", "btn"];
+      const players: BotStrategyRequest["players"] = {};
+      tokens.forEach((token) => {
+        players[token] = {
+          bet: 0,
+          totalBets: totals[token] || 0,
+          stack: 200,
+          isFolded: !live.includes(token),
+          isAllIn: false,
+          hands: cards("Ah2h"),
+        };
+      });
+      return srpRequest({ sortedUsers: tokens, players, actionHistory: history, actingToken: acting });
+    }
+
+    it("prefers the heads-up re-solve over the old tree at a two-handed table, as an exact solve", () => {
+      const decision = matchScenario(srpRequest(), FULL);
+      assert.isTrue(decision.ok, JSON.stringify(decision));
+      if (!decision.ok) return;
+      assert.equal(decision.scenario, "S1H");
+      assert.isFalse(decision.borrowed);
+      // and still falls back to S1 where only the old trees exist
+      const legacy = matchScenario(srpRequest(), METAS);
+      if (legacy.ok) assert.equal(legacy.scenario, "S1");
+    });
+
+    it("serves the six-max blind war from S1P: SB opens 3bb, BB calls, SB leads", () => {
+      const decision = matchScenario(
+        table({ sb: 6, bb: 6 }, ["sb", "bb"], [
+          { round: 0, type: "raise", token: "sb", amount: 6 },
+          { round: 0, type: "call", token: "bb", amount: 6 },
+        ], "sb"),
+        FULL
+      );
+      assert.isTrue(decision.ok, JSON.stringify(decision));
+      if (!decision.ok) return;
+      assert.equal(decision.scenario, "S1P");
+      assert.equal(decision.expectedPlayer, "OOP");
+      assert.isFalse(decision.borrowed, "SB/BB are the seats S1P was solved for");
+      assert.closeTo(decision.observed.potBb, 6, 0.01);
+      assert.closeTo(decision.observed.effectiveStackBb, 97, 0.01);
+    });
+
+    it("labels S1P as approximate when other seats hold the same roles", () => {
+      // UTG opens, BTN calls: opener out of position, but not the SB/BB ranges.
+      const decision = matchScenario(
+        table({ sb: 1, bb: 2, utg: 6, btn: 6 }, ["utg", "btn"], [
+          { round: 0, type: "raise", token: "utg", amount: 6 },
+          { round: 0, type: "call", token: "btn", amount: 6 },
+        ], "utg"),
+        FULL
+      );
+      assert.isTrue(decision.ok, JSON.stringify(decision));
+      if (decision.ok) {
+        assert.equal(decision.scenario, "S1P");
+        assert.isTrue(decision.borrowed);
+      }
+    });
+
+    it("serves the in-position three-bettor from S2P: CO opens 2.5bb, BTN 3-bets 8bb, CO calls", () => {
+      const decision = matchScenario(
+        table({ sb: 1, bb: 2, co: 16, btn: 16 }, ["co", "btn"], [
+          { round: 0, type: "raise", token: "co", amount: 5 },
+          { round: 0, type: "raise", token: "btn", amount: 16 },
+          { round: 0, type: "call", token: "co", amount: 16 },
+        ], "co"),
+        FULL
+      );
+      assert.isTrue(decision.ok, JSON.stringify(decision));
+      if (!decision.ok) return;
+      assert.equal(decision.scenario, "S2P");
+      assert.equal(decision.expectedPlayer, "OOP");
+      assert.isFalse(decision.borrowed);
+      // 8 + 8 + the two folded blinds = 17.5bb, the pot the tree was solved with
+      assert.closeTo(decision.observed.potBb, 17.5, 0.01);
+      assert.closeTo(decision.observed.effectiveStackBb, 92, 0.01);
+    });
+
+    it("serves the cold-call squeeze from S2CC with the folded opener's chips in the pot", () => {
+      // BTN opens 2.5bb, SB 3-bets to 10bb, BB cold-calls, BTN folds.
+      const decision = matchScenario(
+        table({ sb: 20, bb: 20, btn: 5 }, ["sb", "bb"], [
+          { round: 0, type: "raise", token: "btn", amount: 5 },
+          { round: 0, type: "raise", token: "sb", amount: 20 },
+          { round: 0, type: "call", token: "bb", amount: 20 },
+          { round: 0, type: "fold", token: "btn" },
+        ], "sb"),
+        FULL
+      );
+      assert.isTrue(decision.ok, JSON.stringify(decision));
+      if (!decision.ok) return;
+      assert.equal(decision.scenario, "S2CC");
+      assert.equal(decision.expectedPlayer, "OOP");
+      assert.isFalse(decision.borrowed);
+      assert.isFalse(decision.lineBorrowed);
+      assert.closeTo(decision.observed.potBb, 22.5, 0.01);
+      assert.closeTo(decision.observed.effectiveStackBb, 90, 0.01);
+    });
+
+    it("keeps the MP cold-call-then-call route as a borrowed S2CC, no flag needed", () => {
+      const tokens = ["sb", "bb", "utg", "mp", "co", "btn"];
+      const players: BotStrategyRequest["players"] = {};
+      tokens.forEach((token) => {
+        const live = token === "bb" || token === "mp";
+        players[token] = { bet: 0, totalBets: live ? 20 : token === "utg" ? 6 : token === "sb" ? 1 : 0, stack: live ? 220 : 100, isFolded: !live, isAllIn: false, hands: cards("Ah2h") };
+      });
+      const decision = matchScenario(
+        srpRequest({
+          sortedUsers: tokens, players, actingToken: "bb",
+          actionHistory: [
+            { round: 0, type: "raise", token: "utg", amount: 6 },
+            { round: 0, type: "call", token: "mp", amount: 6 },
+            { round: 0, type: "raise", token: "bb", amount: 20 },
+            { round: 0, type: "call", token: "mp", amount: 20 },
+          ],
+        }),
+        FULL
+      );
+      // The route differs from the solved one (MP entered before the 3-bet), so
+      // it stays behind the line-borrow switch even with S2CC available.
+      assert.isFalse(decision.ok);
+      process.env.GTO_ALLOW_LINE_BORROW = "1";
+      const borrowed = matchScenario(
+        srpRequest({
+          sortedUsers: tokens, players, actingToken: "bb",
+          actionHistory: [
+            { round: 0, type: "raise", token: "utg", amount: 6 },
+            { round: 0, type: "call", token: "mp", amount: 6 },
+            { round: 0, type: "raise", token: "bb", amount: 20 },
+            { round: 0, type: "call", token: "mp", amount: 20 },
+          ],
+        }),
+        FULL
+      );
+      delete process.env.GTO_ALLOW_LINE_BORROW;
+      assert.isTrue(borrowed.ok, JSON.stringify(borrowed));
+      if (borrowed.ok) {
+        assert.equal(borrowed.scenario, "S2CC");
+        assert.isTrue(borrowed.lineBorrowed);
+        assert.isTrue(borrowed.borrowed);
+      }
     });
   });
 

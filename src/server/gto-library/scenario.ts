@@ -2,7 +2,18 @@ import type { BotStrategyRequest } from "../bot/types";
 import { cardToString, cardsToString, gameChipsToSolverChips } from "./cards";
 import type { ScenarioMeta } from "./client";
 
-export type ScenarioId = "S1" | "S2" | "S3";
+/**
+ * Solved trees. S1/S2/S3 are the original two-handed solves (ranges from the
+ * overlay chart); S1H/S2H/S3H are the same three lines re-solved with the
+ * heads-up 100bb ranges the bots now play (docs/GTO_RESEARCH_2026-09.md §7.5);
+ * S1P/S2P/S2CC are six-max lines solved with the six-max chart's ranges
+ * (docs/cloud/scenarios-6max.json). Which of them exist depends on the library
+ * behind the client — the production HTTP library only carries the first three
+ * — so every match is availability-driven.
+ */
+export type ScenarioId = "S1" | "S2" | "S3" | "S1H" | "S2H" | "S3H" | "S1P" | "S2P" | "S2CC";
+export const ALL_SCENARIOS: ScenarioId[] = ["S1", "S2", "S3", "S1H", "S2H", "S3H", "S1P", "S2P", "S2CC"];
+export type ScenarioMetas = Partial<Record<ScenarioId, ScenarioMeta>>;
 
 /**
  * Why a decision could not be served from the library. These are the buckets
@@ -111,6 +122,15 @@ const SPR_BAND: Record<ScenarioId, [number, number]> = {
   S1: [0.55, 1.25],
   S2: [0.7, 1.25],
   S3: [0.9, 1.1],
+  // PROVISIONAL (2026-09-05): the six new trees have not had their own SPR
+  // sweep yet (runbook §4 step 3). They reuse the band of the tree with the
+  // same structure — single raised pot, 3-bet pot, 4-bet pot — until measured.
+  S1H: [0.55, 1.25],
+  S1P: [0.55, 1.25],
+  S2H: [0.7, 1.25],
+  S2P: [0.7, 1.25],
+  S2CC: [0.7, 1.25],
+  S3H: [0.9, 1.1],
 };
 
 function sprBand(scenario: ScenarioId): [number, number] {
@@ -176,7 +196,7 @@ export interface MatchOptions {
 
 export function matchScenario(
   request: BotStrategyRequest,
-  metas: Record<ScenarioId, ScenarioMeta>,
+  metas: ScenarioMetas,
   options: MatchOptions = {}
 ): ScenarioDecision {
   const { round, sortedUsers, players, bbChips, boardCards, actingToken } = request;
@@ -184,21 +204,6 @@ export function matchScenario(
   if (round === 0) return { ok: false, reason: "preflop" };
   if (round >= 3 && !options.allowRiver) return { ok: false, reason: "river-not-in-library" };
   if (round > 3) return { ok: false, reason: "river-not-in-library" };
-
-  // The library models a two-handed game, where the small blind is the button
-  // and therefore acts last after the flop. At a six-max table the button is a
-  // third seat, so a blind-versus-blind pot has the small blind acting *first*
-  // — the two seats hold the opposite positions to the ones the tree solved.
-  // The trees are range-bound to those positions (the out-of-position node
-  // holds the caller's 651 combos, not the opener's), so a six-max pot is a
-  // different game and not something to serve by swapping the seats over.
-  if (sortedUsers.length !== 2 && !allowPositionalBorrow()) {
-    return {
-      ok: false,
-      reason: "not-heads-up-table",
-      detail: `${sortedUsers.length} seats`,
-    };
-  }
 
   const live = sortedUsers.filter((token) => !players[token]?.isFolded);
   if (live.length !== 2) {
@@ -209,8 +214,8 @@ export function matchScenario(
   // out of position. Two handed that is the big blind, because the small blind
   // holds the button; at a larger table it is the seat closest to the button's
   // left. This must mirror Game.firstToActPostflop exactly.
-  const postflopOrder =
-    sortedUsers.length === 2 ? [sortedUsers[1], sortedUsers[0]] : sortedUsers;
+  const headsUp = sortedUsers.length === 2;
+  const postflopOrder = headsUp ? [sortedUsers[1], sortedUsers[0]] : sortedUsers;
   const liveOrdered = postflopOrder.filter((token) => !players[token]?.isFolded);
   const oop = liveOrdered[0];
   const ip = liveOrdered[1];
@@ -222,9 +227,26 @@ export function matchScenario(
       amountBb: (entry.amount || 0) / bbChips,
     }));
 
-  const line =
-    classifyPreflop(preflop, oop, ip) ||
-    (allowLineBorrow() ? classifyBorrowedLine(preflop, oop, ip) : null);
+  // Blinds that folded left their money behind. The two-handed trees model a
+  // pot with no dead money, so counting it is what surfaces the mismatch rather
+  // than hiding it (a folded small blind makes a 5bb pot into 5.5bb); the
+  // six-max trees were solved *with* their dead money (S2CC's 22.5bb pot holds
+  // the folded opener's 2.5bb), so the same sum is what makes those match.
+  const folded = sortedUsers.filter((token) => players[token]?.isFolded);
+  const deadChips = folded.reduce((total, token) => total + (players[token].totalBets || 0), 0);
+  const foldedOpenBb = Math.max(0, ...folded.map((token) => (players[token].totalBets || 0) / bbChips));
+  // `sortedUsers` starts at the small blind (Room.sortUsersBySmallBlind), so
+  // the button is the last seat and the cutoff the one before it.
+  const seats: SeatContext = {
+    headsUp,
+    sb: sortedUsers[0],
+    bb: sortedUsers[1],
+    co: sortedUsers.length >= 4 ? sortedUsers[sortedUsers.length - 2] : undefined,
+    btn: headsUp ? sortedUsers[0] : sortedUsers[sortedUsers.length - 1],
+    foldedOpenBb,
+  };
+
+  const line = classifyPreflop(preflop, oop, ip, seats);
   if (!line) {
     return {
       ok: false,
@@ -235,17 +257,30 @@ export function matchScenario(
     };
   }
 
-  const meta = metas[line.scenario];
+  // The first candidate the library behind us actually carries wins. The
+  // two-handed trees only serve a larger table through the positional borrow
+  // (the seats hold the solved positions but not the solved ranges), and a
+  // borrowed *route* only when that borrow is switched on.
+  const candidates = line.candidates.filter((candidate) => {
+    if (!metas[candidate.scenario]) return false;
+    if (candidate.lineBorrowed && !allowLineBorrow()) return false;
+    if (!headsUp && HEADS_UP_TREES.has(candidate.scenario) && !allowPositionalBorrow()) return false;
+    return true;
+  });
+  const pick = candidates[0];
+  if (!pick) {
+    const wanted = line.candidates.map((candidate) => candidate.scenario).join("/");
+    if (!headsUp && line.candidates.every((candidate) => HEADS_UP_TREES.has(candidate.scenario))) {
+      return { ok: false, reason: "not-heads-up-table", detail: `${sortedUsers.length} seats (${wanted})` };
+    }
+    return { ok: false, reason: "preflop-line-unsupported", detail: `${wanted} not in library` };
+  }
+  const scenario = pick.scenario;
+  const meta = metas[scenario]!;
   // Both figures describe the table as the flop is dealt, which is what the
   // scenario was solved at. Measuring the *current* pot would grow with every
   // postflop bet and push turn decisions out of tolerance for no good reason.
   const contributions = preflopContributions(request);
-  // Blinds that folded left their money behind. The trees model a two-handed
-  // pot with no dead money, so counting it is what surfaces the mismatch
-  // rather than hiding it: a folded small blind makes a 5bb pot into 5.5bb.
-  const deadChips = sortedUsers
-    .filter((token) => players[token]?.isFolded)
-    .reduce((total, token) => total + (players[token].totalBets || 0), 0);
   const potBb =
     (live.reduce((total, token) => total + (contributions[token] || 0), 0) + deadChips) / bbChips;
   const effectiveStackBb =
@@ -258,13 +293,13 @@ export function matchScenario(
     return {
       ok: false,
       reason: "stack-out-of-tolerance",
-      detail: `${effectiveStackBb.toFixed(2)}bb vs ${meta.effective_stack_bb}bb (${line.scenario})`,
+      detail: `${effectiveStackBb.toFixed(2)}bb vs ${meta.effective_stack_bb}bb (${scenario})`,
     };
   }
 
   const spr = effectiveStackBb / potBb;
   const solvedSpr = meta.effective_stack_bb / meta.starting_pot_bb;
-  const [low, high] = sprBand(line.scenario);
+  const [low, high] = sprBand(scenario);
   const ratio = spr / solvedSpr;
   if (ratio < low || ratio > high) {
     // Same verdict either way, but the two causes need different fixes and one
@@ -281,7 +316,7 @@ export function matchScenario(
       detail:
         `SPR ${spr.toFixed(2)} vs ${solvedSpr.toFixed(2)} ` +
         `(底池 ${potBb.toFixed(2)}bb vs 解算 ${meta.starting_pot_bb}bb / ` +
-        `后手 ${effectiveStackBb.toFixed(2)}bb, ${line.scenario}，开池 ${line.openBb.toFixed(2)}bb)`,
+        `后手 ${effectiveStackBb.toFixed(2)}bb, ${scenario}，开池 ${line.openBb.toFixed(2)}bb)`,
     };
   }
 
@@ -331,17 +366,33 @@ export function matchScenario(
 
   return {
     ok: true,
-    scenario: line.scenario,
+    scenario,
     flop: cardsToString(boardCards.slice(0, 3)),
     hand: cardsToString(hero.slice(0, 2)),
     history,
     expectedPlayer: actingToken === oop ? "OOP" : "IP",
-    borrowed: sortedUsers.length !== 2 || !!line.lineBorrowed,
-    lineBorrowed: !!line.lineBorrowed,
+    // Approximate whenever the seats or the route differ from the solved game:
+    // a two-handed tree at a larger table, a six-max tree served to seats other
+    // than the ones it was solved for, or a borrowed preflop route.
+    borrowed: !line.exactSeats || !!pick.lineBorrowed || (!headsUp && HEADS_UP_TREES.has(scenario)),
+    lineBorrowed: !!pick.lineBorrowed,
     potScale,
     observed: { potBb, effectiveStackBb, spr, openBb: line.openBb },
     river,
   };
+}
+
+/** Trees solved as a two-handed game; at a larger table they are a positional borrow. */
+const HEADS_UP_TREES = new Set<ScenarioId>(["S1", "S2", "S3", "S1H", "S2H", "S3H"]);
+
+interface SeatContext {
+  headsUp: boolean;
+  sb: string;
+  bb: string;
+  co?: string;
+  btn: string;
+  /** Largest preflop contribution left behind by a folded seat, in bb (0 when none). */
+  foldedOpenBb: number;
 }
 
 /**
@@ -359,22 +410,36 @@ function preflopContributions(request: BotStrategyRequest): Record<string, numbe
   return contributions;
 }
 
-interface PreflopLine {
+interface Candidate {
   scenario: ScenarioId;
-  openBb: number;
   /** The roles match, but the route to them is not the one that was solved. */
   lineBorrowed?: boolean;
 }
 
+interface PreflopLine {
+  /** Trees that solved this role pattern, best first. */
+  candidates: Candidate[];
+  openBb: number;
+  /** The live seats are the very seats the first candidate was solved for. */
+  exactSeats: boolean;
+}
+
 /**
- * Map the actual preflop betting to one of the three solved lines.
+ * Map the actual preflop betting to the solved lines that fit it.
  *
  * The test is on **roles, not seats**. Each tree binds a betting role to a
- * position: S1 puts the opener in position and the caller out of it, S2 puts
- * the three-bettor out of position, S3 the four-bettor back in position. A pot
- * matches only when the live seats hold those same roles — which is why a
- * six-max blind-versus-blind pot never matches (there the opener acts first)
- * while a button-versus-blind pot does.
+ * position, and a pot matches a tree when the live seats hold those roles:
+ *
+ *   opener in position, caller out     → S1H (two-handed) / S1 (two-handed, older ranges)
+ *   opener out of position, caller in  → S1P (six-max: SB opens, BB calls)
+ *   three-bettor out of position       → S2H / S2
+ *   three-bettor in position           → S2P (six-max: CO opens, BTN 3-bets)
+ *   OOP 3-bet, IP cold-call, opener folded → S2CC (six-max: BTN opens, SB 3-bets, BB calls)
+ *   four-bettor in position            → S3H / S3
+ *
+ * At a two-handed table the H trees come first (their ranges are the ones the
+ * bots play there); the older S1/S2/S3 stay as the fallback for a library that
+ * lacks them. Whether a candidate is *available* is the matcher's business.
  *
  * Anything else — limp pots, five-bets, non-standard sizing — is not covered.
  * See LIBRARY_V1 §5.3 for why guessing here is harmful.
@@ -382,20 +447,43 @@ interface PreflopLine {
 function classifyPreflop(
   steps: PreflopStep[],
   oop: string,
-  ip: string
+  ip: string,
+  seats: SeatContext
 ): PreflopLine | null {
   const aggressive = (type: string) => type === "raise" || type === "bet" || type === "allin";
+  const headsUpFirst = (h: ScenarioId, legacy: ScenarioId): Candidate[] =>
+    seats.headsUp ? [{ scenario: h }, { scenario: legacy }] : [{ scenario: legacy }];
 
   if (steps.length === 2) {
-    const [open, response] = steps;
+    const [first, response] = steps;
+    if (response.type !== "call" || !aggressive(first.type)) return null;
+    // Opener in position (button versus blind, or the two-handed small blind).
+    if (first.token === ip && response.token === oop && inBand(first.amountBb, OPEN_BB)) {
+      return { candidates: headsUpFirst("S1H", "S1"), openBb: first.amountBb, exactSeats: seats.headsUp };
+    }
+    // Opener out of position: the six-max blind war (SB opens, BB calls), or any
+    // earlier seat opening and a later one calling — same roles, other ranges.
+    if (first.token === oop && response.token === ip && inBand(first.amountBb, OPEN_BB) && !seats.headsUp) {
+      return {
+        candidates: [{ scenario: "S1P" }],
+        openBb: first.amountBb,
+        exactSeats: oop === seats.sb && ip === seats.bb,
+      };
+    }
+    // Squeeze pot: a third seat opened and folded, the out-of-position player
+    // raised into the 3-bet band and the in-position player cold-called it.
     if (
-      open.token === ip &&
-      aggressive(open.type) &&
-      inBand(open.amountBb, OPEN_BB) &&
-      response.token === oop &&
-      response.type === "call"
+      first.token === oop &&
+      response.token === ip &&
+      inBand(first.amountBb, THREE_BET_BB) &&
+      Math.abs(response.amountBb - first.amountBb) < 1e-6 &&
+      seats.foldedOpenBb >= OPEN_BB.min
     ) {
-      return { scenario: "S1", openBb: open.amountBb };
+      return {
+        candidates: [{ scenario: "S2CC" }, { scenario: "S2", lineBorrowed: true }],
+        openBb: seats.foldedOpenBb,
+        exactSeats: oop === seats.sb && ip === seats.bb,
+      };
     }
     return null;
   }
@@ -412,7 +500,49 @@ function classifyPreflop(
       response.token === ip &&
       response.type === "call"
     ) {
-      return { scenario: "S2", openBb: open.amountBb };
+      return { candidates: headsUpFirst("S2H", "S2"), openBb: open.amountBb, exactSeats: seats.headsUp };
+    }
+    // Three-bettor in position: the opener acts first after the flop.
+    if (
+      open.token === oop &&
+      aggressive(open.type) &&
+      inBand(open.amountBb, OPEN_BB) &&
+      threeBet.token === ip &&
+      aggressive(threeBet.type) &&
+      inBand(threeBet.amountBb, THREE_BET_BB) &&
+      response.token === oop &&
+      response.type === "call" &&
+      !seats.headsUp
+    ) {
+      return {
+        candidates: [{ scenario: "S2P" }],
+        openBb: open.amountBb,
+        exactSeats: oop === seats.co && ip === seats.btn,
+      };
+    }
+    // The in-position player cold-called someone else's open, the
+    // out-of-position player squeezed and the caller called again. S2CC's seats
+    // and pot, but a caller who entered before the 3-bet: a different range.
+    if (
+      open.token === ip &&
+      open.type === "call" &&
+      open.amountBb <= OPEN_BB.max &&
+      threeBet.token === oop &&
+      aggressive(threeBet.type) &&
+      inBand(threeBet.amountBb, THREE_BET_BB) &&
+      response.token === ip &&
+      response.type === "call" &&
+      Math.abs(response.amountBb - threeBet.amountBb) < 1e-6 &&
+      seats.foldedOpenBb >= OPEN_BB.min
+    ) {
+      return {
+        candidates: [
+          { scenario: "S2CC", lineBorrowed: true },
+          { scenario: "S2", lineBorrowed: true },
+        ],
+        openBb: open.amountBb,
+        exactSeats: false,
+      };
     }
     return null;
   }
@@ -432,7 +562,7 @@ function classifyPreflop(
       response.token === oop &&
       response.type === "call"
     ) {
-      return { scenario: "S3", openBb: open.amountBb };
+      return { candidates: headsUpFirst("S3H", "S3"), openBb: open.amountBb, exactSeats: seats.headsUp };
     }
     return null;
   }
@@ -460,45 +590,9 @@ function classifyPreflop(
  * point they are a four-bettor, not S2's caller, and serving them S2 would be
  * the same silent error as swapping the seats over.
  */
-function classifyBorrowedLine(
-  steps: PreflopStep[],
-  oop: string,
-  ip: string
-): PreflopLine | null {
-  if (steps.length < 2) return null;
-  const aggressive = (type: string) => type === "raise" || type === "bet" || type === "allin";
-
-  if (steps.filter((step) => aggressive(step.type)).length !== 1) return null;
-
-  const last = steps[steps.length - 1];
-  const raise = steps[steps.length - 2];
-  if (last.token !== ip || last.type !== "call") return null;
-  if (raise.token !== oop || !aggressive(raise.type)) return null;
-  if (!inBand(raise.amountBb, THREE_BET_BB)) return null;
-  // "Raise to" and "call to" are both street totals, so a caller who is not
-  // matching the raise is short or all-in — a different node either way.
-  if (Math.abs(last.amountBb - raise.amountBb) > 1e-6) return null;
-
-  // Whatever came before must be the in-position player putting in open-sized
-  // money passively. Anything else (a limp war, the out-of-position player
-  // calling first) is a shape this borrow makes no claim about.
-  const before = steps.slice(0, steps.length - 2);
-  if (
-    before.some(
-      (step) => step.token !== ip || step.type !== "call" || step.amountBb > OPEN_BB.max
-    )
-  ) {
-    return null;
-  }
-
-  return {
-    scenario: "S2",
-    // The opener is not one of the live seats, so there is no open size to
-    // report; the cold-call amount is the closest stand-in when there was one.
-    openBb: before.length ? before[before.length - 1].amountBb : 0,
-    lineBorrowed: true,
-  };
-}
+// (The squeeze-pot borrow of S2 is now a candidate inside classifyPreflop: the
+// same shape maps to the real S2CC tree first and to S2 as a borrowed route
+// only when GTO_ALLOW_LINE_BORROW=1.)
 
 /**
  * Serving a six-max pot from a two-handed solve keeps the positions and the pot

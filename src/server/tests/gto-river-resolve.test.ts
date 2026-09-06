@@ -213,14 +213,15 @@ describe("river re-solve through the provider", () => {
     const provider = new LibraryStrategyProvider(client, undefined, false, new WasmRiverResolver());
     const result = await provider.decide(riverRequest("bb", "AhJh"));
     assert.ok(result, "no result");
-    assert.equal(result!.source, "gto-library-v1:S1:river");
+    assert.match(result!.source, /^gto-library-v1:S1H?:river$/);
     assert.closeTo(result!.choices.reduce((s, c) => s + c.probability, 0), 1, 1e-6);
     // The library was asked for the turn node, never for the river card.
     const history = client.weightsCalls[0].history as Array<{ action?: string; card?: string }>;
     assert.deepEqual(history, [{ action: "Check" }, { action: "Bet(33)" }, { action: "Call" }, { card: "9s" }, { action: "Check" }, { action: "Check" }]);
     const t = getLibraryTelemetry();
     assert.equal(t.riverResolvedHits, 1);
-    assert.equal(t.hitsByScenario.S1, 1);
+    // The stub answers every meta, so the heads-up re-solve (S1H) wins the match.
+    assert.equal((t.hitsByScenario.S1 || 0) + (t.hitsByScenario.S1H || 0), 1);
     assert.equal(result!.advice!.trust, "solved");
     assert.include(result!.advice!.dataSource || "", "river re-solve");
   });

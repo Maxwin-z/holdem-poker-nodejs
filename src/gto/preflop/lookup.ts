@@ -5,6 +5,7 @@
  */
 
 import { charts as greenline } from "./data/greenline";
+import { hu100Charts } from "./data/hu100";
 import {
   CO_VS_OPEN_MP,
   GENERIC_VS_3BET,
@@ -56,16 +57,38 @@ export interface ResolvedChart {
  * Resolve the base chart for a situation. Returns null when the correct
  * preflop action is "check" (BB with an unopened pot).
  */
+export interface ResolveChartOptions {
+  /**
+   * A two-handed table. The button posts the small blind and plays from the
+   * SB charts, and those four SB/BB spots come from the heads-up 100bb ranges
+   * the S1H/S2H/S3H library trees were solved with (data/hu100.ts) instead of
+   * the six-max pack — so the bots' preflop play and the postflop library
+   * describe the same game. `GTO_HU_CHART=off` restores the six-max charts.
+   */
+  headsUp?: boolean;
+}
+
+/** Which heads-up spots have a computed chart; anything else stays on the pack. */
+const HU_KEYS = new Set(["SB-RFI", "BB-vs-open-SB", "SB-vs-3bet-BB", "BB-vs-4bet-SB"]);
+
+export function headsUpChartsEnabled(): boolean {
+  return process.env.GTO_HU_CHART !== "off";
+}
+
 export function resolveChart(
   scenario: PreflopScenario,
   hero: ChartPosition,
-  villain?: ChartPosition
+  villain?: ChartPosition,
+  options: ResolveChartOptions = {}
 ): ResolvedChart {
   if (villain && !CHART_POSITIONS.includes(villain)) {
     throw new Error(`无效的对手位置：${villain}`);
   }
 
-  const get = (key: string): Chart | null => greenline[key] || null;
+  const useHu = !!options.headsUp && headsUpChartsEnabled();
+  const get = (key: string): Chart | null =>
+    useHu && HU_KEYS.has(key) && hu100Charts[key] ? hu100Charts[key] : greenline[key] || null;
+  const packName = (key: string) => (useHu && HU_KEYS.has(key) ? "hu100 fixed point" : "GreenCharts2024");
 
   switch (scenario) {
     case "unopened": {
@@ -75,7 +98,7 @@ export function resolveChart(
       const chart = get(`${hero}-RFI`);
       return {
         chart,
-        source: "GreenCharts2024 RFI",
+        source: `${packName(`${hero}-RFI`)} RFI`,
         ruleBased: false,
       };
     }
@@ -97,7 +120,7 @@ export function resolveChart(
       if (!villain) throw new Error("面对加注（vs-open）需要提供 villainPosition");
       const key = `${hero}-vs-open-${villain}`;
       const chart = get(key);
-      if (chart) return { chart, source: "GreenCharts2024 vs-open", ruleBased: false };
+      if (chart) return { chart, source: `${packName(key)} vs-open`, ruleBased: false };
       if (hero === "MP" && villain === "UTG") {
         return {
           chart: MP_VS_OPEN_UTG,
@@ -124,7 +147,7 @@ export function resolveChart(
     case "vs-3bet": {
       if (!villain) throw new Error("面对 3bet 需要提供 villainPosition");
       const chart = get(`${hero}-vs-3bet-${villain}`);
-      if (chart) return { chart, source: "GreenCharts2024 vs-3bet", ruleBased: false };
+      if (chart) return { chart, source: `${packName(`${hero}-vs-3bet-${villain}`)} vs-3bet`, ruleBased: false };
       return {
         chart: GENERIC_VS_3BET,
         source: "generic fallback",
@@ -140,7 +163,7 @@ export function resolveChart(
         if (chart) {
           return {
             chart,
-            source: "GreenCharts2024 vs-4bet (blind defense)",
+            source: `${packName(`BB-vs-4bet-${villain}`)} vs-4bet (blind defense)`,
             ruleBased: false,
           };
         }

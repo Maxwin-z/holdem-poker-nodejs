@@ -23,10 +23,10 @@ import type { LibraryQueryResponse, ScenarioMeta } from "./client";
 import type { LibraryClient } from "./library-client";
 // Type-only for the same reason: the wasm resolver reads its binary with `fs`.
 import type { RiverAction, RiverResolution, RiverResolver } from "./river-resolver";
-import { matchScenario, MatchOptions, ScenarioId, ScenarioMatch } from "./scenario";
+import { ALL_SCENARIOS, matchScenario, MatchOptions, ScenarioId, ScenarioMatch, ScenarioMetas } from "./scenario";
 import { getLibraryTelemetry } from "./telemetry";
 
-const SCENARIOS: ScenarioId[] = ["S1", "S2", "S3"];
+const SCENARIOS: ScenarioId[] = ALL_SCENARIOS;
 
 /**
  * One console line per decision saying whether the library served it and why.
@@ -74,8 +74,8 @@ function who(request: BotStrategyRequest): Record<string, unknown> {
 export class LibraryStrategyProvider implements BotStrategyProvider {
   readonly id = "gto-library-v1";
 
-  private metas: Record<ScenarioId, ScenarioMeta> | null = null;
-  private metaPromise: Promise<Record<ScenarioId, ScenarioMeta> | null> | null = null;
+  private metas: ScenarioMetas | null = null;
+  private metaPromise: Promise<ScenarioMetas | null> | null = null;
 
   constructor(
     private readonly client: LibraryClient,
@@ -90,18 +90,30 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
     private readonly riverResolver: RiverResolver | null = null
   ) {}
 
-  private async loadMetas(): Promise<Record<ScenarioId, ScenarioMeta> | null> {
+  /**
+   * Which scenarios this library carries. Availability drives the matcher: the
+   * production HTTP library only has S1/S2/S3, the local sidecar on the USB
+   * disk has all nine, and a scenario whose meta is missing is simply never
+   * matched. Only a library with none of them counts as unavailable.
+   */
+  private async loadMetas(): Promise<ScenarioMetas | null> {
     if (this.metas) return this.metas;
     if (!this.metaPromise) {
       this.metaPromise = (async () => {
         const entries = await Promise.all(
-          SCENARIOS.map(async (scenario) => [scenario, await this.client.meta(scenario)] as const)
+          SCENARIOS.map(async (scenario) => {
+            try {
+              return [scenario, await this.client.meta(scenario)] as const;
+            } catch {
+              return [scenario, null] as const;
+            }
+          })
         );
-        if (entries.some(([, meta]) => !meta)) return null;
-        const metas = {} as Record<ScenarioId, ScenarioMeta>;
+        const metas: ScenarioMetas = {};
         entries.forEach(([scenario, meta]) => {
-          metas[scenario] = meta as ScenarioMeta;
+          if (meta) metas[scenario] = meta as ScenarioMeta;
         });
+        if (Object.keys(metas).length === 0) return null;
         this.metas = metas;
         return this.metas;
       })();
@@ -221,7 +233,7 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
         return null;
       }
       const metas = this.metas;
-      const chipsPerBb = metas ? metas[match.scenario].chips_per_bb : 20;
+      const chipsPerBb = metas?.[match.scenario]?.chips_per_bb ?? 20;
       return {
         player: raw.player,
         actions: raw.actions,
@@ -282,7 +294,7 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
     }
 
     if (match.river) {
-      return this.resolveRiver(request, match, match.river, metas[match.scenario], options);
+      return this.resolveRiver(request, match, match.river, metas[match.scenario]!, options);
     }
 
     let response = await this.client.query({
@@ -355,7 +367,7 @@ export class LibraryStrategyProvider implements BotStrategyProvider {
       return null;
     }
 
-    const meta = metas[match.scenario];
+    const meta = metas[match.scenario]!;
     const choices = response.actions.map((label, index) =>
       toBotChoice(
         label,
