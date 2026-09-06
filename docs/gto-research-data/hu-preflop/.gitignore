@@ -1,0 +1,6 @@
+solve/
+run.log
+scenarios-r*.json
+solve-mirror/
+solve.log
+round-0-flawed.json

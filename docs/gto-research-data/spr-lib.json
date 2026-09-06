@@ -1,0 +1,9752 @@
+[
+ {
+  "spot": "7c6c5c_S1_cbc_9c",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0102,
+  "lossFwdSigmaPct": 0.0069,
+  "floorFwdPct": 0.0033,
+  "lossRevPct": 0.0056,
+  "floorRevPct": 0.0057,
+  "aggBase": [
+   0.991,
+   0.001,
+   0.008
+  ],
+  "aggM": [
+   0.997,
+   0.002,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S1_cbc_9c",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0449,
+  "lossFwdSigmaPct": -0.0026,
+  "floorFwdPct": 0.0476,
+  "lossRevPct": 0.0851,
+  "floorRevPct": 0.0433,
+  "aggBase": [
+   0.796,
+   0.141,
+   0.063
+  ],
+  "aggM": [
+   0.767,
+   0.152,
+   0.081
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S1_cbc_9c",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.03,
+  "lossFwdSigmaPct": 0.0024,
+  "floorFwdPct": 0.0276,
+  "lossRevPct": 0.0715,
+  "floorRevPct": 0.0324,
+  "aggBase": [
+   0.447,
+   0.549,
+   0.003
+  ],
+  "aggM": [
+   0.447,
+   0.539,
+   0.014
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S1_cbc_9c",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0076,
+  "lossFwdSigmaPct": 0.0039,
+  "floorFwdPct": 0.0037,
+  "lossRevPct": 0.0063,
+  "floorRevPct": 0.0057,
+  "aggBase": [
+   0.991,
+   0.001,
+   0.008
+  ],
+  "aggM": [
+   0.997,
+   0.002,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S1_cbc_9c",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0491,
+  "lossFwdSigmaPct": 0.0088,
+  "floorFwdPct": 0.0403,
+  "lossRevPct": 0.0608,
+  "floorRevPct": 0.0433,
+  "aggBase": [
+   0.796,
+   0.141,
+   0.063
+  ],
+  "aggM": [
+   0.785,
+   0.152,
+   0.063
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S1_cbc_9c",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0371,
+  "lossFwdSigmaPct": -0.0012,
+  "floorFwdPct": 0.0383,
+  "lossRevPct": 0.0424,
+  "floorRevPct": 0.0324,
+  "aggBase": [
+   0.447,
+   0.549,
+   0.003
+  ],
+  "aggM": [
+   0.45,
+   0.54,
+   0.01
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S1_cbc_9c",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0069,
+  "lossFwdSigmaPct": 0.0012,
+  "floorFwdPct": 0.0057,
+  "lossRevPct": 0.0073,
+  "floorRevPct": 0.0057,
+  "aggBase": [
+   0.991,
+   0.001,
+   0.008
+  ],
+  "aggM": [
+   0.994,
+   0.002,
+   0.005
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S1_cbc_9c",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0628,
+  "lossFwdSigmaPct": 0.0217,
+  "floorFwdPct": 0.0411,
+  "lossRevPct": 0.0421,
+  "floorRevPct": 0.0433,
+  "aggBase": [
+   0.796,
+   0.141,
+   0.063
+  ],
+  "aggM": [
+   0.797,
+   0.143,
+   0.06
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S1_cbc_9c",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0273,
+  "lossFwdSigmaPct": -0.0011,
+  "floorFwdPct": 0.0283,
+  "lossRevPct": 0.038,
+  "floorRevPct": 0.0324,
+  "aggBase": [
+   0.447,
+   0.549,
+   0.003
+  ],
+  "aggM": [
+   0.448,
+   0.548,
+   0.004
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S1_cbc_9c",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0057,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0057,
+  "lossRevPct": 0.0057,
+  "floorRevPct": 0.0057,
+  "aggBase": [
+   0.991,
+   0.001,
+   0.008
+  ],
+  "aggM": [
+   0.991,
+   0.001,
+   0.008
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S1_cbc_9c",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0433,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0433,
+  "lossRevPct": 0.0433,
+  "floorRevPct": 0.0433,
+  "aggBase": [
+   0.796,
+   0.141,
+   0.063
+  ],
+  "aggM": [
+   0.796,
+   0.141,
+   0.063
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S1_cbc_9c",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0324,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0324,
+  "lossRevPct": 0.0324,
+  "floorRevPct": 0.0324,
+  "aggBase": [
+   0.447,
+   0.549,
+   0.003
+  ],
+  "aggM": [
+   0.447,
+   0.549,
+   0.003
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S1_cbc_9c",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0063,
+  "lossFwdSigmaPct": -0.0032,
+  "floorFwdPct": 0.0095,
+  "lossRevPct": 0.0101,
+  "floorRevPct": 0.0057,
+  "aggBase": [
+   0.991,
+   0.001,
+   0.008
+  ],
+  "aggM": [
+   0.988,
+   0.004,
+   0.008
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S1_cbc_9c",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0536,
+  "lossFwdSigmaPct": 0.0111,
+  "floorFwdPct": 0.0425,
+  "lossRevPct": 0.0496,
+  "floorRevPct": 0.0433,
+  "aggBase": [
+   0.796,
+   0.141,
+   0.063
+  ],
+  "aggM": [
+   0.803,
+   0.133,
+   0.064
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S1_cbc_9c",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0275,
+  "lossFwdSigmaPct": -0.0148,
+  "floorFwdPct": 0.0423,
+  "lossRevPct": 0.0484,
+  "floorRevPct": 0.0324,
+  "aggBase": [
+   0.447,
+   0.549,
+   0.003
+  ],
+  "aggM": [
+   0.45,
+   0.544,
+   0.005
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_2c",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0083,
+  "lossFwdSigmaPct": 0.0023,
+  "floorFwdPct": 0.006,
+  "lossRevPct": 0.0065,
+  "floorRevPct": 0.0057,
+  "aggBase": [
+   0.999,
+   0.001,
+   0
+  ],
+  "aggM": [
+   0.999,
+   0.001,
+   0
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_2c",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0636,
+  "lossFwdSigmaPct": 0.0167,
+  "floorFwdPct": 0.0469,
+  "lossRevPct": 0.0472,
+  "floorRevPct": 0.0357,
+  "aggBase": [
+   0.798,
+   0.099,
+   0.103
+  ],
+  "aggM": [
+   0.797,
+   0.071,
+   0.132
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_2c",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0348,
+  "lossFwdSigmaPct": -0.0079,
+  "floorFwdPct": 0.0427,
+  "lossRevPct": 0.113,
+  "floorRevPct": 0.0298,
+  "aggBase": [
+   0.47,
+   0.53,
+   0
+  ],
+  "aggM": [
+   0.471,
+   0.523,
+   0.006
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_2c",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 166,
+  "lossFwdPct": 0.007,
+  "lossFwdSigmaPct": 0.0009,
+  "floorFwdPct": 0.0062,
+  "lossRevPct": 0.0069,
+  "floorRevPct": 0.0057,
+  "aggBase": [
+   0.999,
+   0.001,
+   0
+  ],
+  "aggM": [
+   0.998,
+   0.001,
+   0
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_2c",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0479,
+  "lossFwdSigmaPct": 0.0031,
+  "floorFwdPct": 0.0447,
+  "lossRevPct": 0.0507,
+  "floorRevPct": 0.0357,
+  "aggBase": [
+   0.798,
+   0.099,
+   0.103
+  ],
+  "aggM": [
+   0.801,
+   0.089,
+   0.109
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_2c",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0436,
+  "lossFwdSigmaPct": -0.0114,
+  "floorFwdPct": 0.055,
+  "lossRevPct": 0.0527,
+  "floorRevPct": 0.0298,
+  "aggBase": [
+   0.47,
+   0.53,
+   0
+  ],
+  "aggM": [
+   0.471,
+   0.528,
+   0.001
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_2c",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 166,
+  "lossFwdPct": 0.006,
+  "lossFwdSigmaPct": -0.0013,
+  "floorFwdPct": 0.0073,
+  "lossRevPct": 0.0093,
+  "floorRevPct": 0.0057,
+  "aggBase": [
+   0.999,
+   0.001,
+   0
+  ],
+  "aggM": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_2c",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 166,
+  "lossFwdPct": 0.036,
+  "lossFwdSigmaPct": -0.0036,
+  "floorFwdPct": 0.0396,
+  "lossRevPct": 0.0424,
+  "floorRevPct": 0.0357,
+  "aggBase": [
+   0.798,
+   0.099,
+   0.103
+  ],
+  "aggM": [
+   0.809,
+   0.084,
+   0.108
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_2c",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0366,
+  "lossFwdSigmaPct": -0.0133,
+  "floorFwdPct": 0.0499,
+  "lossRevPct": 0.0443,
+  "floorRevPct": 0.0298,
+  "aggBase": [
+   0.47,
+   0.53,
+   0
+  ],
+  "aggM": [
+   0.471,
+   0.528,
+   0.001
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_2c",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0057,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0057,
+  "lossRevPct": 0.0057,
+  "floorRevPct": 0.0057,
+  "aggBase": [
+   0.999,
+   0.001,
+   0
+  ],
+  "aggM": [
+   0.999,
+   0.001,
+   0
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_2c",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0357,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0357,
+  "lossRevPct": 0.0357,
+  "floorRevPct": 0.0357,
+  "aggBase": [
+   0.798,
+   0.099,
+   0.103
+  ],
+  "aggM": [
+   0.798,
+   0.099,
+   0.103
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_2c",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0298,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0298,
+  "lossRevPct": 0.0298,
+  "floorRevPct": 0.0298,
+  "aggBase": [
+   0.47,
+   0.53,
+   0
+  ],
+  "aggM": [
+   0.47,
+   0.53,
+   0
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_2c",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0056,
+  "lossFwdSigmaPct": 0.0001,
+  "floorFwdPct": 0.0055,
+  "lossRevPct": 0.0086,
+  "floorRevPct": 0.0057,
+  "aggBase": [
+   0.999,
+   0.001,
+   0
+  ],
+  "aggM": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_2c",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0503,
+  "lossFwdSigmaPct": 0.0054,
+  "floorFwdPct": 0.0448,
+  "lossRevPct": 0.0357,
+  "floorRevPct": 0.0357,
+  "aggBase": [
+   0.798,
+   0.099,
+   0.103
+  ],
+  "aggM": [
+   0.809,
+   0.078,
+   0.113
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_2c",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0452,
+  "lossFwdSigmaPct": -0.0094,
+  "floorFwdPct": 0.0546,
+  "lossRevPct": 0.0365,
+  "floorRevPct": 0.0298,
+  "aggBase": [
+   0.47,
+   0.53,
+   0
+  ],
+  "aggM": [
+   0.469,
+   0.531,
+   0
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_Kd",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0101,
+  "lossFwdSigmaPct": -0.0062,
+  "floorFwdPct": 0.0163,
+  "lossRevPct": 0.0404,
+  "floorRevPct": 0.0199,
+  "aggBase": [
+   0.996,
+   0.003,
+   0.001
+  ],
+  "aggM": [
+   0.992,
+   0.004,
+   0.003
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_Kd",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0527,
+  "lossFwdSigmaPct": -0.001,
+  "floorFwdPct": 0.0537,
+  "lossRevPct": 0.091,
+  "floorRevPct": 0.0412,
+  "aggBase": [
+   0.453,
+   0.534,
+   0.013
+  ],
+  "aggM": [
+   0.54,
+   0.432,
+   0.027
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_Kd",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0488,
+  "lossFwdSigmaPct": 0.0319,
+  "floorFwdPct": 0.0169,
+  "lossRevPct": 0.0544,
+  "floorRevPct": 0.0133,
+  "aggBase": [
+   0.457,
+   0.458,
+   0.085
+  ],
+  "aggM": [
+   0.462,
+   0.438,
+   0.1
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_Kd",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 166,
+  "lossFwdPct": 0.015,
+  "lossFwdSigmaPct": 0.0066,
+  "floorFwdPct": 0.0083,
+  "lossRevPct": 0.0146,
+  "floorRevPct": 0.0199,
+  "aggBase": [
+   0.996,
+   0.003,
+   0.001
+  ],
+  "aggM": [
+   0.995,
+   0.004,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_Kd",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0467,
+  "lossFwdSigmaPct": -0.0238,
+  "floorFwdPct": 0.0705,
+  "lossRevPct": 0.086,
+  "floorRevPct": 0.0412,
+  "aggBase": [
+   0.453,
+   0.534,
+   0.013
+  ],
+  "aggM": [
+   0.513,
+   0.449,
+   0.039
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_Kd",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0297,
+  "lossFwdSigmaPct": 0.0131,
+  "floorFwdPct": 0.0167,
+  "lossRevPct": 0.0379,
+  "floorRevPct": 0.0133,
+  "aggBase": [
+   0.457,
+   0.458,
+   0.085
+  ],
+  "aggM": [
+   0.46,
+   0.447,
+   0.093
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_Kd",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0179,
+  "lossFwdSigmaPct": 0.0016,
+  "floorFwdPct": 0.0163,
+  "lossRevPct": 0.0195,
+  "floorRevPct": 0.0199,
+  "aggBase": [
+   0.996,
+   0.003,
+   0.001
+  ],
+  "aggM": [
+   0.996,
+   0.003,
+   0.002
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_Kd",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0391,
+  "lossFwdSigmaPct": 0.0019,
+  "floorFwdPct": 0.0372,
+  "lossRevPct": 0.0454,
+  "floorRevPct": 0.0412,
+  "aggBase": [
+   0.453,
+   0.534,
+   0.013
+  ],
+  "aggM": [
+   0.475,
+   0.511,
+   0.014
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_Kd",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0164,
+  "lossFwdSigmaPct": 0.0044,
+  "floorFwdPct": 0.012,
+  "lossRevPct": 0.022,
+  "floorRevPct": 0.0133,
+  "aggBase": [
+   0.457,
+   0.458,
+   0.085
+  ],
+  "aggM": [
+   0.459,
+   0.452,
+   0.089
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_Kd",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0199,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0199,
+  "lossRevPct": 0.0199,
+  "floorRevPct": 0.0199,
+  "aggBase": [
+   0.996,
+   0.003,
+   0.001
+  ],
+  "aggM": [
+   0.996,
+   0.003,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_Kd",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0412,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0412,
+  "lossRevPct": 0.0412,
+  "floorRevPct": 0.0412,
+  "aggBase": [
+   0.453,
+   0.534,
+   0.013
+  ],
+  "aggM": [
+   0.453,
+   0.534,
+   0.013
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_Kd",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0133,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0133,
+  "lossRevPct": 0.0133,
+  "floorRevPct": 0.0133,
+  "aggBase": [
+   0.457,
+   0.458,
+   0.085
+  ],
+  "aggM": [
+   0.457,
+   0.458,
+   0.085
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_Kd",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0209,
+  "lossFwdSigmaPct": 0.0027,
+  "floorFwdPct": 0.0182,
+  "lossRevPct": 0.0179,
+  "floorRevPct": 0.0199,
+  "aggBase": [
+   0.996,
+   0.003,
+   0.001
+  ],
+  "aggM": [
+   0.997,
+   0.002,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_Kd",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0441,
+  "lossFwdSigmaPct": 0.0128,
+  "floorFwdPct": 0.0313,
+  "lossRevPct": 0.0359,
+  "floorRevPct": 0.0412,
+  "aggBase": [
+   0.453,
+   0.534,
+   0.013
+  ],
+  "aggM": [
+   0.443,
+   0.55,
+   0.007
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cbc_Kd",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0177,
+  "lossFwdSigmaPct": 0.0046,
+  "floorFwdPct": 0.0131,
+  "lossRevPct": 0.0137,
+  "floorRevPct": 0.0133,
+  "aggBase": [
+   0.457,
+   0.458,
+   0.085
+  ],
+  "aggM": [
+   0.455,
+   0.463,
+   0.082
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_9c",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0054,
+  "lossFwdSigmaPct": 0.0022,
+  "floorFwdPct": 0.0033,
+  "lossRevPct": 0.0111,
+  "floorRevPct": 0.0076,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.997,
+   0.002,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_9c",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0613,
+  "lossFwdSigmaPct": -0.0265,
+  "floorFwdPct": 0.0878,
+  "lossRevPct": 0.175,
+  "floorRevPct": 0.0272,
+  "aggBase": [
+   0.449,
+   0.545,
+   0.006
+  ],
+  "aggM": [
+   0.48,
+   0.426,
+   0.094
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_9c",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0326,
+  "lossFwdSigmaPct": 0.0055,
+  "floorFwdPct": 0.0271,
+  "lossRevPct": 0.0312,
+  "floorRevPct": 0.0129,
+  "aggBase": [
+   0.446,
+   0.454,
+   0.1
+  ],
+  "aggM": [
+   0.452,
+   0.439,
+   0.108
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_9c",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0063,
+  "lossFwdSigmaPct": 0.0032,
+  "floorFwdPct": 0.0031,
+  "lossRevPct": 0.0094,
+  "floorRevPct": 0.0076,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.997,
+   0.002,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_9c",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0451,
+  "lossFwdSigmaPct": -0.0022,
+  "floorFwdPct": 0.0472,
+  "lossRevPct": 0.059,
+  "floorRevPct": 0.0272,
+  "aggBase": [
+   0.449,
+   0.545,
+   0.006
+  ],
+  "aggM": [
+   0.475,
+   0.509,
+   0.016
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_9c",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0229,
+  "lossFwdSigmaPct": 0.0083,
+  "floorFwdPct": 0.0146,
+  "lossRevPct": 0.0192,
+  "floorRevPct": 0.0129,
+  "aggBase": [
+   0.446,
+   0.454,
+   0.1
+  ],
+  "aggM": [
+   0.448,
+   0.447,
+   0.104
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_9c",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0064,
+  "lossFwdSigmaPct": -0.0015,
+  "floorFwdPct": 0.0079,
+  "lossRevPct": 0.0121,
+  "floorRevPct": 0.0076,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.996,
+   0.002,
+   0.002
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_9c",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0273,
+  "lossFwdSigmaPct": -0.0163,
+  "floorFwdPct": 0.0436,
+  "lossRevPct": 0.0608,
+  "floorRevPct": 0.0272,
+  "aggBase": [
+   0.449,
+   0.545,
+   0.006
+  ],
+  "aggM": [
+   0.461,
+   0.511,
+   0.028
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_9c",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0126,
+  "lossFwdSigmaPct": -0.0014,
+  "floorFwdPct": 0.014,
+  "lossRevPct": 0.0199,
+  "floorRevPct": 0.0129,
+  "aggBase": [
+   0.446,
+   0.454,
+   0.1
+  ],
+  "aggM": [
+   0.448,
+   0.449,
+   0.102
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_9c",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0076,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0076,
+  "lossRevPct": 0.0076,
+  "floorRevPct": 0.0076,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_9c",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0272,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0272,
+  "lossRevPct": 0.0272,
+  "floorRevPct": 0.0272,
+  "aggBase": [
+   0.449,
+   0.545,
+   0.006
+  ],
+  "aggM": [
+   0.449,
+   0.545,
+   0.006
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_9c",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0129,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0129,
+  "lossRevPct": 0.0129,
+  "floorRevPct": 0.0129,
+  "aggBase": [
+   0.446,
+   0.454,
+   0.1
+  ],
+  "aggM": [
+   0.446,
+   0.454,
+   0.1
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_9c",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0074,
+  "lossFwdSigmaPct": -0.0004,
+  "floorFwdPct": 0.0078,
+  "lossRevPct": 0.0091,
+  "floorRevPct": 0.0076,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.997,
+   0.001,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_9c",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0264,
+  "lossFwdSigmaPct": -0.0134,
+  "floorFwdPct": 0.0398,
+  "lossRevPct": 0.0577,
+  "floorRevPct": 0.0272,
+  "aggBase": [
+   0.449,
+   0.545,
+   0.006
+  ],
+  "aggM": [
+   0.444,
+   0.526,
+   0.029
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_9c",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0192,
+  "lossFwdSigmaPct": 0.0004,
+  "floorFwdPct": 0.0188,
+  "lossRevPct": 0.0189,
+  "floorRevPct": 0.0129,
+  "aggBase": [
+   0.446,
+   0.454,
+   0.1
+  ],
+  "aggM": [
+   0.447,
+   0.454,
+   0.099
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_Ah",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0057,
+  "lossFwdSigmaPct": 0.0021,
+  "floorFwdPct": 0.0037,
+  "lossRevPct": 0.0097,
+  "floorRevPct": 0.0077,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.997,
+   0.001,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_Ah",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 166,
+  "lossFwdPct": 0.1499,
+  "lossFwdSigmaPct": 0.1071,
+  "floorFwdPct": 0.0428,
+  "lossRevPct": 0.0553,
+  "floorRevPct": 0.0231,
+  "aggBase": [
+   0.508,
+   0.318,
+   0.174
+  ],
+  "aggM": [
+   0.524,
+   0.303,
+   0.172
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_Ah",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0746,
+  "lossFwdSigmaPct": 0.0385,
+  "floorFwdPct": 0.0361,
+  "lossRevPct": 0.0385,
+  "floorRevPct": 0.023,
+  "aggBase": [
+   0.436,
+   0.49,
+   0.074
+  ],
+  "aggM": [
+   0.44,
+   0.476,
+   0.084
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_Ah",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0066,
+  "lossFwdSigmaPct": 0.0035,
+  "floorFwdPct": 0.0031,
+  "lossRevPct": 0.0064,
+  "floorRevPct": 0.0077,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_Ah",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0629,
+  "lossFwdSigmaPct": 0.0236,
+  "floorFwdPct": 0.0393,
+  "lossRevPct": 0.0385,
+  "floorRevPct": 0.0231,
+  "aggBase": [
+   0.508,
+   0.318,
+   0.174
+  ],
+  "aggM": [
+   0.523,
+   0.295,
+   0.182
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_Ah",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0411,
+  "lossFwdSigmaPct": 0.0156,
+  "floorFwdPct": 0.0255,
+  "lossRevPct": 0.027,
+  "floorRevPct": 0.023,
+  "aggBase": [
+   0.436,
+   0.49,
+   0.074
+  ],
+  "aggM": [
+   0.44,
+   0.482,
+   0.078
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_Ah",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0066,
+  "lossFwdSigmaPct": -0.0016,
+  "floorFwdPct": 0.0082,
+  "lossRevPct": 0.0134,
+  "floorRevPct": 0.0077,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.996,
+   0.001,
+   0.003
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_Ah",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0339,
+  "lossFwdSigmaPct": 0.0071,
+  "floorFwdPct": 0.0268,
+  "lossRevPct": 0.0272,
+  "floorRevPct": 0.0231,
+  "aggBase": [
+   0.508,
+   0.318,
+   0.174
+  ],
+  "aggM": [
+   0.515,
+   0.309,
+   0.176
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_Ah",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.027,
+  "lossFwdSigmaPct": 0.0019,
+  "floorFwdPct": 0.0252,
+  "lossRevPct": 0.0246,
+  "floorRevPct": 0.023,
+  "aggBase": [
+   0.436,
+   0.49,
+   0.074
+  ],
+  "aggM": [
+   0.438,
+   0.486,
+   0.076
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_Ah",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0077,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0077,
+  "lossRevPct": 0.0077,
+  "floorRevPct": 0.0077,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_Ah",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0231,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0231,
+  "lossRevPct": 0.0231,
+  "floorRevPct": 0.0231,
+  "aggBase": [
+   0.508,
+   0.318,
+   0.174
+  ],
+  "aggM": [
+   0.508,
+   0.318,
+   0.174
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_Ah",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.023,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.023,
+  "lossRevPct": 0.023,
+  "floorRevPct": 0.023,
+  "aggBase": [
+   0.436,
+   0.49,
+   0.074
+  ],
+  "aggM": [
+   0.436,
+   0.49,
+   0.074
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_Ah",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 166,
+  "lossFwdPct": 0.008,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.008,
+  "lossRevPct": 0.0079,
+  "floorRevPct": 0.0077,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_Ah",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0251,
+  "lossFwdSigmaPct": 0.0038,
+  "floorFwdPct": 0.0214,
+  "lossRevPct": 0.0285,
+  "floorRevPct": 0.0231,
+  "aggBase": [
+   0.508,
+   0.318,
+   0.174
+  ],
+  "aggM": [
+   0.502,
+   0.305,
+   0.193
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cbc_Ah",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0304,
+  "lossFwdSigmaPct": 0.0005,
+  "floorFwdPct": 0.0298,
+  "lossRevPct": 0.027,
+  "floorRevPct": 0.023,
+  "aggBase": [
+   0.436,
+   0.49,
+   0.074
+  ],
+  "aggM": [
+   0.434,
+   0.494,
+   0.072
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_3s",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0057,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0056,
+  "lossRevPct": 0.0128,
+  "floorRevPct": 0.0076,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.994,
+   0.004,
+   0.002
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_3s",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 166,
+  "lossFwdPct": 0.1442,
+  "lossFwdSigmaPct": 0.1142,
+  "floorFwdPct": 0.03,
+  "lossRevPct": 0.0597,
+  "floorRevPct": 0.0338,
+  "aggBase": [
+   0.673,
+   0.038,
+   0.289
+  ],
+  "aggM": [
+   0.693,
+   0.025,
+   0.282
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_3s",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.1295,
+  "lossFwdSigmaPct": 0.0268,
+  "floorFwdPct": 0.1027,
+  "lossRevPct": 0.1272,
+  "floorRevPct": 0.1082,
+  "aggBase": [
+   0.443,
+   0.529,
+   0.028
+  ],
+  "aggM": [
+   0.447,
+   0.521,
+   0.032
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_3s",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0059,
+  "lossFwdSigmaPct": 0.0016,
+  "floorFwdPct": 0.0043,
+  "lossRevPct": 0.0074,
+  "floorRevPct": 0.0076,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.997,
+   0.002,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_3s",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0575,
+  "lossFwdSigmaPct": 0.0255,
+  "floorFwdPct": 0.032,
+  "lossRevPct": 0.0527,
+  "floorRevPct": 0.0338,
+  "aggBase": [
+   0.673,
+   0.038,
+   0.289
+  ],
+  "aggM": [
+   0.684,
+   0.047,
+   0.269
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_3s",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0964,
+  "lossFwdSigmaPct": 0.0082,
+  "floorFwdPct": 0.0882,
+  "lossRevPct": 0.1137,
+  "floorRevPct": 0.1082,
+  "aggBase": [
+   0.443,
+   0.529,
+   0.028
+  ],
+  "aggM": [
+   0.446,
+   0.522,
+   0.032
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_3s",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 166,
+  "lossFwdPct": 0.006,
+  "lossFwdSigmaPct": -0.0037,
+  "floorFwdPct": 0.0097,
+  "lossRevPct": 0.0135,
+  "floorRevPct": 0.0076,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.994,
+   0.002,
+   0.004
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_3s",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0357,
+  "lossFwdSigmaPct": -0.0076,
+  "floorFwdPct": 0.0433,
+  "lossRevPct": 0.0495,
+  "floorRevPct": 0.0338,
+  "aggBase": [
+   0.673,
+   0.038,
+   0.289
+  ],
+  "aggM": [
+   0.676,
+   0.053,
+   0.271
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_3s",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.1126,
+  "lossFwdSigmaPct": -0.0109,
+  "floorFwdPct": 0.1234,
+  "lossRevPct": 0.1196,
+  "floorRevPct": 0.1082,
+  "aggBase": [
+   0.443,
+   0.529,
+   0.028
+  ],
+  "aggM": [
+   0.445,
+   0.527,
+   0.029
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_3s",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0076,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0076,
+  "lossRevPct": 0.0076,
+  "floorRevPct": 0.0076,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_3s",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0338,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0338,
+  "lossRevPct": 0.0338,
+  "floorRevPct": 0.0338,
+  "aggBase": [
+   0.673,
+   0.038,
+   0.289
+  ],
+  "aggM": [
+   0.673,
+   0.038,
+   0.289
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_3s",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.1082,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.1082,
+  "lossRevPct": 0.1082,
+  "floorRevPct": 0.1082,
+  "aggBase": [
+   0.443,
+   0.529,
+   0.028
+  ],
+  "aggM": [
+   0.443,
+   0.529,
+   0.028
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_3s",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0073,
+  "lossFwdSigmaPct": 0.0013,
+  "floorFwdPct": 0.006,
+  "lossRevPct": 0.0066,
+  "floorRevPct": 0.0076,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_3s",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0478,
+  "lossFwdSigmaPct": 0.0009,
+  "floorFwdPct": 0.0469,
+  "lossRevPct": 0.0377,
+  "floorRevPct": 0.0338,
+  "aggBase": [
+   0.673,
+   0.038,
+   0.289
+  ],
+  "aggM": [
+   0.668,
+   0.034,
+   0.298
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_3s",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.2511,
+  "lossFwdSigmaPct": -0.0129,
+  "floorFwdPct": 0.264,
+  "lossRevPct": 0.1224,
+  "floorRevPct": 0.1082,
+  "aggBase": [
+   0.443,
+   0.529,
+   0.028
+  ],
+  "aggM": [
+   0.442,
+   0.531,
+   0.027
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_Qh",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0095,
+  "lossFwdSigmaPct": 0.0059,
+  "floorFwdPct": 0.0036,
+  "lossRevPct": 0.0059,
+  "floorRevPct": 0.0111,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.999,
+   0.001,
+   0
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_Qh",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 166,
+  "lossFwdPct": 0.1212,
+  "lossFwdSigmaPct": 0.0869,
+  "floorFwdPct": 0.0343,
+  "lossRevPct": 0.0463,
+  "floorRevPct": 0.0395,
+  "aggBase": [
+   0.628,
+   0.044,
+   0.329
+  ],
+  "aggM": [
+   0.637,
+   0.022,
+   0.34
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_Qh",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.1059,
+  "lossFwdSigmaPct": -0.0204,
+  "floorFwdPct": 0.1264,
+  "lossRevPct": 0.0886,
+  "floorRevPct": 0.057,
+  "aggBase": [
+   0.437,
+   0.524,
+   0.039
+  ],
+  "aggM": [
+   0.436,
+   0.502,
+   0.063
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_Qh",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0086,
+  "lossFwdSigmaPct": 0.0051,
+  "floorFwdPct": 0.0035,
+  "lossRevPct": 0.007,
+  "floorRevPct": 0.0111,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.999,
+   0.001,
+   0
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_Qh",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0584,
+  "lossFwdSigmaPct": 0.0248,
+  "floorFwdPct": 0.0336,
+  "lossRevPct": 0.0364,
+  "floorRevPct": 0.0395,
+  "aggBase": [
+   0.628,
+   0.044,
+   0.329
+  ],
+  "aggM": [
+   0.633,
+   0.025,
+   0.342
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_Qh",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.097,
+  "lossFwdSigmaPct": -0.019,
+  "floorFwdPct": 0.116,
+  "lossRevPct": 0.067,
+  "floorRevPct": 0.057,
+  "aggBase": [
+   0.437,
+   0.524,
+   0.039
+  ],
+  "aggM": [
+   0.437,
+   0.509,
+   0.053
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_Qh",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0093,
+  "lossFwdSigmaPct": -0.0001,
+  "floorFwdPct": 0.0094,
+  "lossRevPct": 0.0174,
+  "floorRevPct": 0.0111,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.997,
+   0.001,
+   0.002
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_Qh",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0474,
+  "lossFwdSigmaPct": 0.0264,
+  "floorFwdPct": 0.0209,
+  "lossRevPct": 0.0239,
+  "floorRevPct": 0.0395,
+  "aggBase": [
+   0.628,
+   0.044,
+   0.329
+  ],
+  "aggM": [
+   0.631,
+   0.018,
+   0.351
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_Qh",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0853,
+  "lossFwdSigmaPct": -0.0172,
+  "floorFwdPct": 0.1025,
+  "lossRevPct": 0.0727,
+  "floorRevPct": 0.057,
+  "aggBase": [
+   0.437,
+   0.524,
+   0.039
+  ],
+  "aggM": [
+   0.434,
+   0.52,
+   0.046
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_Qh",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0111,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0111,
+  "lossRevPct": 0.0111,
+  "floorRevPct": 0.0111,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_Qh",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0395,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0395,
+  "lossRevPct": 0.0395,
+  "floorRevPct": 0.0395,
+  "aggBase": [
+   0.628,
+   0.044,
+   0.329
+  ],
+  "aggM": [
+   0.628,
+   0.044,
+   0.329
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_Qh",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.057,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.057,
+  "lossRevPct": 0.057,
+  "floorRevPct": 0.057,
+  "aggBase": [
+   0.437,
+   0.524,
+   0.039
+  ],
+  "aggM": [
+   0.437,
+   0.524,
+   0.039
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_Qh",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0118,
+  "lossFwdSigmaPct": 0.0033,
+  "floorFwdPct": 0.0085,
+  "lossRevPct": 0.0087,
+  "floorRevPct": 0.0111,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.999,
+   0.001,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_Qh",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0337,
+  "lossFwdSigmaPct": -0.0029,
+  "floorFwdPct": 0.0366,
+  "lossRevPct": 0.0517,
+  "floorRevPct": 0.0395,
+  "aggBase": [
+   0.628,
+   0.044,
+   0.329
+  ],
+  "aggM": [
+   0.625,
+   0.061,
+   0.314
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cbc_Qh",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0517,
+  "lossFwdSigmaPct": 0.0064,
+  "floorFwdPct": 0.0453,
+  "lossRevPct": 0.0515,
+  "floorRevPct": 0.057,
+  "aggBase": [
+   0.437,
+   0.524,
+   0.039
+  ],
+  "aggM": [
+   0.437,
+   0.523,
+   0.039
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_2d",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0082,
+  "lossFwdSigmaPct": 0.0041,
+  "floorFwdPct": 0.0041,
+  "lossRevPct": 0.0077,
+  "floorRevPct": 0.0079,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.999,
+   0.001,
+   0
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_2d",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 166,
+  "lossFwdPct": 0.056,
+  "lossFwdSigmaPct": 0.0055,
+  "floorFwdPct": 0.0505,
+  "lossRevPct": 0.0644,
+  "floorRevPct": 0.0397,
+  "aggBase": [
+   0.524,
+   0.409,
+   0.067
+  ],
+  "aggM": [
+   0.527,
+   0.397,
+   0.076
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_2d",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0426,
+  "lossFwdSigmaPct": 0.0226,
+  "floorFwdPct": 0.02,
+  "lossRevPct": 0.0282,
+  "floorRevPct": 0.0198,
+  "aggBase": [
+   0.442,
+   0.473,
+   0.085
+  ],
+  "aggM": [
+   0.443,
+   0.459,
+   0.098
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_2d",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0072,
+  "lossFwdSigmaPct": 0.0046,
+  "floorFwdPct": 0.0026,
+  "lossRevPct": 0.0056,
+  "floorRevPct": 0.0079,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.998,
+   0.001,
+   0
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_2d",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0612,
+  "lossFwdSigmaPct": 0.0063,
+  "floorFwdPct": 0.0549,
+  "lossRevPct": 0.0465,
+  "floorRevPct": 0.0397,
+  "aggBase": [
+   0.524,
+   0.409,
+   0.067
+  ],
+  "aggM": [
+   0.528,
+   0.421,
+   0.051
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_2d",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.027,
+  "lossFwdSigmaPct": 0.0077,
+  "floorFwdPct": 0.0193,
+  "lossRevPct": 0.0235,
+  "floorRevPct": 0.0198,
+  "aggBase": [
+   0.442,
+   0.473,
+   0.085
+  ],
+  "aggM": [
+   0.442,
+   0.467,
+   0.091
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_2d",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0075,
+  "lossFwdSigmaPct": -0.0012,
+  "floorFwdPct": 0.0087,
+  "lossRevPct": 0.011,
+  "floorRevPct": 0.0079,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.997,
+   0.001,
+   0.002
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_2d",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0484,
+  "lossFwdSigmaPct": -0.0031,
+  "floorFwdPct": 0.0515,
+  "lossRevPct": 0.0493,
+  "floorRevPct": 0.0397,
+  "aggBase": [
+   0.524,
+   0.409,
+   0.067
+  ],
+  "aggM": [
+   0.527,
+   0.405,
+   0.067
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_2d",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0248,
+  "lossFwdSigmaPct": -0.0031,
+  "floorFwdPct": 0.0279,
+  "lossRevPct": 0.0278,
+  "floorRevPct": 0.0198,
+  "aggBase": [
+   0.442,
+   0.473,
+   0.085
+  ],
+  "aggM": [
+   0.442,
+   0.471,
+   0.087
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_2d",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0079,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0079,
+  "lossRevPct": 0.0079,
+  "floorRevPct": 0.0079,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_2d",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0397,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0397,
+  "lossRevPct": 0.0397,
+  "floorRevPct": 0.0397,
+  "aggBase": [
+   0.524,
+   0.409,
+   0.067
+  ],
+  "aggM": [
+   0.524,
+   0.409,
+   0.067
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_2d",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0198,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0198,
+  "lossRevPct": 0.0198,
+  "floorRevPct": 0.0198,
+  "aggBase": [
+   0.442,
+   0.473,
+   0.085
+  ],
+  "aggM": [
+   0.442,
+   0.473,
+   0.085
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_2d",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0083,
+  "lossFwdSigmaPct": 0.0014,
+  "floorFwdPct": 0.0069,
+  "lossRevPct": 0.007,
+  "floorRevPct": 0.0079,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.999,
+   0.001,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_2d",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0466,
+  "lossFwdSigmaPct": 0.0096,
+  "floorFwdPct": 0.0371,
+  "lossRevPct": 0.0422,
+  "floorRevPct": 0.0397,
+  "aggBase": [
+   0.524,
+   0.409,
+   0.067
+  ],
+  "aggM": [
+   0.52,
+   0.409,
+   0.071
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_2d",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0251,
+  "lossFwdSigmaPct": 0.0046,
+  "floorFwdPct": 0.0205,
+  "lossRevPct": 0.0227,
+  "floorRevPct": 0.0198,
+  "aggBase": [
+   0.442,
+   0.473,
+   0.085
+  ],
+  "aggM": [
+   0.442,
+   0.474,
+   0.085
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_Jc",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0186,
+  "lossFwdSigmaPct": 0.0033,
+  "floorFwdPct": 0.0153,
+  "lossRevPct": 0.0138,
+  "floorRevPct": 0.0126,
+  "aggBase": [
+   0.99,
+   0.008,
+   0.002
+  ],
+  "aggM": [
+   0.985,
+   0.013,
+   0.002
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_Jc",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0263,
+  "lossFwdSigmaPct": -0.0086,
+  "floorFwdPct": 0.0349,
+  "lossRevPct": 0.0402,
+  "floorRevPct": 0.0217,
+  "aggBase": [
+   0.849,
+   0.004,
+   0.147
+  ],
+  "aggM": [
+   0.856,
+   0.007,
+   0.138
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_Jc",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.169,
+  "lossFwdSigmaPct": 0.008,
+  "floorFwdPct": 0.161,
+  "lossRevPct": 0.2769,
+  "floorRevPct": 0.2564,
+  "aggBase": [
+   0.418,
+   0.581,
+   0.001
+  ],
+  "aggM": [
+   0.425,
+   0.569,
+   0.006
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_Jc",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0203,
+  "lossFwdSigmaPct": 0.0071,
+  "floorFwdPct": 0.0132,
+  "lossRevPct": 0.011,
+  "floorRevPct": 0.0126,
+  "aggBase": [
+   0.99,
+   0.008,
+   0.002
+  ],
+  "aggM": [
+   0.988,
+   0.011,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_Jc",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0244,
+  "lossFwdSigmaPct": -0.006,
+  "floorFwdPct": 0.0304,
+  "lossRevPct": 0.0327,
+  "floorRevPct": 0.0217,
+  "aggBase": [
+   0.849,
+   0.004,
+   0.147
+  ],
+  "aggM": [
+   0.853,
+   0.006,
+   0.141
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_Jc",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.2071,
+  "lossFwdSigmaPct": 0.0032,
+  "floorFwdPct": 0.2039,
+  "lossRevPct": 0.2754,
+  "floorRevPct": 0.2564,
+  "aggBase": [
+   0.418,
+   0.581,
+   0.001
+  ],
+  "aggM": [
+   0.425,
+   0.57,
+   0.005
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_Jc",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0139,
+  "lossFwdSigmaPct": -0.0059,
+  "floorFwdPct": 0.0198,
+  "lossRevPct": 0.0191,
+  "floorRevPct": 0.0126,
+  "aggBase": [
+   0.99,
+   0.008,
+   0.002
+  ],
+  "aggM": [
+   0.983,
+   0.013,
+   0.004
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_Jc",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0214,
+  "lossFwdSigmaPct": -0.011,
+  "floorFwdPct": 0.0324,
+  "lossRevPct": 0.0372,
+  "floorRevPct": 0.0217,
+  "aggBase": [
+   0.849,
+   0.004,
+   0.147
+  ],
+  "aggM": [
+   0.849,
+   0.008,
+   0.143
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_Jc",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.3072,
+  "lossFwdSigmaPct": -0.0035,
+  "floorFwdPct": 0.3107,
+  "lossRevPct": 0.2605,
+  "floorRevPct": 0.2564,
+  "aggBase": [
+   0.418,
+   0.581,
+   0.001
+  ],
+  "aggM": [
+   0.425,
+   0.574,
+   0.001
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_Jc",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0126,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0126,
+  "lossRevPct": 0.0126,
+  "floorRevPct": 0.0126,
+  "aggBase": [
+   0.99,
+   0.008,
+   0.002
+  ],
+  "aggM": [
+   0.99,
+   0.008,
+   0.002
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_Jc",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0217,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0217,
+  "lossRevPct": 0.0217,
+  "floorRevPct": 0.0217,
+  "aggBase": [
+   0.849,
+   0.004,
+   0.147
+  ],
+  "aggM": [
+   0.849,
+   0.004,
+   0.147
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_Jc",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.2564,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.2564,
+  "lossRevPct": 0.2564,
+  "floorRevPct": 0.2564,
+  "aggBase": [
+   0.418,
+   0.581,
+   0.001
+  ],
+  "aggM": [
+   0.418,
+   0.581,
+   0.001
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_Jc",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0196,
+  "lossFwdSigmaPct": 0.0057,
+  "floorFwdPct": 0.0139,
+  "lossRevPct": 0.0122,
+  "floorRevPct": 0.0126,
+  "aggBase": [
+   0.99,
+   0.008,
+   0.002
+  ],
+  "aggM": [
+   0.994,
+   0.003,
+   0.002
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_Jc",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0257,
+  "lossFwdSigmaPct": -0.0003,
+  "floorFwdPct": 0.026,
+  "lossRevPct": 0.027,
+  "floorRevPct": 0.0217,
+  "aggBase": [
+   0.849,
+   0.004,
+   0.147
+  ],
+  "aggM": [
+   0.843,
+   0.005,
+   0.153
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cbc_Jc",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.1724,
+  "lossFwdSigmaPct": -0.0417,
+  "floorFwdPct": 0.214,
+  "lossRevPct": 0.3134,
+  "floorRevPct": 0.2564,
+  "aggBase": [
+   0.418,
+   0.581,
+   0.001
+  ],
+  "aggM": [
+   0.426,
+   0.574,
+   0
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_4d",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 166,
+  "lossFwdPct": 0.005,
+  "lossFwdSigmaPct": 0.0013,
+  "floorFwdPct": 0.0037,
+  "lossRevPct": 0.0088,
+  "floorRevPct": 0.0064,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.996,
+   0.003,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_4d",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0958,
+  "lossFwdSigmaPct": 0.0244,
+  "floorFwdPct": 0.0714,
+  "lossRevPct": 0.0965,
+  "floorRevPct": 0.066,
+  "aggBase": [
+   0.524,
+   0.389,
+   0.087
+  ],
+  "aggM": [
+   0.55,
+   0.38,
+   0.07
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_4d",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0311,
+  "lossFwdSigmaPct": 0.0144,
+  "floorFwdPct": 0.0167,
+  "lossRevPct": 0.0245,
+  "floorRevPct": 0.0275,
+  "aggBase": [
+   0.425,
+   0.541,
+   0.034
+  ],
+  "aggM": [
+   0.415,
+   0.553,
+   0.032
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_4d",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0057,
+  "lossFwdSigmaPct": 0.0026,
+  "floorFwdPct": 0.0032,
+  "lossRevPct": 0.0081,
+  "floorRevPct": 0.0064,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.996,
+   0.003,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_4d",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 166,
+  "lossFwdPct": 0.1277,
+  "lossFwdSigmaPct": 0.0852,
+  "floorFwdPct": 0.0425,
+  "lossRevPct": 0.0469,
+  "floorRevPct": 0.066,
+  "aggBase": [
+   0.524,
+   0.389,
+   0.087
+  ],
+  "aggM": [
+   0.53,
+   0.451,
+   0.019
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_4d",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0373,
+  "lossFwdSigmaPct": 0.0132,
+  "floorFwdPct": 0.0241,
+  "lossRevPct": 0.0239,
+  "floorRevPct": 0.0275,
+  "aggBase": [
+   0.425,
+   0.541,
+   0.034
+  ],
+  "aggM": [
+   0.423,
+   0.536,
+   0.04
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_4d",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0058,
+  "lossFwdSigmaPct": -0.0013,
+  "floorFwdPct": 0.0071,
+  "lossRevPct": 0.009,
+  "floorRevPct": 0.0064,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.997,
+   0.001,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_4d",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0692,
+  "lossFwdSigmaPct": 0.0099,
+  "floorFwdPct": 0.0593,
+  "lossRevPct": 0.0603,
+  "floorRevPct": 0.066,
+  "aggBase": [
+   0.524,
+   0.389,
+   0.087
+  ],
+  "aggM": [
+   0.524,
+   0.408,
+   0.067
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_4d",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0261,
+  "lossFwdSigmaPct": 0.0012,
+  "floorFwdPct": 0.0249,
+  "lossRevPct": 0.028,
+  "floorRevPct": 0.0275,
+  "aggBase": [
+   0.425,
+   0.541,
+   0.034
+  ],
+  "aggM": [
+   0.424,
+   0.542,
+   0.034
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_4d",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0064,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0064,
+  "lossRevPct": 0.0064,
+  "floorRevPct": 0.0064,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_4d",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 166,
+  "lossFwdPct": 0.066,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.066,
+  "lossRevPct": 0.066,
+  "floorRevPct": 0.066,
+  "aggBase": [
+   0.524,
+   0.389,
+   0.087
+  ],
+  "aggM": [
+   0.524,
+   0.389,
+   0.087
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_4d",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0275,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0275,
+  "lossRevPct": 0.0275,
+  "floorRevPct": 0.0275,
+  "aggBase": [
+   0.425,
+   0.541,
+   0.034
+  ],
+  "aggM": [
+   0.425,
+   0.541,
+   0.034
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_4d",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 166,
+  "lossFwdPct": 0.007,
+  "lossFwdSigmaPct": -0.0001,
+  "floorFwdPct": 0.0071,
+  "lossRevPct": 0.0075,
+  "floorRevPct": 0.0064,
+  "aggBase": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "aggM": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_4d",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0743,
+  "lossFwdSigmaPct": 0.0136,
+  "floorFwdPct": 0.0607,
+  "lossRevPct": 0.0589,
+  "floorRevPct": 0.066,
+  "aggBase": [
+   0.524,
+   0.389,
+   0.087
+  ],
+  "aggM": [
+   0.518,
+   0.423,
+   0.059
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_4d",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0283,
+  "lossFwdSigmaPct": 0.0017,
+  "floorFwdPct": 0.0266,
+  "lossRevPct": 0.0287,
+  "floorRevPct": 0.0275,
+  "aggBase": [
+   0.425,
+   0.541,
+   0.034
+  ],
+  "aggM": [
+   0.423,
+   0.547,
+   0.031
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_9s",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0069,
+  "lossFwdSigmaPct": 0.0033,
+  "floorFwdPct": 0.0036,
+  "lossRevPct": 0.0061,
+  "floorRevPct": 0.0066,
+  "aggBase": [
+   0.999,
+   0.001,
+   0
+  ],
+  "aggM": [
+   0.999,
+   0,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_9s",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0652,
+  "lossFwdSigmaPct": 0.0025,
+  "floorFwdPct": 0.0627,
+  "lossRevPct": 0.0708,
+  "floorRevPct": 0.0433,
+  "aggBase": [
+   0.49,
+   0.458,
+   0.052
+  ],
+  "aggM": [
+   0.512,
+   0.403,
+   0.085
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_9s",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0444,
+  "lossFwdSigmaPct": 0.0145,
+  "floorFwdPct": 0.0299,
+  "lossRevPct": 0.0375,
+  "floorRevPct": 0.0238,
+  "aggBase": [
+   0.424,
+   0.523,
+   0.053
+  ],
+  "aggM": [
+   0.426,
+   0.509,
+   0.065
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_9s",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0049,
+  "lossFwdSigmaPct": -0.0002,
+  "floorFwdPct": 0.0051,
+  "lossRevPct": 0.0123,
+  "floorRevPct": 0.0066,
+  "aggBase": [
+   0.999,
+   0.001,
+   0
+  ],
+  "aggM": [
+   0.997,
+   0.001,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_9s",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0509,
+  "lossFwdSigmaPct": -0.0114,
+  "floorFwdPct": 0.0623,
+  "lossRevPct": 0.0656,
+  "floorRevPct": 0.0433,
+  "aggBase": [
+   0.49,
+   0.458,
+   0.052
+  ],
+  "aggM": [
+   0.505,
+   0.42,
+   0.075
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_9s",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0409,
+  "lossFwdSigmaPct": 0.0018,
+  "floorFwdPct": 0.039,
+  "lossRevPct": 0.0314,
+  "floorRevPct": 0.0238,
+  "aggBase": [
+   0.424,
+   0.523,
+   0.053
+  ],
+  "aggM": [
+   0.427,
+   0.514,
+   0.059
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_9s",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0065,
+  "lossFwdSigmaPct": 0.0001,
+  "floorFwdPct": 0.0064,
+  "lossRevPct": 0.0072,
+  "floorRevPct": 0.0066,
+  "aggBase": [
+   0.999,
+   0.001,
+   0
+  ],
+  "aggM": [
+   0.999,
+   0,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_9s",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0434,
+  "lossFwdSigmaPct": 0.0007,
+  "floorFwdPct": 0.0427,
+  "lossRevPct": 0.0502,
+  "floorRevPct": 0.0433,
+  "aggBase": [
+   0.49,
+   0.458,
+   0.052
+  ],
+  "aggM": [
+   0.491,
+   0.447,
+   0.062
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_9s",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0224,
+  "lossFwdSigmaPct": -0.001,
+  "floorFwdPct": 0.0234,
+  "lossRevPct": 0.0261,
+  "floorRevPct": 0.0238,
+  "aggBase": [
+   0.424,
+   0.523,
+   0.053
+  ],
+  "aggM": [
+   0.424,
+   0.52,
+   0.056
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_9s",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0066,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0066,
+  "lossRevPct": 0.0066,
+  "floorRevPct": 0.0066,
+  "aggBase": [
+   0.999,
+   0.001,
+   0
+  ],
+  "aggM": [
+   0.999,
+   0.001,
+   0
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_9s",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0433,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0433,
+  "lossRevPct": 0.0433,
+  "floorRevPct": 0.0433,
+  "aggBase": [
+   0.49,
+   0.458,
+   0.052
+  ],
+  "aggM": [
+   0.49,
+   0.458,
+   0.052
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_9s",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0238,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0238,
+  "lossRevPct": 0.0238,
+  "floorRevPct": 0.0238,
+  "aggBase": [
+   0.424,
+   0.523,
+   0.053
+  ],
+  "aggM": [
+   0.424,
+   0.523,
+   0.053
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_9s",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0055,
+  "lossFwdSigmaPct": 0.0004,
+  "floorFwdPct": 0.0052,
+  "lossRevPct": 0.0077,
+  "floorRevPct": 0.0066,
+  "aggBase": [
+   0.999,
+   0.001,
+   0
+  ],
+  "aggM": [
+   0.998,
+   0.001,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_9s",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 166,
+  "lossFwdPct": 0.036,
+  "lossFwdSigmaPct": -0.0021,
+  "floorFwdPct": 0.0381,
+  "lossRevPct": 0.0508,
+  "floorRevPct": 0.0433,
+  "aggBase": [
+   0.49,
+   0.458,
+   0.052
+  ],
+  "aggM": [
+   0.488,
+   0.461,
+   0.051
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cbc_9s",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0256,
+  "lossFwdSigmaPct": -0.0013,
+  "floorFwdPct": 0.027,
+  "lossRevPct": 0.0266,
+  "floorRevPct": 0.0238,
+  "aggBase": [
+   0.424,
+   0.523,
+   0.053
+  ],
+  "aggM": [
+   0.426,
+   0.524,
+   0.051
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_2h",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0089,
+  "lossFwdSigmaPct": 0.0026,
+  "floorFwdPct": 0.0063,
+  "lossRevPct": 0.0119,
+  "floorRevPct": 0.0101,
+  "aggBase": [
+   0.997,
+   0.002,
+   0.001
+  ],
+  "aggM": [
+   0.995,
+   0.004,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_2h",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 166,
+  "lossFwdPct": 0.1314,
+  "lossFwdSigmaPct": 0.0943,
+  "floorFwdPct": 0.0371,
+  "lossRevPct": 0.0578,
+  "floorRevPct": 0.0209,
+  "aggBase": [
+   0.532,
+   0.013,
+   0.455
+  ],
+  "aggM": [
+   0.534,
+   0.036,
+   0.431
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_2h",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.1809,
+  "lossFwdSigmaPct": 0.0134,
+  "floorFwdPct": 0.1675,
+  "lossRevPct": 0.2218,
+  "floorRevPct": 0.2439,
+  "aggBase": [
+   0.405,
+   0.502,
+   0.093
+  ],
+  "aggM": [
+   0.423,
+   0.479,
+   0.099
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_2h",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 166,
+  "lossFwdPct": 0.01,
+  "lossFwdSigmaPct": 0.0062,
+  "floorFwdPct": 0.0039,
+  "lossRevPct": 0.0054,
+  "floorRevPct": 0.0101,
+  "aggBase": [
+   0.997,
+   0.002,
+   0.001
+  ],
+  "aggM": [
+   0.998,
+   0.002,
+   0
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_2h",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0425,
+  "lossFwdSigmaPct": 0.0133,
+  "floorFwdPct": 0.0292,
+  "lossRevPct": 0.0338,
+  "floorRevPct": 0.0209,
+  "aggBase": [
+   0.532,
+   0.013,
+   0.455
+  ],
+  "aggM": [
+   0.534,
+   0.02,
+   0.446
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_2h",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.1679,
+  "lossFwdSigmaPct": 0.0146,
+  "floorFwdPct": 0.1534,
+  "lossRevPct": 0.2067,
+  "floorRevPct": 0.2439,
+  "aggBase": [
+   0.405,
+   0.502,
+   0.093
+  ],
+  "aggM": [
+   0.419,
+   0.484,
+   0.097
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_2h",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0095,
+  "lossFwdSigmaPct": -0.0024,
+  "floorFwdPct": 0.0119,
+  "lossRevPct": 0.0169,
+  "floorRevPct": 0.0101,
+  "aggBase": [
+   0.997,
+   0.002,
+   0.001
+  ],
+  "aggM": [
+   0.995,
+   0.002,
+   0.003
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_2h",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0235,
+  "lossFwdSigmaPct": 0.0043,
+  "floorFwdPct": 0.0192,
+  "lossRevPct": 0.0229,
+  "floorRevPct": 0.0209,
+  "aggBase": [
+   0.532,
+   0.013,
+   0.455
+  ],
+  "aggM": [
+   0.535,
+   0.016,
+   0.449
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_2h",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.2336,
+  "lossFwdSigmaPct": 0.0039,
+  "floorFwdPct": 0.2297,
+  "lossRevPct": 0.2373,
+  "floorRevPct": 0.2439,
+  "aggBase": [
+   0.405,
+   0.502,
+   0.093
+  ],
+  "aggM": [
+   0.412,
+   0.497,
+   0.092
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_2h",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0101,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0101,
+  "lossRevPct": 0.0101,
+  "floorRevPct": 0.0101,
+  "aggBase": [
+   0.997,
+   0.002,
+   0.001
+  ],
+  "aggM": [
+   0.997,
+   0.002,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_2h",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0209,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0209,
+  "lossRevPct": 0.0209,
+  "floorRevPct": 0.0209,
+  "aggBase": [
+   0.532,
+   0.013,
+   0.455
+  ],
+  "aggM": [
+   0.532,
+   0.013,
+   0.455
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_2h",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.2439,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.2439,
+  "lossRevPct": 0.2439,
+  "floorRevPct": 0.2439,
+  "aggBase": [
+   0.405,
+   0.502,
+   0.093
+  ],
+  "aggM": [
+   0.405,
+   0.502,
+   0.093
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_2h",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0104,
+  "lossFwdSigmaPct": 0.0011,
+  "floorFwdPct": 0.0093,
+  "lossRevPct": 0.0095,
+  "floorRevPct": 0.0101,
+  "aggBase": [
+   0.997,
+   0.002,
+   0.001
+  ],
+  "aggM": [
+   0.997,
+   0.002,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_2h",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0215,
+  "lossFwdSigmaPct": 0.0043,
+  "floorFwdPct": 0.0172,
+  "lossRevPct": 0.0245,
+  "floorRevPct": 0.0209,
+  "aggBase": [
+   0.532,
+   0.013,
+   0.455
+  ],
+  "aggM": [
+   0.525,
+   0.009,
+   0.467
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_2h",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.3064,
+  "lossFwdSigmaPct": -0.0064,
+  "floorFwdPct": 0.3128,
+  "lossRevPct": 0.2546,
+  "floorRevPct": 0.2439,
+  "aggBase": [
+   0.405,
+   0.502,
+   0.093
+  ],
+  "aggM": [
+   0.405,
+   0.504,
+   0.091
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_8c",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0286,
+  "lossFwdSigmaPct": 0.0207,
+  "floorFwdPct": 0.0079,
+  "lossRevPct": 0.0122,
+  "floorRevPct": 0.0209,
+  "aggBase": [
+   0.99,
+   0.006,
+   0.004
+  ],
+  "aggM": [
+   0.996,
+   0.003,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_8c",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0524,
+  "lossFwdSigmaPct": 0.0257,
+  "floorFwdPct": 0.0267,
+  "lossRevPct": 0.0732,
+  "floorRevPct": 0.0302,
+  "aggBase": [
+   0.664,
+   0.203,
+   0.134
+  ],
+  "aggM": [
+   0.681,
+   0.108,
+   0.21
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_8c",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0485,
+  "lossFwdSigmaPct": 0.0246,
+  "floorFwdPct": 0.0239,
+  "lossRevPct": 0.0438,
+  "floorRevPct": 0.0242,
+  "aggBase": [
+   0.43,
+   0.537,
+   0.033
+  ],
+  "aggM": [
+   0.437,
+   0.515,
+   0.048
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_8c",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0226,
+  "lossFwdSigmaPct": 0.0152,
+  "floorFwdPct": 0.0074,
+  "lossRevPct": 0.0101,
+  "floorRevPct": 0.0209,
+  "aggBase": [
+   0.99,
+   0.006,
+   0.004
+  ],
+  "aggM": [
+   0.996,
+   0.003,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_8c",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0445,
+  "lossFwdSigmaPct": 0.0157,
+  "floorFwdPct": 0.0289,
+  "lossRevPct": 0.0569,
+  "floorRevPct": 0.0302,
+  "aggBase": [
+   0.664,
+   0.203,
+   0.134
+  ],
+  "aggM": [
+   0.681,
+   0.127,
+   0.192
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_8c",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.036,
+  "lossFwdSigmaPct": 0.0147,
+  "floorFwdPct": 0.0213,
+  "lossRevPct": 0.0349,
+  "floorRevPct": 0.0242,
+  "aggBase": [
+   0.43,
+   0.537,
+   0.033
+  ],
+  "aggM": [
+   0.433,
+   0.526,
+   0.041
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_8c",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0219,
+  "lossFwdSigmaPct": 0.0039,
+  "floorFwdPct": 0.018,
+  "lossRevPct": 0.0281,
+  "floorRevPct": 0.0209,
+  "aggBase": [
+   0.99,
+   0.006,
+   0.004
+  ],
+  "aggM": [
+   0.988,
+   0.004,
+   0.008
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_8c",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0251,
+  "lossFwdSigmaPct": 0.0042,
+  "floorFwdPct": 0.0208,
+  "lossRevPct": 0.0405,
+  "floorRevPct": 0.0302,
+  "aggBase": [
+   0.664,
+   0.203,
+   0.134
+  ],
+  "aggM": [
+   0.67,
+   0.154,
+   0.175
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_8c",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0276,
+  "lossFwdSigmaPct": 0.0025,
+  "floorFwdPct": 0.0251,
+  "lossRevPct": 0.0304,
+  "floorRevPct": 0.0242,
+  "aggBase": [
+   0.43,
+   0.537,
+   0.033
+  ],
+  "aggM": [
+   0.431,
+   0.533,
+   0.036
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_8c",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0209,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0209,
+  "lossRevPct": 0.0209,
+  "floorRevPct": 0.0209,
+  "aggBase": [
+   0.99,
+   0.006,
+   0.004
+  ],
+  "aggM": [
+   0.99,
+   0.006,
+   0.004
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_8c",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0302,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0302,
+  "lossRevPct": 0.0302,
+  "floorRevPct": 0.0302,
+  "aggBase": [
+   0.664,
+   0.203,
+   0.134
+  ],
+  "aggM": [
+   0.664,
+   0.203,
+   0.134
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_8c",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0242,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0242,
+  "lossRevPct": 0.0242,
+  "floorRevPct": 0.0242,
+  "aggBase": [
+   0.43,
+   0.537,
+   0.033
+  ],
+  "aggM": [
+   0.43,
+   0.537,
+   0.033
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_8c",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0214,
+  "lossFwdSigmaPct": 0.0092,
+  "floorFwdPct": 0.0122,
+  "lossRevPct": 0.0142,
+  "floorRevPct": 0.0209,
+  "aggBase": [
+   0.99,
+   0.006,
+   0.004
+  ],
+  "aggM": [
+   0.993,
+   0.004,
+   0.003
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_8c",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 166,
+  "lossFwdPct": 0.0385,
+  "lossFwdSigmaPct": 0.0143,
+  "floorFwdPct": 0.0242,
+  "lossRevPct": 0.0336,
+  "floorRevPct": 0.0302,
+  "aggBase": [
+   0.664,
+   0.203,
+   0.134
+  ],
+  "aggM": [
+   0.657,
+   0.21,
+   0.132
+  ],
+  "actions": [
+   "check",
+   "bet to 124.50",
+   "bet to 207.50"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cbc_8c",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 290.5,
+  "lossFwdPct": 0.0229,
+  "lossFwdSigmaPct": 0.008,
+  "floorFwdPct": 0.0149,
+  "lossRevPct": 0.023,
+  "floorRevPct": 0.0242,
+  "aggBase": [
+   0.43,
+   0.537,
+   0.033
+  ],
+  "aggM": [
+   0.432,
+   0.536,
+   0.033
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 332.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_2c",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0579,
+  "lossFwdSigmaPct": 0.0124,
+  "floorFwdPct": 0.0455,
+  "lossRevPct": 0.0355,
+  "floorRevPct": 0.0347,
+  "aggBase": [
+   0.79,
+   0.196,
+   0.015
+  ],
+  "aggM": [
+   0.79,
+   0.205,
+   0.005
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_2c",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0287,
+  "lossFwdSigmaPct": -0.0037,
+  "floorFwdPct": 0.0324,
+  "lossRevPct": 0.0309,
+  "floorRevPct": 0.0194,
+  "aggBase": [
+   0.799,
+   0.2,
+   0.001
+  ],
+  "aggM": [
+   0.801,
+   0.196,
+   0.003
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_2c",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0672,
+  "lossFwdSigmaPct": 0.0097,
+  "floorFwdPct": 0.0575,
+  "lossRevPct": 0.0643,
+  "floorRevPct": 0.0672,
+  "aggBase": [
+   0.44,
+   0.544,
+   0.015
+  ],
+  "aggM": [
+   0.441,
+   0.55,
+   0.009
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_2c",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0567,
+  "lossFwdSigmaPct": 0.0156,
+  "floorFwdPct": 0.0411,
+  "lossRevPct": 0.0312,
+  "floorRevPct": 0.0347,
+  "aggBase": [
+   0.79,
+   0.196,
+   0.015
+  ],
+  "aggM": [
+   0.788,
+   0.21,
+   0.002
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_2c",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0252,
+  "lossFwdSigmaPct": 0.003,
+  "floorFwdPct": 0.0222,
+  "lossRevPct": 0.0216,
+  "floorRevPct": 0.0194,
+  "aggBase": [
+   0.799,
+   0.2,
+   0.001
+  ],
+  "aggM": [
+   0.794,
+   0.205,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_2c",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 175,
+  "lossFwdPct": 0.059,
+  "lossFwdSigmaPct": 0.0143,
+  "floorFwdPct": 0.0447,
+  "lossRevPct": 0.0555,
+  "floorRevPct": 0.0672,
+  "aggBase": [
+   0.44,
+   0.544,
+   0.015
+  ],
+  "aggM": [
+   0.439,
+   0.553,
+   0.008
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_2c",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0449,
+  "lossFwdSigmaPct": 0.0064,
+  "floorFwdPct": 0.0385,
+  "lossRevPct": 0.0322,
+  "floorRevPct": 0.0347,
+  "aggBase": [
+   0.79,
+   0.196,
+   0.015
+  ],
+  "aggM": [
+   0.788,
+   0.201,
+   0.011
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_2c",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0194,
+  "lossFwdSigmaPct": 0.0032,
+  "floorFwdPct": 0.0162,
+  "lossRevPct": 0.0182,
+  "floorRevPct": 0.0194,
+  "aggBase": [
+   0.799,
+   0.2,
+   0.001
+  ],
+  "aggM": [
+   0.8,
+   0.2,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_2c",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0674,
+  "lossFwdSigmaPct": 0.0111,
+  "floorFwdPct": 0.0562,
+  "lossRevPct": 0.0551,
+  "floorRevPct": 0.0672,
+  "aggBase": [
+   0.44,
+   0.544,
+   0.015
+  ],
+  "aggM": [
+   0.44,
+   0.548,
+   0.012
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_2c",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0347,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0347,
+  "lossRevPct": 0.0347,
+  "floorRevPct": 0.0347,
+  "aggBase": [
+   0.79,
+   0.196,
+   0.015
+  ],
+  "aggM": [
+   0.79,
+   0.196,
+   0.015
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_2c",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0194,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0194,
+  "lossRevPct": 0.0194,
+  "floorRevPct": 0.0194,
+  "aggBase": [
+   0.799,
+   0.2,
+   0.001
+  ],
+  "aggM": [
+   0.799,
+   0.2,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_2c",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0672,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0672,
+  "lossRevPct": 0.0672,
+  "floorRevPct": 0.0672,
+  "aggBase": [
+   0.44,
+   0.544,
+   0.015
+  ],
+  "aggM": [
+   0.44,
+   0.544,
+   0.015
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_2c",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0332,
+  "lossFwdSigmaPct": -0.0006,
+  "floorFwdPct": 0.0338,
+  "lossRevPct": 0.0383,
+  "floorRevPct": 0.0347,
+  "aggBase": [
+   0.79,
+   0.196,
+   0.015
+  ],
+  "aggM": [
+   0.787,
+   0.198,
+   0.015
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_2c",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0211,
+  "lossFwdSigmaPct": -0.0009,
+  "floorFwdPct": 0.022,
+  "lossRevPct": 0.0224,
+  "floorRevPct": 0.0194,
+  "aggBase": [
+   0.799,
+   0.2,
+   0.001
+  ],
+  "aggM": [
+   0.794,
+   0.205,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_2c",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0828,
+  "lossFwdSigmaPct": -0.0174,
+  "floorFwdPct": 0.1002,
+  "lossRevPct": 0.0816,
+  "floorRevPct": 0.0672,
+  "aggBase": [
+   0.44,
+   0.544,
+   0.015
+  ],
+  "aggM": [
+   0.441,
+   0.542,
+   0.017
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_Kd",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0648,
+  "lossFwdSigmaPct": 0.0084,
+  "floorFwdPct": 0.0564,
+  "lossRevPct": 0.0574,
+  "floorRevPct": 0.0521,
+  "aggBase": [
+   0.699,
+   0.223,
+   0.078
+  ],
+  "aggM": [
+   0.694,
+   0.238,
+   0.067
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_Kd",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0249,
+  "lossFwdSigmaPct": 0.003,
+  "floorFwdPct": 0.0219,
+  "lossRevPct": 0.0279,
+  "floorRevPct": 0.0201,
+  "aggBase": [
+   0.671,
+   0.328,
+   0.001
+  ],
+  "aggM": [
+   0.68,
+   0.318,
+   0.002
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_Kd",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0278,
+  "lossFwdSigmaPct": 0.0153,
+  "floorFwdPct": 0.0125,
+  "lossRevPct": 0.0217,
+  "floorRevPct": 0.0176,
+  "aggBase": [
+   0.502,
+   0.424,
+   0.074
+  ],
+  "aggM": [
+   0.503,
+   0.427,
+   0.07
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_Kd",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0542,
+  "lossFwdSigmaPct": 0.0034,
+  "floorFwdPct": 0.0508,
+  "lossRevPct": 0.0542,
+  "floorRevPct": 0.0521,
+  "aggBase": [
+   0.699,
+   0.223,
+   0.078
+  ],
+  "aggM": [
+   0.692,
+   0.235,
+   0.073
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_Kd",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0184,
+  "lossFwdSigmaPct": -0.0003,
+  "floorFwdPct": 0.0188,
+  "lossRevPct": 0.0262,
+  "floorRevPct": 0.0201,
+  "aggBase": [
+   0.671,
+   0.328,
+   0.001
+  ],
+  "aggM": [
+   0.677,
+   0.32,
+   0.003
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_Kd",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0152,
+  "lossFwdSigmaPct": 0.0043,
+  "floorFwdPct": 0.0109,
+  "lossRevPct": 0.0184,
+  "floorRevPct": 0.0176,
+  "aggBase": [
+   0.502,
+   0.424,
+   0.074
+  ],
+  "aggM": [
+   0.503,
+   0.425,
+   0.072
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_Kd",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0563,
+  "lossFwdSigmaPct": -0.0009,
+  "floorFwdPct": 0.0572,
+  "lossRevPct": 0.0548,
+  "floorRevPct": 0.0521,
+  "aggBase": [
+   0.699,
+   0.223,
+   0.078
+  ],
+  "aggM": [
+   0.693,
+   0.229,
+   0.078
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_Kd",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0193,
+  "lossFwdSigmaPct": 0.0006,
+  "floorFwdPct": 0.0186,
+  "lossRevPct": 0.0226,
+  "floorRevPct": 0.0201,
+  "aggBase": [
+   0.671,
+   0.328,
+   0.001
+  ],
+  "aggM": [
+   0.674,
+   0.324,
+   0.002
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_Kd",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0115,
+  "lossFwdSigmaPct": 0.0032,
+  "floorFwdPct": 0.0083,
+  "lossRevPct": 0.0162,
+  "floorRevPct": 0.0176,
+  "aggBase": [
+   0.502,
+   0.424,
+   0.074
+  ],
+  "aggM": [
+   0.503,
+   0.424,
+   0.073
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_Kd",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0521,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0521,
+  "lossRevPct": 0.0521,
+  "floorRevPct": 0.0521,
+  "aggBase": [
+   0.699,
+   0.223,
+   0.078
+  ],
+  "aggM": [
+   0.699,
+   0.223,
+   0.078
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_Kd",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0201,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0201,
+  "lossRevPct": 0.0201,
+  "floorRevPct": 0.0201,
+  "aggBase": [
+   0.671,
+   0.328,
+   0.001
+  ],
+  "aggM": [
+   0.671,
+   0.328,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_Kd",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0176,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0176,
+  "lossRevPct": 0.0176,
+  "floorRevPct": 0.0176,
+  "aggBase": [
+   0.502,
+   0.424,
+   0.074
+  ],
+  "aggM": [
+   0.502,
+   0.424,
+   0.074
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_Kd",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0576,
+  "lossFwdSigmaPct": -0.0041,
+  "floorFwdPct": 0.0617,
+  "lossRevPct": 0.0586,
+  "floorRevPct": 0.0521,
+  "aggBase": [
+   0.699,
+   0.223,
+   0.078
+  ],
+  "aggM": [
+   0.703,
+   0.206,
+   0.091
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_Kd",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0206,
+  "lossFwdSigmaPct": 0.0003,
+  "floorFwdPct": 0.0203,
+  "lossRevPct": 0.0238,
+  "floorRevPct": 0.0201,
+  "aggBase": [
+   0.671,
+   0.328,
+   0.001
+  ],
+  "aggM": [
+   0.668,
+   0.33,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_cc_Kd",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0218,
+  "lossFwdSigmaPct": -0.0023,
+  "floorFwdPct": 0.0241,
+  "lossRevPct": 0.0236,
+  "floorRevPct": 0.0176,
+  "aggBase": [
+   0.502,
+   0.424,
+   0.074
+  ],
+  "aggM": [
+   0.502,
+   0.425,
+   0.074
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_9c",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0725,
+  "lossFwdSigmaPct": 0.0113,
+  "floorFwdPct": 0.0612,
+  "lossRevPct": 0.0553,
+  "floorRevPct": 0.047,
+  "aggBase": [
+   0.698,
+   0.24,
+   0.062
+  ],
+  "aggM": [
+   0.689,
+   0.26,
+   0.05
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_9c",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0287,
+  "lossFwdSigmaPct": 0.0041,
+  "floorFwdPct": 0.0245,
+  "lossRevPct": 0.0299,
+  "floorRevPct": 0.0237,
+  "aggBase": [
+   0.703,
+   0.252,
+   0.045
+  ],
+  "aggM": [
+   0.712,
+   0.242,
+   0.046
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_9c",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0254,
+  "lossFwdSigmaPct": 0.01,
+  "floorFwdPct": 0.0154,
+  "lossRevPct": 0.0225,
+  "floorRevPct": 0.0173,
+  "aggBase": [
+   0.452,
+   0.488,
+   0.06
+  ],
+  "aggM": [
+   0.455,
+   0.481,
+   0.063
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_9c",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0525,
+  "lossFwdSigmaPct": 0.0035,
+  "floorFwdPct": 0.049,
+  "lossRevPct": 0.0532,
+  "floorRevPct": 0.047,
+  "aggBase": [
+   0.698,
+   0.24,
+   0.062
+  ],
+  "aggM": [
+   0.699,
+   0.234,
+   0.067
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_9c",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0253,
+  "lossFwdSigmaPct": 0.005,
+  "floorFwdPct": 0.0203,
+  "lossRevPct": 0.0267,
+  "floorRevPct": 0.0237,
+  "aggBase": [
+   0.703,
+   0.252,
+   0.045
+  ],
+  "aggM": [
+   0.708,
+   0.252,
+   0.04
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_9c",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0171,
+  "lossFwdSigmaPct": 0.0037,
+  "floorFwdPct": 0.0134,
+  "lossRevPct": 0.0222,
+  "floorRevPct": 0.0173,
+  "aggBase": [
+   0.452,
+   0.488,
+   0.06
+  ],
+  "aggM": [
+   0.453,
+   0.486,
+   0.061
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_9c",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0464,
+  "lossFwdSigmaPct": 0.0014,
+  "floorFwdPct": 0.045,
+  "lossRevPct": 0.0512,
+  "floorRevPct": 0.047,
+  "aggBase": [
+   0.698,
+   0.24,
+   0.062
+  ],
+  "aggM": [
+   0.696,
+   0.238,
+   0.065
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_9c",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0217,
+  "lossFwdSigmaPct": 0.0031,
+  "floorFwdPct": 0.0186,
+  "lossRevPct": 0.024,
+  "floorRevPct": 0.0237,
+  "aggBase": [
+   0.703,
+   0.252,
+   0.045
+  ],
+  "aggM": [
+   0.703,
+   0.259,
+   0.038
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_9c",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0122,
+  "lossFwdSigmaPct": 0.002,
+  "floorFwdPct": 0.0102,
+  "lossRevPct": 0.019,
+  "floorRevPct": 0.0173,
+  "aggBase": [
+   0.452,
+   0.488,
+   0.06
+  ],
+  "aggM": [
+   0.452,
+   0.487,
+   0.061
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_9c",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 100,
+  "lossFwdPct": 0.047,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.047,
+  "lossRevPct": 0.047,
+  "floorRevPct": 0.047,
+  "aggBase": [
+   0.698,
+   0.24,
+   0.062
+  ],
+  "aggM": [
+   0.698,
+   0.24,
+   0.062
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_9c",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0237,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0237,
+  "lossRevPct": 0.0237,
+  "floorRevPct": 0.0237,
+  "aggBase": [
+   0.703,
+   0.252,
+   0.045
+  ],
+  "aggM": [
+   0.703,
+   0.252,
+   0.045
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_9c",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0173,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0173,
+  "lossRevPct": 0.0173,
+  "floorRevPct": 0.0173,
+  "aggBase": [
+   0.452,
+   0.488,
+   0.06
+  ],
+  "aggM": [
+   0.452,
+   0.488,
+   0.06
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_9c",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 100,
+  "lossFwdPct": 0.054,
+  "lossFwdSigmaPct": -0.0014,
+  "floorFwdPct": 0.0554,
+  "lossRevPct": 0.0509,
+  "floorRevPct": 0.047,
+  "aggBase": [
+   0.698,
+   0.24,
+   0.062
+  ],
+  "aggM": [
+   0.702,
+   0.231,
+   0.067
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_9c",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0261,
+  "lossFwdSigmaPct": 0.0078,
+  "floorFwdPct": 0.0183,
+  "lossRevPct": 0.0214,
+  "floorRevPct": 0.0237,
+  "aggBase": [
+   0.703,
+   0.252,
+   0.045
+  ],
+  "aggM": [
+   0.7,
+   0.261,
+   0.039
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_9c",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0203,
+  "lossFwdSigmaPct": 0.0061,
+  "floorFwdPct": 0.0142,
+  "lossRevPct": 0.017,
+  "floorRevPct": 0.0173,
+  "aggBase": [
+   0.452,
+   0.488,
+   0.06
+  ],
+  "aggM": [
+   0.45,
+   0.491,
+   0.059
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_Ah",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0342,
+  "lossFwdSigmaPct": 0.0073,
+  "floorFwdPct": 0.0269,
+  "lossRevPct": 0.0404,
+  "floorRevPct": 0.0371,
+  "aggBase": [
+   0.82,
+   0.038,
+   0.142
+  ],
+  "aggM": [
+   0.815,
+   0.038,
+   0.147
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_Ah",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0346,
+  "lossFwdSigmaPct": 0.0094,
+  "floorFwdPct": 0.0252,
+  "lossRevPct": 0.0404,
+  "floorRevPct": 0.0294,
+  "aggBase": [
+   0.734,
+   0.161,
+   0.106
+  ],
+  "aggM": [
+   0.739,
+   0.17,
+   0.091
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_Ah",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0657,
+  "lossFwdSigmaPct": 0.0355,
+  "floorFwdPct": 0.0302,
+  "lossRevPct": 0.0669,
+  "floorRevPct": 0.0762,
+  "aggBase": [
+   0.511,
+   0.441,
+   0.048
+  ],
+  "aggM": [
+   0.51,
+   0.446,
+   0.044
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_Ah",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0344,
+  "lossFwdSigmaPct": 0.0035,
+  "floorFwdPct": 0.0309,
+  "lossRevPct": 0.0396,
+  "floorRevPct": 0.0371,
+  "aggBase": [
+   0.82,
+   0.038,
+   0.142
+  ],
+  "aggM": [
+   0.814,
+   0.038,
+   0.148
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_Ah",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 100,
+  "lossFwdPct": 0.032,
+  "lossFwdSigmaPct": 0.0036,
+  "floorFwdPct": 0.0284,
+  "lossRevPct": 0.038,
+  "floorRevPct": 0.0294,
+  "aggBase": [
+   0.734,
+   0.161,
+   0.106
+  ],
+  "aggM": [
+   0.729,
+   0.186,
+   0.085
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_Ah",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0514,
+  "lossFwdSigmaPct": 0.022,
+  "floorFwdPct": 0.0294,
+  "lossRevPct": 0.0607,
+  "floorRevPct": 0.0762,
+  "aggBase": [
+   0.511,
+   0.441,
+   0.048
+  ],
+  "aggM": [
+   0.512,
+   0.444,
+   0.044
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_Ah",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0317,
+  "lossFwdSigmaPct": 0.003,
+  "floorFwdPct": 0.0287,
+  "lossRevPct": 0.036,
+  "floorRevPct": 0.0371,
+  "aggBase": [
+   0.82,
+   0.038,
+   0.142
+  ],
+  "aggM": [
+   0.817,
+   0.035,
+   0.147
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_Ah",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0353,
+  "lossFwdSigmaPct": -0.0022,
+  "floorFwdPct": 0.0374,
+  "lossRevPct": 0.0348,
+  "floorRevPct": 0.0294,
+  "aggBase": [
+   0.734,
+   0.161,
+   0.106
+  ],
+  "aggM": [
+   0.729,
+   0.191,
+   0.08
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_Ah",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0533,
+  "lossFwdSigmaPct": 0.0165,
+  "floorFwdPct": 0.0368,
+  "lossRevPct": 0.0606,
+  "floorRevPct": 0.0762,
+  "aggBase": [
+   0.511,
+   0.441,
+   0.048
+  ],
+  "aggM": [
+   0.512,
+   0.443,
+   0.045
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_Ah",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0371,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0371,
+  "lossRevPct": 0.0371,
+  "floorRevPct": 0.0371,
+  "aggBase": [
+   0.82,
+   0.038,
+   0.142
+  ],
+  "aggM": [
+   0.82,
+   0.038,
+   0.142
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_Ah",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0294,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0294,
+  "lossRevPct": 0.0294,
+  "floorRevPct": 0.0294,
+  "aggBase": [
+   0.734,
+   0.161,
+   0.106
+  ],
+  "aggM": [
+   0.734,
+   0.161,
+   0.106
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_Ah",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0762,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0762,
+  "lossRevPct": 0.0762,
+  "floorRevPct": 0.0762,
+  "aggBase": [
+   0.511,
+   0.441,
+   0.048
+  ],
+  "aggM": [
+   0.511,
+   0.441,
+   0.048
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_Ah",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0409,
+  "lossFwdSigmaPct": 0.0009,
+  "floorFwdPct": 0.04,
+  "lossRevPct": 0.0382,
+  "floorRevPct": 0.0371,
+  "aggBase": [
+   0.82,
+   0.038,
+   0.142
+  ],
+  "aggM": [
+   0.824,
+   0.038,
+   0.138
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_Ah",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0494,
+  "lossFwdSigmaPct": 0.003,
+  "floorFwdPct": 0.0464,
+  "lossRevPct": 0.0301,
+  "floorRevPct": 0.0294,
+  "aggBase": [
+   0.734,
+   0.161,
+   0.106
+  ],
+  "aggM": [
+   0.73,
+   0.159,
+   0.111
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_cc_Ah",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0789,
+  "lossFwdSigmaPct": -0.0045,
+  "floorFwdPct": 0.0834,
+  "lossRevPct": 0.0854,
+  "floorRevPct": 0.0762,
+  "aggBase": [
+   0.511,
+   0.441,
+   0.048
+  ],
+  "aggM": [
+   0.509,
+   0.442,
+   0.049
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_3s",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 100,
+  "lossFwdPct": 0.05,
+  "lossFwdSigmaPct": 0.0144,
+  "floorFwdPct": 0.0357,
+  "lossRevPct": 0.043,
+  "floorRevPct": 0.0447,
+  "aggBase": [
+   0.808,
+   0.032,
+   0.16
+  ],
+  "aggM": [
+   0.824,
+   0.025,
+   0.151
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_3s",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 100,
+  "lossFwdPct": 0.04,
+  "lossFwdSigmaPct": 0.0255,
+  "floorFwdPct": 0.0144,
+  "lossRevPct": 0.0232,
+  "floorRevPct": 0.0257,
+  "aggBase": [
+   0.835,
+   0.013,
+   0.151
+  ],
+  "aggM": [
+   0.832,
+   0.007,
+   0.161
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_3s",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 175,
+  "lossFwdPct": 0.1648,
+  "lossFwdSigmaPct": 0.0265,
+  "floorFwdPct": 0.1384,
+  "lossRevPct": 0.1804,
+  "floorRevPct": 0.1914,
+  "aggBase": [
+   0.495,
+   0.49,
+   0.016
+  ],
+  "aggM": [
+   0.49,
+   0.495,
+   0.016
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_3s",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 100,
+  "lossFwdPct": 0.043,
+  "lossFwdSigmaPct": 0.0089,
+  "floorFwdPct": 0.0342,
+  "lossRevPct": 0.0411,
+  "floorRevPct": 0.0447,
+  "aggBase": [
+   0.808,
+   0.032,
+   0.16
+  ],
+  "aggM": [
+   0.816,
+   0.027,
+   0.158
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_3s",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0324,
+  "lossFwdSigmaPct": 0.0109,
+  "floorFwdPct": 0.0215,
+  "lossRevPct": 0.0238,
+  "floorRevPct": 0.0257,
+  "aggBase": [
+   0.835,
+   0.013,
+   0.151
+  ],
+  "aggM": [
+   0.831,
+   0.008,
+   0.161
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_3s",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 175,
+  "lossFwdPct": 0.1875,
+  "lossFwdSigmaPct": 0.0284,
+  "floorFwdPct": 0.1591,
+  "lossRevPct": 0.1671,
+  "floorRevPct": 0.1914,
+  "aggBase": [
+   0.495,
+   0.49,
+   0.016
+  ],
+  "aggM": [
+   0.492,
+   0.495,
+   0.013
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_3s",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 100,
+  "lossFwdPct": 0.043,
+  "lossFwdSigmaPct": 0.0049,
+  "floorFwdPct": 0.0381,
+  "lossRevPct": 0.0425,
+  "floorRevPct": 0.0447,
+  "aggBase": [
+   0.808,
+   0.032,
+   0.16
+  ],
+  "aggM": [
+   0.812,
+   0.03,
+   0.158
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_3s",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0216,
+  "lossFwdSigmaPct": 0.0037,
+  "floorFwdPct": 0.0179,
+  "lossRevPct": 0.0239,
+  "floorRevPct": 0.0257,
+  "aggBase": [
+   0.835,
+   0.013,
+   0.151
+  ],
+  "aggM": [
+   0.833,
+   0.009,
+   0.158
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_3s",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 175,
+  "lossFwdPct": 0.2029,
+  "lossFwdSigmaPct": 0.0112,
+  "floorFwdPct": 0.1917,
+  "lossRevPct": 0.183,
+  "floorRevPct": 0.1914,
+  "aggBase": [
+   0.495,
+   0.49,
+   0.016
+  ],
+  "aggM": [
+   0.491,
+   0.494,
+   0.015
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_3s",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0447,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0447,
+  "lossRevPct": 0.0447,
+  "floorRevPct": 0.0447,
+  "aggBase": [
+   0.808,
+   0.032,
+   0.16
+  ],
+  "aggM": [
+   0.808,
+   0.032,
+   0.16
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_3s",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0257,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0257,
+  "lossRevPct": 0.0257,
+  "floorRevPct": 0.0257,
+  "aggBase": [
+   0.835,
+   0.013,
+   0.151
+  ],
+  "aggM": [
+   0.835,
+   0.013,
+   0.151
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_3s",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 175,
+  "lossFwdPct": 0.1914,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.1914,
+  "lossRevPct": 0.1914,
+  "floorRevPct": 0.1914,
+  "aggBase": [
+   0.495,
+   0.49,
+   0.016
+  ],
+  "aggM": [
+   0.495,
+   0.49,
+   0.016
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_3s",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0447,
+  "lossFwdSigmaPct": -0.0007,
+  "floorFwdPct": 0.0455,
+  "lossRevPct": 0.0478,
+  "floorRevPct": 0.0447,
+  "aggBase": [
+   0.808,
+   0.032,
+   0.16
+  ],
+  "aggM": [
+   0.807,
+   0.032,
+   0.161
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_3s",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0216,
+  "lossFwdSigmaPct": 0.0027,
+  "floorFwdPct": 0.0189,
+  "lossRevPct": 0.0244,
+  "floorRevPct": 0.0257,
+  "aggBase": [
+   0.835,
+   0.013,
+   0.151
+  ],
+  "aggM": [
+   0.836,
+   0.012,
+   0.152
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_3s",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 175,
+  "lossFwdPct": 0.2074,
+  "lossFwdSigmaPct": -0.0098,
+  "floorFwdPct": 0.2171,
+  "lossRevPct": 0.2051,
+  "floorRevPct": 0.1914,
+  "aggBase": [
+   0.495,
+   0.49,
+   0.016
+  ],
+  "aggM": [
+   0.495,
+   0.487,
+   0.018
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_Qh",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 100,
+  "lossFwdPct": 0.056,
+  "lossFwdSigmaPct": 0.0068,
+  "floorFwdPct": 0.0492,
+  "lossRevPct": 0.0497,
+  "floorRevPct": 0.0464,
+  "aggBase": [
+   0.717,
+   0.173,
+   0.11
+  ],
+  "aggM": [
+   0.721,
+   0.177,
+   0.102
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_Qh",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0349,
+  "lossFwdSigmaPct": 0.0113,
+  "floorFwdPct": 0.0236,
+  "lossRevPct": 0.0309,
+  "floorRevPct": 0.0273,
+  "aggBase": [
+   0.75,
+   0.101,
+   0.149
+  ],
+  "aggM": [
+   0.758,
+   0.064,
+   0.178
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_Qh",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0417,
+  "lossFwdSigmaPct": 0.0133,
+  "floorFwdPct": 0.0284,
+  "lossRevPct": 0.0399,
+  "floorRevPct": 0.0337,
+  "aggBase": [
+   0.496,
+   0.468,
+   0.037
+  ],
+  "aggM": [
+   0.497,
+   0.463,
+   0.04
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_Qh",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 100,
+  "lossFwdPct": 0.049,
+  "lossFwdSigmaPct": 0.002,
+  "floorFwdPct": 0.047,
+  "lossRevPct": 0.0479,
+  "floorRevPct": 0.0464,
+  "aggBase": [
+   0.717,
+   0.173,
+   0.11
+  ],
+  "aggM": [
+   0.715,
+   0.181,
+   0.105
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_Qh",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0403,
+  "lossFwdSigmaPct": -0.0016,
+  "floorFwdPct": 0.0419,
+  "lossRevPct": 0.036,
+  "floorRevPct": 0.0273,
+  "aggBase": [
+   0.75,
+   0.101,
+   0.149
+  ],
+  "aggM": [
+   0.753,
+   0.097,
+   0.15
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_Qh",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0299,
+  "lossFwdSigmaPct": 0.0052,
+  "floorFwdPct": 0.0247,
+  "lossRevPct": 0.0358,
+  "floorRevPct": 0.0337,
+  "aggBase": [
+   0.496,
+   0.468,
+   0.037
+  ],
+  "aggM": [
+   0.496,
+   0.467,
+   0.036
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_Qh",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0445,
+  "lossFwdSigmaPct": 0.0009,
+  "floorFwdPct": 0.0436,
+  "lossRevPct": 0.0468,
+  "floorRevPct": 0.0464,
+  "aggBase": [
+   0.717,
+   0.173,
+   0.11
+  ],
+  "aggM": [
+   0.711,
+   0.189,
+   0.1
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_Qh",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 100,
+  "lossFwdPct": 0.039,
+  "lossFwdSigmaPct": -0.0038,
+  "floorFwdPct": 0.0428,
+  "lossRevPct": 0.0334,
+  "floorRevPct": 0.0273,
+  "aggBase": [
+   0.75,
+   0.101,
+   0.149
+  ],
+  "aggM": [
+   0.747,
+   0.116,
+   0.137
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_Qh",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0264,
+  "lossFwdSigmaPct": 0.0057,
+  "floorFwdPct": 0.0207,
+  "lossRevPct": 0.0297,
+  "floorRevPct": 0.0337,
+  "aggBase": [
+   0.496,
+   0.468,
+   0.037
+  ],
+  "aggM": [
+   0.497,
+   0.467,
+   0.036
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_Qh",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0464,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0464,
+  "lossRevPct": 0.0464,
+  "floorRevPct": 0.0464,
+  "aggBase": [
+   0.717,
+   0.173,
+   0.11
+  ],
+  "aggM": [
+   0.717,
+   0.173,
+   0.11
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_Qh",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0273,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0273,
+  "lossRevPct": 0.0273,
+  "floorRevPct": 0.0273,
+  "aggBase": [
+   0.75,
+   0.101,
+   0.149
+  ],
+  "aggM": [
+   0.75,
+   0.101,
+   0.149
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_Qh",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0337,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0337,
+  "lossRevPct": 0.0337,
+  "floorRevPct": 0.0337,
+  "aggBase": [
+   0.496,
+   0.468,
+   0.037
+  ],
+  "aggM": [
+   0.496,
+   0.468,
+   0.037
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_Qh",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0445,
+  "lossFwdSigmaPct": 0.0012,
+  "floorFwdPct": 0.0433,
+  "lossRevPct": 0.0477,
+  "floorRevPct": 0.0464,
+  "aggBase": [
+   0.717,
+   0.173,
+   0.11
+  ],
+  "aggM": [
+   0.716,
+   0.182,
+   0.102
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_Qh",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0392,
+  "lossFwdSigmaPct": 0.0029,
+  "floorFwdPct": 0.0362,
+  "lossRevPct": 0.0262,
+  "floorRevPct": 0.0273,
+  "aggBase": [
+   0.75,
+   0.101,
+   0.149
+  ],
+  "aggM": [
+   0.748,
+   0.094,
+   0.158
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_cc_Qh",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0365,
+  "lossFwdSigmaPct": 0.0022,
+  "floorFwdPct": 0.0343,
+  "lossRevPct": 0.033,
+  "floorRevPct": 0.0337,
+  "aggBase": [
+   0.496,
+   0.468,
+   0.037
+  ],
+  "aggM": [
+   0.496,
+   0.469,
+   0.035
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_2d",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0486,
+  "lossFwdSigmaPct": 0.0069,
+  "floorFwdPct": 0.0416,
+  "lossRevPct": 0.0511,
+  "floorRevPct": 0.0413,
+  "aggBase": [
+   0.77,
+   0.122,
+   0.108
+  ],
+  "aggM": [
+   0.778,
+   0.125,
+   0.097
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_2d",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0247,
+  "lossFwdSigmaPct": 0.0036,
+  "floorFwdPct": 0.021,
+  "lossRevPct": 0.0325,
+  "floorRevPct": 0.022,
+  "aggBase": [
+   0.763,
+   0.155,
+   0.082
+  ],
+  "aggM": [
+   0.777,
+   0.145,
+   0.078
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_2d",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0411,
+  "lossFwdSigmaPct": 0.0173,
+  "floorFwdPct": 0.0237,
+  "lossRevPct": 0.0317,
+  "floorRevPct": 0.0386,
+  "aggBase": [
+   0.507,
+   0.466,
+   0.027
+  ],
+  "aggM": [
+   0.507,
+   0.462,
+   0.031
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_2d",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0446,
+  "lossFwdSigmaPct": 0.0032,
+  "floorFwdPct": 0.0414,
+  "lossRevPct": 0.0456,
+  "floorRevPct": 0.0413,
+  "aggBase": [
+   0.77,
+   0.122,
+   0.108
+  ],
+  "aggM": [
+   0.774,
+   0.123,
+   0.103
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_2d",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0188,
+  "lossFwdSigmaPct": 0.0021,
+  "floorFwdPct": 0.0167,
+  "lossRevPct": 0.0248,
+  "floorRevPct": 0.022,
+  "aggBase": [
+   0.763,
+   0.155,
+   0.082
+  ],
+  "aggM": [
+   0.771,
+   0.156,
+   0.073
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_2d",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 175,
+  "lossFwdPct": 0.032,
+  "lossFwdSigmaPct": 0.0156,
+  "floorFwdPct": 0.0164,
+  "lossRevPct": 0.0261,
+  "floorRevPct": 0.0386,
+  "aggBase": [
+   0.507,
+   0.466,
+   0.027
+  ],
+  "aggM": [
+   0.507,
+   0.464,
+   0.028
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_2d",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0399,
+  "lossFwdSigmaPct": 0.0007,
+  "floorFwdPct": 0.0392,
+  "lossRevPct": 0.0422,
+  "floorRevPct": 0.0413,
+  "aggBase": [
+   0.77,
+   0.122,
+   0.108
+  ],
+  "aggM": [
+   0.77,
+   0.127,
+   0.103
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_2d",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0196,
+  "lossFwdSigmaPct": 0.0004,
+  "floorFwdPct": 0.0192,
+  "lossRevPct": 0.0231,
+  "floorRevPct": 0.022,
+  "aggBase": [
+   0.763,
+   0.155,
+   0.082
+  ],
+  "aggM": [
+   0.767,
+   0.156,
+   0.076
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_2d",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0311,
+  "lossFwdSigmaPct": 0.0122,
+  "floorFwdPct": 0.0189,
+  "lossRevPct": 0.0282,
+  "floorRevPct": 0.0386,
+  "aggBase": [
+   0.507,
+   0.466,
+   0.027
+  ],
+  "aggM": [
+   0.508,
+   0.464,
+   0.027
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_2d",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0413,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0413,
+  "lossRevPct": 0.0413,
+  "floorRevPct": 0.0413,
+  "aggBase": [
+   0.77,
+   0.122,
+   0.108
+  ],
+  "aggM": [
+   0.77,
+   0.122,
+   0.108
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_2d",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 100,
+  "lossFwdPct": 0.022,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.022,
+  "lossRevPct": 0.022,
+  "floorRevPct": 0.022,
+  "aggBase": [
+   0.763,
+   0.155,
+   0.082
+  ],
+  "aggM": [
+   0.763,
+   0.155,
+   0.082
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_2d",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0386,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0386,
+  "lossRevPct": 0.0386,
+  "floorRevPct": 0.0386,
+  "aggBase": [
+   0.507,
+   0.466,
+   0.027
+  ],
+  "aggM": [
+   0.507,
+   0.466,
+   0.027
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_2d",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0391,
+  "lossFwdSigmaPct": 0.0013,
+  "floorFwdPct": 0.0378,
+  "lossRevPct": 0.0422,
+  "floorRevPct": 0.0413,
+  "aggBase": [
+   0.77,
+   0.122,
+   0.108
+  ],
+  "aggM": [
+   0.766,
+   0.127,
+   0.106
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_2d",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0219,
+  "lossFwdSigmaPct": 0.0012,
+  "floorFwdPct": 0.0207,
+  "lossRevPct": 0.0235,
+  "floorRevPct": 0.022,
+  "aggBase": [
+   0.763,
+   0.155,
+   0.082
+  ],
+  "aggM": [
+   0.757,
+   0.162,
+   0.08
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_2d",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0468,
+  "lossFwdSigmaPct": -0.0005,
+  "floorFwdPct": 0.0473,
+  "lossRevPct": 0.0445,
+  "floorRevPct": 0.0386,
+  "aggBase": [
+   0.507,
+   0.466,
+   0.027
+  ],
+  "aggM": [
+   0.508,
+   0.466,
+   0.026
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_Jc",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0545,
+  "lossFwdSigmaPct": 0.0139,
+  "floorFwdPct": 0.0406,
+  "lossRevPct": 0.0631,
+  "floorRevPct": 0.0613,
+  "aggBase": [
+   0.816,
+   0.127,
+   0.057
+  ],
+  "aggM": [
+   0.817,
+   0.144,
+   0.039
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_Jc",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0365,
+  "lossFwdSigmaPct": 0.0096,
+  "floorFwdPct": 0.0269,
+  "lossRevPct": 0.0587,
+  "floorRevPct": 0.0489,
+  "aggBase": [
+   0.794,
+   0.158,
+   0.048
+  ],
+  "aggM": [
+   0.796,
+   0.17,
+   0.034
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_Jc",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0702,
+  "lossFwdSigmaPct": 0.012,
+  "floorFwdPct": 0.0582,
+  "lossRevPct": 0.0858,
+  "floorRevPct": 0.098,
+  "aggBase": [
+   0.465,
+   0.52,
+   0.015
+  ],
+  "aggM": [
+   0.466,
+   0.522,
+   0.013
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_Jc",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0537,
+  "lossFwdSigmaPct": 0.0064,
+  "floorFwdPct": 0.0473,
+  "lossRevPct": 0.0686,
+  "floorRevPct": 0.0613,
+  "aggBase": [
+   0.816,
+   0.127,
+   0.057
+  ],
+  "aggM": [
+   0.808,
+   0.158,
+   0.034
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_Jc",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0292,
+  "lossFwdSigmaPct": 0.0069,
+  "floorFwdPct": 0.0222,
+  "lossRevPct": 0.0552,
+  "floorRevPct": 0.0489,
+  "aggBase": [
+   0.794,
+   0.158,
+   0.048
+  ],
+  "aggM": [
+   0.786,
+   0.181,
+   0.033
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_Jc",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0824,
+  "lossFwdSigmaPct": 0.0143,
+  "floorFwdPct": 0.0681,
+  "lossRevPct": 0.0857,
+  "floorRevPct": 0.098,
+  "aggBase": [
+   0.465,
+   0.52,
+   0.015
+  ],
+  "aggM": [
+   0.463,
+   0.529,
+   0.008
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_Jc",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0622,
+  "lossFwdSigmaPct": 0.0026,
+  "floorFwdPct": 0.0595,
+  "lossRevPct": 0.0614,
+  "floorRevPct": 0.0613,
+  "aggBase": [
+   0.816,
+   0.127,
+   0.057
+  ],
+  "aggM": [
+   0.814,
+   0.134,
+   0.051
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_Jc",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0294,
+  "lossFwdSigmaPct": 0.0015,
+  "floorFwdPct": 0.0278,
+  "lossRevPct": 0.0485,
+  "floorRevPct": 0.0489,
+  "aggBase": [
+   0.794,
+   0.158,
+   0.048
+  ],
+  "aggM": [
+   0.794,
+   0.157,
+   0.049
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_Jc",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0897,
+  "lossFwdSigmaPct": 0.0072,
+  "floorFwdPct": 0.0825,
+  "lossRevPct": 0.0909,
+  "floorRevPct": 0.098,
+  "aggBase": [
+   0.465,
+   0.52,
+   0.015
+  ],
+  "aggM": [
+   0.464,
+   0.521,
+   0.015
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_Jc",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0613,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0613,
+  "lossRevPct": 0.0613,
+  "floorRevPct": 0.0613,
+  "aggBase": [
+   0.816,
+   0.127,
+   0.057
+  ],
+  "aggM": [
+   0.816,
+   0.127,
+   0.057
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_Jc",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0489,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0489,
+  "lossRevPct": 0.0489,
+  "floorRevPct": 0.0489,
+  "aggBase": [
+   0.794,
+   0.158,
+   0.048
+  ],
+  "aggM": [
+   0.794,
+   0.158,
+   0.048
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_Jc",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 175,
+  "lossFwdPct": 0.098,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.098,
+  "lossRevPct": 0.098,
+  "floorRevPct": 0.098,
+  "aggBase": [
+   0.465,
+   0.52,
+   0.015
+  ],
+  "aggM": [
+   0.465,
+   0.52,
+   0.015
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_Jc",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 100,
+  "lossFwdPct": 0.061,
+  "lossFwdSigmaPct": 0.0067,
+  "floorFwdPct": 0.0542,
+  "lossRevPct": 0.0593,
+  "floorRevPct": 0.0613,
+  "aggBase": [
+   0.816,
+   0.127,
+   0.057
+  ],
+  "aggM": [
+   0.82,
+   0.123,
+   0.058
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_Jc",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0318,
+  "lossFwdSigmaPct": 0.0012,
+  "floorFwdPct": 0.0306,
+  "lossRevPct": 0.0483,
+  "floorRevPct": 0.0489,
+  "aggBase": [
+   0.794,
+   0.158,
+   0.048
+  ],
+  "aggM": [
+   0.791,
+   0.156,
+   0.053
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_cc_Jc",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 175,
+  "lossFwdPct": 0.1044,
+  "lossFwdSigmaPct": -0.0106,
+  "floorFwdPct": 0.115,
+  "lossRevPct": 0.1103,
+  "floorRevPct": 0.098,
+  "aggBase": [
+   0.465,
+   0.52,
+   0.015
+  ],
+  "aggM": [
+   0.465,
+   0.517,
+   0.018
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_4d",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0748,
+  "lossFwdSigmaPct": 0.0222,
+  "floorFwdPct": 0.0526,
+  "lossRevPct": 0.0683,
+  "floorRevPct": 0.0632,
+  "aggBase": [
+   0.556,
+   0.322,
+   0.121
+  ],
+  "aggM": [
+   0.545,
+   0.387,
+   0.068
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_4d",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0326,
+  "lossFwdSigmaPct": 0.0051,
+  "floorFwdPct": 0.0275,
+  "lossRevPct": 0.0365,
+  "floorRevPct": 0.0285,
+  "aggBase": [
+   0.663,
+   0.334,
+   0.003
+  ],
+  "aggM": [
+   0.666,
+   0.332,
+   0.002
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_4d",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0408,
+  "lossFwdSigmaPct": 0.0097,
+  "floorFwdPct": 0.0311,
+  "lossRevPct": 0.0324,
+  "floorRevPct": 0.0318,
+  "aggBase": [
+   0.513,
+   0.368,
+   0.119
+  ],
+  "aggM": [
+   0.521,
+   0.355,
+   0.124
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_4d",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0768,
+  "lossFwdSigmaPct": 0.0199,
+  "floorFwdPct": 0.0569,
+  "lossRevPct": 0.0699,
+  "floorRevPct": 0.0632,
+  "aggBase": [
+   0.556,
+   0.322,
+   0.121
+  ],
+  "aggM": [
+   0.527,
+   0.422,
+   0.05
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_4d",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0352,
+  "lossFwdSigmaPct": 0.0018,
+  "floorFwdPct": 0.0334,
+  "lossRevPct": 0.0314,
+  "floorRevPct": 0.0285,
+  "aggBase": [
+   0.663,
+   0.334,
+   0.003
+  ],
+  "aggM": [
+   0.659,
+   0.338,
+   0.002
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_4d",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0561,
+  "lossFwdSigmaPct": 0.0092,
+  "floorFwdPct": 0.0468,
+  "lossRevPct": 0.0335,
+  "floorRevPct": 0.0318,
+  "aggBase": [
+   0.513,
+   0.368,
+   0.119
+  ],
+  "aggM": [
+   0.525,
+   0.346,
+   0.129
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_4d",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0684,
+  "lossFwdSigmaPct": 0.0003,
+  "floorFwdPct": 0.0681,
+  "lossRevPct": 0.065,
+  "floorRevPct": 0.0632,
+  "aggBase": [
+   0.556,
+   0.322,
+   0.121
+  ],
+  "aggM": [
+   0.55,
+   0.341,
+   0.11
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_4d",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0312,
+  "lossFwdSigmaPct": 0.0015,
+  "floorFwdPct": 0.0297,
+  "lossRevPct": 0.0282,
+  "floorRevPct": 0.0285,
+  "aggBase": [
+   0.663,
+   0.334,
+   0.003
+  ],
+  "aggM": [
+   0.663,
+   0.335,
+   0.002
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_4d",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0362,
+  "lossFwdSigmaPct": 0.0026,
+  "floorFwdPct": 0.0336,
+  "lossRevPct": 0.0331,
+  "floorRevPct": 0.0318,
+  "aggBase": [
+   0.513,
+   0.368,
+   0.119
+  ],
+  "aggM": [
+   0.514,
+   0.368,
+   0.118
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_4d",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0632,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0632,
+  "lossRevPct": 0.0632,
+  "floorRevPct": 0.0632,
+  "aggBase": [
+   0.556,
+   0.322,
+   0.121
+  ],
+  "aggM": [
+   0.556,
+   0.322,
+   0.121
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_4d",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0285,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0285,
+  "lossRevPct": 0.0285,
+  "floorRevPct": 0.0285,
+  "aggBase": [
+   0.663,
+   0.334,
+   0.003
+  ],
+  "aggM": [
+   0.663,
+   0.334,
+   0.003
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_4d",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0318,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0318,
+  "lossRevPct": 0.0318,
+  "floorRevPct": 0.0318,
+  "aggBase": [
+   0.513,
+   0.368,
+   0.119
+  ],
+  "aggM": [
+   0.513,
+   0.368,
+   0.119
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_4d",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 100,
+  "lossFwdPct": 0.058,
+  "lossFwdSigmaPct": 0.0024,
+  "floorFwdPct": 0.0555,
+  "lossRevPct": 0.066,
+  "floorRevPct": 0.0632,
+  "aggBase": [
+   0.556,
+   0.322,
+   0.121
+  ],
+  "aggM": [
+   0.55,
+   0.355,
+   0.095
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_4d",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0301,
+  "lossFwdSigmaPct": 0.0068,
+  "floorFwdPct": 0.0232,
+  "lossRevPct": 0.023,
+  "floorRevPct": 0.0285,
+  "aggBase": [
+   0.663,
+   0.334,
+   0.003
+  ],
+  "aggM": [
+   0.661,
+   0.338,
+   0.002
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_4d",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0403,
+  "lossFwdSigmaPct": 0.0006,
+  "floorFwdPct": 0.0397,
+  "lossRevPct": 0.033,
+  "floorRevPct": 0.0318,
+  "aggBase": [
+   0.513,
+   0.368,
+   0.119
+  ],
+  "aggM": [
+   0.519,
+   0.361,
+   0.12
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_9s",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0596,
+  "lossFwdSigmaPct": 0.0113,
+  "floorFwdPct": 0.0482,
+  "lossRevPct": 0.0581,
+  "floorRevPct": 0.0523,
+  "aggBase": [
+   0.661,
+   0.261,
+   0.077
+  ],
+  "aggM": [
+   0.671,
+   0.26,
+   0.069
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_9s",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0255,
+  "lossFwdSigmaPct": 0.0042,
+  "floorFwdPct": 0.0213,
+  "lossRevPct": 0.0292,
+  "floorRevPct": 0.0197,
+  "aggBase": [
+   0.753,
+   0.166,
+   0.081
+  ],
+  "aggM": [
+   0.769,
+   0.142,
+   0.09
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_9s",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0512,
+  "lossFwdSigmaPct": 0.0105,
+  "floorFwdPct": 0.0407,
+  "lossRevPct": 0.0361,
+  "floorRevPct": 0.027,
+  "aggBase": [
+   0.469,
+   0.511,
+   0.02
+  ],
+  "aggM": [
+   0.465,
+   0.516,
+   0.019
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_9s",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0564,
+  "lossFwdSigmaPct": 0.0085,
+  "floorFwdPct": 0.0479,
+  "lossRevPct": 0.0529,
+  "floorRevPct": 0.0523,
+  "aggBase": [
+   0.661,
+   0.261,
+   0.077
+  ],
+  "aggM": [
+   0.663,
+   0.26,
+   0.077
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_9s",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0196,
+  "lossFwdSigmaPct": 0.0004,
+  "floorFwdPct": 0.0192,
+  "lossRevPct": 0.0246,
+  "floorRevPct": 0.0197,
+  "aggBase": [
+   0.753,
+   0.166,
+   0.081
+  ],
+  "aggM": [
+   0.766,
+   0.151,
+   0.084
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_9s",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0403,
+  "lossFwdSigmaPct": 0.005,
+  "floorFwdPct": 0.0353,
+  "lossRevPct": 0.031,
+  "floorRevPct": 0.027,
+  "aggBase": [
+   0.469,
+   0.511,
+   0.02
+  ],
+  "aggM": [
+   0.465,
+   0.516,
+   0.019
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_9s",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0575,
+  "lossFwdSigmaPct": 0.0029,
+  "floorFwdPct": 0.0546,
+  "lossRevPct": 0.0521,
+  "floorRevPct": 0.0523,
+  "aggBase": [
+   0.661,
+   0.261,
+   0.077
+  ],
+  "aggM": [
+   0.661,
+   0.262,
+   0.077
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_9s",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0186,
+  "lossFwdSigmaPct": 0.0008,
+  "floorFwdPct": 0.0178,
+  "lossRevPct": 0.0213,
+  "floorRevPct": 0.0197,
+  "aggBase": [
+   0.753,
+   0.166,
+   0.081
+  ],
+  "aggM": [
+   0.76,
+   0.16,
+   0.08
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_9s",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0271,
+  "lossFwdSigmaPct": 0.0015,
+  "floorFwdPct": 0.0255,
+  "lossRevPct": 0.0258,
+  "floorRevPct": 0.027,
+  "aggBase": [
+   0.469,
+   0.511,
+   0.02
+  ],
+  "aggM": [
+   0.466,
+   0.515,
+   0.019
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_9s",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0523,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0523,
+  "lossRevPct": 0.0523,
+  "floorRevPct": 0.0523,
+  "aggBase": [
+   0.661,
+   0.261,
+   0.077
+  ],
+  "aggM": [
+   0.661,
+   0.261,
+   0.077
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_9s",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0197,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0197,
+  "lossRevPct": 0.0197,
+  "floorRevPct": 0.0197,
+  "aggBase": [
+   0.753,
+   0.166,
+   0.081
+  ],
+  "aggM": [
+   0.753,
+   0.166,
+   0.081
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_9s",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 175,
+  "lossFwdPct": 0.027,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.027,
+  "lossRevPct": 0.027,
+  "floorRevPct": 0.027,
+  "aggBase": [
+   0.469,
+   0.511,
+   0.02
+  ],
+  "aggM": [
+   0.469,
+   0.511,
+   0.02
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_9s",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0581,
+  "lossFwdSigmaPct": 0.0045,
+  "floorFwdPct": 0.0537,
+  "lossRevPct": 0.0511,
+  "floorRevPct": 0.0523,
+  "aggBase": [
+   0.661,
+   0.261,
+   0.077
+  ],
+  "aggM": [
+   0.668,
+   0.251,
+   0.082
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_9s",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0301,
+  "lossFwdSigmaPct": 0.0027,
+  "floorFwdPct": 0.0274,
+  "lossRevPct": 0.0218,
+  "floorRevPct": 0.0197,
+  "aggBase": [
+   0.753,
+   0.166,
+   0.081
+  ],
+  "aggM": [
+   0.748,
+   0.168,
+   0.084
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_cc_9s",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0285,
+  "lossFwdSigmaPct": -0.0005,
+  "floorFwdPct": 0.029,
+  "lossRevPct": 0.0297,
+  "floorRevPct": 0.027,
+  "aggBase": [
+   0.469,
+   0.511,
+   0.02
+  ],
+  "aggM": [
+   0.469,
+   0.512,
+   0.018
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_2h",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0827,
+  "lossFwdSigmaPct": 0.0154,
+  "floorFwdPct": 0.0673,
+  "lossRevPct": 0.071,
+  "floorRevPct": 0.06,
+  "aggBase": [
+   0.598,
+   0.222,
+   0.179
+  ],
+  "aggM": [
+   0.62,
+   0.219,
+   0.161
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_2h",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0946,
+  "lossFwdSigmaPct": 0.0777,
+  "floorFwdPct": 0.0168,
+  "lossRevPct": 0.0451,
+  "floorRevPct": 0.0247,
+  "aggBase": [
+   0.666,
+   0.238,
+   0.095
+  ],
+  "aggM": [
+   0.68,
+   0.181,
+   0.139
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_2h",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0604,
+  "lossFwdSigmaPct": 0.0324,
+  "floorFwdPct": 0.028,
+  "lossRevPct": 0.0328,
+  "floorRevPct": 0.0337,
+  "aggBase": [
+   0.506,
+   0.418,
+   0.076
+  ],
+  "aggM": [
+   0.508,
+   0.41,
+   0.083
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_2h",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0603,
+  "lossFwdSigmaPct": 0.0045,
+  "floorFwdPct": 0.0558,
+  "lossRevPct": 0.0645,
+  "floorRevPct": 0.06,
+  "aggBase": [
+   0.598,
+   0.222,
+   0.179
+  ],
+  "aggM": [
+   0.611,
+   0.219,
+   0.17
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_2h",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0425,
+  "lossFwdSigmaPct": 0.0279,
+  "floorFwdPct": 0.0146,
+  "lossRevPct": 0.0316,
+  "floorRevPct": 0.0247,
+  "aggBase": [
+   0.666,
+   0.238,
+   0.095
+  ],
+  "aggM": [
+   0.673,
+   0.205,
+   0.122
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_2h",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 175,
+  "lossFwdPct": 0.03,
+  "lossFwdSigmaPct": 0.0151,
+  "floorFwdPct": 0.0149,
+  "lossRevPct": 0.0249,
+  "floorRevPct": 0.0337,
+  "aggBase": [
+   0.506,
+   0.418,
+   0.076
+  ],
+  "aggM": [
+   0.507,
+   0.415,
+   0.078
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_2h",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0631,
+  "lossFwdSigmaPct": 0.0042,
+  "floorFwdPct": 0.0589,
+  "lossRevPct": 0.0598,
+  "floorRevPct": 0.06,
+  "aggBase": [
+   0.598,
+   0.222,
+   0.179
+  ],
+  "aggM": [
+   0.605,
+   0.209,
+   0.186
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_2h",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0224,
+  "lossFwdSigmaPct": 0.0058,
+  "floorFwdPct": 0.0166,
+  "lossRevPct": 0.0256,
+  "floorRevPct": 0.0247,
+  "aggBase": [
+   0.666,
+   0.238,
+   0.095
+  ],
+  "aggM": [
+   0.668,
+   0.229,
+   0.103
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_2h",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0299,
+  "lossFwdSigmaPct": 0.0089,
+  "floorFwdPct": 0.0211,
+  "lossRevPct": 0.0259,
+  "floorRevPct": 0.0337,
+  "aggBase": [
+   0.506,
+   0.418,
+   0.076
+  ],
+  "aggM": [
+   0.506,
+   0.418,
+   0.076
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_2h",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 100,
+  "lossFwdPct": 0.06,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.06,
+  "lossRevPct": 0.06,
+  "floorRevPct": 0.06,
+  "aggBase": [
+   0.598,
+   0.222,
+   0.179
+  ],
+  "aggM": [
+   0.598,
+   0.222,
+   0.179
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_2h",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0247,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0247,
+  "lossRevPct": 0.0247,
+  "floorRevPct": 0.0247,
+  "aggBase": [
+   0.666,
+   0.238,
+   0.095
+  ],
+  "aggM": [
+   0.666,
+   0.238,
+   0.095
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_2h",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0337,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0337,
+  "lossRevPct": 0.0337,
+  "floorRevPct": 0.0337,
+  "aggBase": [
+   0.506,
+   0.418,
+   0.076
+  ],
+  "aggM": [
+   0.506,
+   0.418,
+   0.076
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_2h",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0628,
+  "lossFwdSigmaPct": 0.0011,
+  "floorFwdPct": 0.0617,
+  "lossRevPct": 0.0625,
+  "floorRevPct": 0.06,
+  "aggBase": [
+   0.598,
+   0.222,
+   0.179
+  ],
+  "aggM": [
+   0.596,
+   0.217,
+   0.187
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_2h",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0262,
+  "lossFwdSigmaPct": 0.0025,
+  "floorFwdPct": 0.0236,
+  "lossRevPct": 0.0255,
+  "floorRevPct": 0.0247,
+  "aggBase": [
+   0.666,
+   0.238,
+   0.095
+  ],
+  "aggM": [
+   0.665,
+   0.245,
+   0.09
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_2h",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0387,
+  "lossFwdSigmaPct": -0.0021,
+  "floorFwdPct": 0.0408,
+  "lossRevPct": 0.0393,
+  "floorRevPct": 0.0337,
+  "aggBase": [
+   0.506,
+   0.418,
+   0.076
+  ],
+  "aggM": [
+   0.506,
+   0.416,
+   0.077
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_8c",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0755,
+  "lossFwdSigmaPct": 0.005,
+  "floorFwdPct": 0.0705,
+  "lossRevPct": 0.0748,
+  "floorRevPct": 0.0638,
+  "aggBase": [
+   0.72,
+   0.223,
+   0.057
+  ],
+  "aggM": [
+   0.718,
+   0.23,
+   0.052
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_8c",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0351,
+  "lossFwdSigmaPct": 0.013,
+  "floorFwdPct": 0.0221,
+  "lossRevPct": 0.0571,
+  "floorRevPct": 0.0181,
+  "aggBase": [
+   0.845,
+   0.082,
+   0.073
+  ],
+  "aggM": [
+   0.843,
+   0.069,
+   0.088
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_8c",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0395,
+  "lossFwdSigmaPct": 0.0074,
+  "floorFwdPct": 0.0321,
+  "lossRevPct": 0.04,
+  "floorRevPct": 0.0342,
+  "aggBase": [
+   0.448,
+   0.516,
+   0.036
+  ],
+  "aggM": [
+   0.451,
+   0.517,
+   0.032
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_8c",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 100,
+  "lossFwdPct": 0.066,
+  "lossFwdSigmaPct": 0.0028,
+  "floorFwdPct": 0.0633,
+  "lossRevPct": 0.0678,
+  "floorRevPct": 0.0638,
+  "aggBase": [
+   0.72,
+   0.223,
+   0.057
+  ],
+  "aggM": [
+   0.724,
+   0.221,
+   0.055
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_8c",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0263,
+  "lossFwdSigmaPct": 0.0066,
+  "floorFwdPct": 0.0197,
+  "lossRevPct": 0.0391,
+  "floorRevPct": 0.0181,
+  "aggBase": [
+   0.845,
+   0.082,
+   0.073
+  ],
+  "aggM": [
+   0.845,
+   0.076,
+   0.079
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_8c",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0324,
+  "lossFwdSigmaPct": 0.0057,
+  "floorFwdPct": 0.0267,
+  "lossRevPct": 0.0332,
+  "floorRevPct": 0.0342,
+  "aggBase": [
+   0.448,
+   0.516,
+   0.036
+  ],
+  "aggM": [
+   0.448,
+   0.52,
+   0.032
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_8c",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0677,
+  "lossFwdSigmaPct": -0.0021,
+  "floorFwdPct": 0.0699,
+  "lossRevPct": 0.0691,
+  "floorRevPct": 0.0638,
+  "aggBase": [
+   0.72,
+   0.223,
+   0.057
+  ],
+  "aggM": [
+   0.72,
+   0.22,
+   0.06
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_8c",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0226,
+  "lossFwdSigmaPct": 0.0022,
+  "floorFwdPct": 0.0204,
+  "lossRevPct": 0.0229,
+  "floorRevPct": 0.0181,
+  "aggBase": [
+   0.845,
+   0.082,
+   0.073
+  ],
+  "aggM": [
+   0.845,
+   0.077,
+   0.078
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_8c",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0274,
+  "lossFwdSigmaPct": 0.0067,
+  "floorFwdPct": 0.0206,
+  "lossRevPct": 0.0284,
+  "floorRevPct": 0.0342,
+  "aggBase": [
+   0.448,
+   0.516,
+   0.036
+  ],
+  "aggM": [
+   0.448,
+   0.519,
+   0.033
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_8c",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0638,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0638,
+  "lossRevPct": 0.0638,
+  "floorRevPct": 0.0638,
+  "aggBase": [
+   0.72,
+   0.223,
+   0.057
+  ],
+  "aggM": [
+   0.72,
+   0.223,
+   0.057
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_8c",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0181,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0181,
+  "lossRevPct": 0.0181,
+  "floorRevPct": 0.0181,
+  "aggBase": [
+   0.845,
+   0.082,
+   0.073
+  ],
+  "aggM": [
+   0.845,
+   0.082,
+   0.073
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_8c",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 175,
+  "lossFwdPct": 0.0342,
+  "lossFwdSigmaPct": 0,
+  "floorFwdPct": 0.0342,
+  "lossRevPct": 0.0342,
+  "floorRevPct": 0.0342,
+  "aggBase": [
+   0.448,
+   0.516,
+   0.036
+  ],
+  "aggM": [
+   0.448,
+   0.516,
+   0.036
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_8c",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0622,
+  "lossFwdSigmaPct": -0.0006,
+  "floorFwdPct": 0.0628,
+  "lossRevPct": 0.0668,
+  "floorRevPct": 0.0638,
+  "aggBase": [
+   0.72,
+   0.223,
+   0.057
+  ],
+  "aggM": [
+   0.716,
+   0.229,
+   0.054
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_8c",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0233,
+  "lossFwdSigmaPct": 0.0048,
+  "floorFwdPct": 0.0186,
+  "lossRevPct": 0.0195,
+  "floorRevPct": 0.0181,
+  "aggBase": [
+   0.845,
+   0.082,
+   0.073
+  ],
+  "aggM": [
+   0.843,
+   0.087,
+   0.07
+  ],
+  "actions": [
+   "check",
+   "bet to 75.00",
+   "bet to 125.00"
+  ]
+ },
+ {
+  "spot": "Tc9c6d_cc_8c",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 175,
+  "lossFwdPct": 0.04,
+  "lossFwdSigmaPct": -0.0059,
+  "floorFwdPct": 0.0459,
+  "lossRevPct": 0.0407,
+  "floorRevPct": 0.0342,
+  "aggBase": [
+   0.448,
+   0.516,
+   0.036
+  ],
+  "aggM": [
+   0.448,
+   0.513,
+   0.039
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ }
+]

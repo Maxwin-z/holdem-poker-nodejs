@@ -1,0 +1,5 @@
+=== drill (reset each hand) 200 hands | SPR band ±0.1 stack band ±0.15 ===
+  hands 117  decisions 908  postflop 154  served 48  (all 5.3% / postflop 31.2%)
+  misses: preflop=754  preflop-line-unsupported=83  not-two-players=17
+  failures: hand-out-of-range=6
+  final stacks(bb) 100 / 100 / 100 / 100 / 100 / 100

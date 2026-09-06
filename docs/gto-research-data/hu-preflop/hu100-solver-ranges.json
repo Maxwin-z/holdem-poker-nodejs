@@ -1,0 +1,30 @@
+{
+ "source": "hu-preflop.py fixed point, round 4",
+ "chips_per_bb": 20,
+ "trees": {
+  "T1": {
+   "pot_bb": 5.0,
+   "eff_bb": 97.5,
+   "oop_range": "88, 77, 66, 55, 44, 33, 22, AJo:0.031, ATo:0.031, A9s:0.031, A9o:0.032, A8s:0.032, A8o:0.032, A7s, A7o, A6s, A6o, A5o, A4o, A3o, A2s, A2o, KQo:0.068, KJo, KTs, KTo:0.955, K9s, K9o:0.688, K8s, K8o, K7s, K7o, K6s, K6o, K5s, K5o, K4s, K4o:0.969, K3s, K3o:0.969, K2s, K2o:0.966, QJo, QTs, QTo:0.808, Q9s:0.483, Q9o:0.476, Q8s, Q8o:0.957, Q7s, Q7o, Q6s, Q6o:0.387, Q5s, Q5o:0.344, Q4s, Q4o:0.969, Q3s, Q3o:0.969, Q2s, Q2o:0.156, JTo, J9s, J9o, J8s, J8o, J7s, J7o, J6s, J6o:0.969, J5s, J5o:0.969, J4s, J3s, J2s, T9o, T8s:0.032, T8o:0.032, T7s, T7o, T6s, T6o:0.075, T5s, T4s, T3s, T2s:0.988, 98s, 98o, 97s, 97o, 96s, 95s, 94s, 93s, 92s, 87s, 87o, 86s, 85s, 84s, 83s, 82s, 76o, 75s, 74s, 73s, 72s, 64s, 63s, 62s:0.031, 53s, 52s, 43s, 42s, 32s",
+   "ip_range": "AA, KK, QQ, JJ, TT, 99, 88, 77, 66, 55, 44, 33, 22, AKs, AKo, AQs, AQo, AJs, AJo, ATs, ATo, A9s, A9o, A8s, A8o, A7s, A7o, A6s, A6o, A5s, A5o, A4s, A4o, A3s, A3o, A2s, A2o, KQs, KQo, KJs, KJo, KTs, KTo, K9s, K9o, K8s, K8o, K7s, K7o, K6s, K6o, K5s, K5o, K4s, K4o, K3s, K3o:0.969, K2s, K2o:0.969, QJs, QJo, QTs, QTo, Q9s, Q9o, Q8s, Q8o, Q7s, Q7o, Q6s, Q6o, Q5s, Q5o:0.969, Q4s, Q4o:0.969, Q3s, Q3o:0.969, Q2s, Q2o:0.719, JTs, JTo, J9s, J9o, J8s, J8o, J7s, J7o, J6s, J6o:0.969, J5s, J5o:0.969, J4s, J4o:0.969, J3s, J3o:0.969, J2s, J2o:0.969, T9s, T9o, T8s, T8o, T7s, T7o, T6s, T6o:0.969, T5s, T5o:0.969, T4s, T4o:0.969, T3s, T3o:0.969, T2s, T2o:0.655, 98s, 98o, 97s, 97o, 96s, 96o:0.969, 95s, 95o:0.969, 94s, 94o:0.964, 93s, 93o:0.506, 92s, 92o:0.266, 87s, 87o, 86s, 86o, 85s, 85o:0.969, 84s, 84o:0.916, 83s, 82s, 76s, 76o, 75s, 75o:0.937, 74s, 73s, 72s, 65s, 65o, 64s, 63s, 62s, 54s, 54o, 53s, 52s, 43s, 42s, 32s",
+   "oop_combos": 694.6,
+   "ip_combos": 1139.2
+  },
+  "T2": {
+   "pot_bb": 20.0,
+   "eff_bb": 90.0,
+   "oop_range": "AA, KK, QQ, JJ, TT, 99, AKs, AKo, AQs, AQo, AJs, AJo:0.969, ATs, ATo:0.969, A9s:0.969, A9o:0.968, A8s:0.968, A8o:0.968, A5s, A4s, A3s, KQs, KQo:0.932, KJs, KTo:0.045, K9o:0.312, QJs, QTo:0.192, Q9s:0.517, Q9o:0.524, Q8o:0.042, JTs, T9s, T8s:0.968, T8o:0.968, 76s, 65s, 54s",
+   "ip_range": "JJ:0.850, TT:0.993, 99, 88, 77, 66, 55, 44, 33, 22, AKo:0.006, AQs:0.966, AQo, AJs, AJo, ATs, ATo, A9s, A9o:0.520, A8s, A8o:0.353, A7s, A7o:0.968, A6s, A6o:0.656, A5s:0.969, A5o:0.316, A4s:0.969, A4o:0.969, A3s:0.969, A3o:0.968, A2s, A2o:0.507, KQs, KQo:0.789, KJs, KJo, KTs, KTo:0.505, K9s:0.969, K9o:0.037, K8s, K7s, K6s, K5s, K4s:0.969, K3s:0.968, K2s:0.019, QJs, QJo:0.771, QTs:0.968, QTo:0.041, Q9s:0.679, Q8s:0.031, JTs, J9s, J8s, T9s, T8s:0.031, T7s, 98s:0.031, 97s:0.969, 87s, 76s, 65s, 54s",
+   "oop_combos": 216.4,
+   "ip_combos": 330.0
+  },
+  "T3": {
+   "pot_bb": 44.0,
+   "eff_bb": 78.0,
+   "oop_range": "JJ:0.855, TT:0.213, 99:0.005, AQs:0.066, AQo:0.587, AJs:0.507, AJo:0.891, ATs:0.594, ATo:0.151, A9s:0.472, A8s:0.061, A3s:0.914, KQs:0.026",
+   "ip_range": "AA, KK, QQ, JJ:0.150, TT:0.007, AKs, AKo:0.994, AQs:0.034, A6o:0.005, A5s:0.031, A5o:0.463, A4s:0.031, A3s:0.031, A2o:0.123, KQo:0.202, KTo:0.052, K7o:0.020, K6o:0.264, K3o:0.082, K2s:0.919, Q4s:0.044, Q2s:0.503, J7s:0.028, J7o:0.007, J6s:0.015, J4s:0.007, 93o:0.009, 92o:0.012, 75s:0.871, 64s:0.016, 53s:0.795, 43s:0.962",
+   "oop_combos": 36.6,
+   "ip_combos": 67.3
+  }
+ }
+}

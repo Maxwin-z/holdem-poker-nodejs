@@ -21,6 +21,15 @@ import type {
  * Everything above this interface (scenario gating, suit-permutation
  * expectations, telemetry) is identical either way.
  */
+export interface ReachWeights {
+  oop: number[];
+  ip: number[];
+  node: number;
+  canonFlop: string;
+  /** Suit permutation applied to the flop: `perm[original] = canonical`. */
+  perm: number[];
+}
+
 export interface LibraryClient {
   readonly disabled: boolean;
   readonly status: string;
@@ -29,11 +38,17 @@ export interface LibraryClient {
   query(request: LibraryQueryRequest): Promise<LibraryQueryResponse>;
   meta(scenario: string): Promise<ScenarioMeta | null>;
   combos(flop: string, scenario: string): Promise<{ oop: string[]; ip: string[] } | null>;
+  /**
+   * Per-combo reach weights for both players at the node the history leads
+   * to, in canonical suit space. `perm[originalSuit] = canonicalSuit` is the
+   * permutation the sidecar applied to the flop; anything combined with these
+   * weights (a turn or river card, hero's hand) must go through the same one.
+   */
   weights(
     flop: string,
     scenario: string,
     history: Array<{ action: string } | { card: string }>
-  ): Promise<{ oop: number[]; ip: number[]; node: number; canonFlop: string } | null>;
+  ): Promise<ReachWeights | null>;
   /**
    * The acting range's strategy at the node, for the advice card's range table.
    * Optional on purpose: a library build without the `strategy` op answers

@@ -1,0 +1,386 @@
+[
+ {
+  "board": "7c 6c 5c Kd 2s",
+  "state": "turn-xx",
+  "menu": "lib",
+  "nodes": 81,
+  "combos": [
+   453,
+   713
+  ],
+  "target": 1,
+  "ms8": 76,
+  "ms1": 76,
+  "msWasm": 113,
+  "iters": 100,
+  "expl": 0.977
+ },
+ {
+  "board": "7c 6c 5c Kd 2s",
+  "state": "turn-xx",
+  "menu": "lib",
+  "nodes": 81,
+  "combos": [
+   453,
+   713
+  ],
+  "target": 0.5,
+  "ms8": 133,
+  "ms1": 133,
+  "msWasm": 176,
+  "iters": 175,
+  "expl": 0.471
+ },
+ {
+  "board": "7c 6c 5c Kd 2s",
+  "state": "turn-xx",
+  "menu": "light",
+  "nodes": 45,
+  "combos": [
+   453,
+   713
+  ],
+  "target": 1,
+  "ms8": 41,
+  "ms1": 45,
+  "msWasm": 59,
+  "iters": 100,
+  "expl": 0.881
+ },
+ {
+  "board": "7c 6c 5c Kd 2s",
+  "state": "turn-xx",
+  "menu": "light",
+  "nodes": 45,
+  "combos": [
+   453,
+   713
+  ],
+  "target": 0.5,
+  "ms8": 67,
+  "ms1": 64,
+  "msWasm": 83,
+  "iters": 150,
+  "expl": 0.491
+ },
+ {
+  "board": "7c 6c 5c Kd 2s",
+  "state": "turn-b75-c",
+  "menu": "lib",
+  "nodes": 45,
+  "combos": [
+   453,
+   713
+  ],
+  "target": 1,
+  "ms8": 32,
+  "ms1": 31,
+  "msWasm": 43,
+  "iters": 75,
+  "expl": 0.708
+ },
+ {
+  "board": "7c 6c 5c Kd 2s",
+  "state": "turn-b75-c",
+  "menu": "lib",
+  "nodes": 45,
+  "combos": [
+   453,
+   713
+  ],
+  "target": 0.5,
+  "ms8": 42,
+  "ms1": 42,
+  "msWasm": 56,
+  "iters": 100,
+  "expl": 0.444
+ },
+ {
+  "board": "7c 6c 5c Kd 2s",
+  "state": "turn-b75-c",
+  "menu": "light",
+  "nodes": 33,
+  "combos": [
+   453,
+   713
+  ],
+  "target": 1,
+  "ms8": 23,
+  "ms1": 23,
+  "msWasm": 32,
+  "iters": 75,
+  "expl": 0.674
+ },
+ {
+  "board": "7c 6c 5c Kd 2s",
+  "state": "turn-b75-c",
+  "menu": "light",
+  "nodes": 33,
+  "combos": [
+   453,
+   713
+  ],
+  "target": 0.5,
+  "ms8": 30,
+  "ms1": 31,
+  "msWasm": 42,
+  "iters": 100,
+  "expl": 0.404
+ },
+ {
+  "board": "7c 6c 5c Kd Ah",
+  "state": "turn-xx",
+  "menu": "lib",
+  "nodes": 81,
+  "combos": [
+   434,
+   682
+  ],
+  "target": 1,
+  "ms8": 90,
+  "ms1": 91,
+  "msWasm": 122,
+  "iters": 125,
+  "expl": 0.719
+ },
+ {
+  "board": "7c 6c 5c Kd Ah",
+  "state": "turn-xx",
+  "menu": "lib",
+  "nodes": 81,
+  "combos": [
+   434,
+   682
+  ],
+  "target": 0.5,
+  "ms8": 128,
+  "ms1": 127,
+  "msWasm": 167,
+  "iters": 175,
+  "expl": 0.451
+ },
+ {
+  "board": "7c 6c 5c Kd Ah",
+  "state": "turn-xx",
+  "menu": "light",
+  "nodes": 45,
+  "combos": [
+   434,
+   682
+  ],
+  "target": 1,
+  "ms8": 40,
+  "ms1": 40,
+  "msWasm": 54,
+  "iters": 100,
+  "expl": 0.698
+ },
+ {
+  "board": "7c 6c 5c Kd Ah",
+  "state": "turn-xx",
+  "menu": "light",
+  "nodes": 45,
+  "combos": [
+   434,
+   682
+  ],
+  "target": 0.5,
+  "ms8": 50,
+  "ms1": 50,
+  "msWasm": 66,
+  "iters": 125,
+  "expl": 0.455
+ },
+ {
+  "board": "7c 6c 5c Kd Ah",
+  "state": "turn-b75-c",
+  "menu": "lib",
+  "nodes": 45,
+  "combos": [
+   434,
+   682
+  ],
+  "target": 1,
+  "ms8": 31,
+  "ms1": 39,
+  "msWasm": 40,
+  "iters": 75,
+  "expl": 0.698
+ },
+ {
+  "board": "7c 6c 5c Kd Ah",
+  "state": "turn-b75-c",
+  "menu": "lib",
+  "nodes": 45,
+  "combos": [
+   434,
+   682
+  ],
+  "target": 0.5,
+  "ms8": 40,
+  "ms1": 40,
+  "msWasm": 54,
+  "iters": 100,
+  "expl": 0.48
+ },
+ {
+  "board": "7c 6c 5c Kd Ah",
+  "state": "turn-b75-c",
+  "menu": "light",
+  "nodes": 33,
+  "combos": [
+   434,
+   682
+  ],
+  "target": 1,
+  "ms8": 15,
+  "ms1": 15,
+  "msWasm": 20,
+  "iters": 50,
+  "expl": 1
+ },
+ {
+  "board": "7c 6c 5c Kd Ah",
+  "state": "turn-b75-c",
+  "menu": "light",
+  "nodes": 33,
+  "combos": [
+   434,
+   682
+  ],
+  "target": 0.5,
+  "ms8": 29,
+  "ms1": 29,
+  "msWasm": 42,
+  "iters": 100,
+  "expl": 0.34
+ },
+ {
+  "board": "7c 6c 5c Kd 7d",
+  "state": "turn-xx",
+  "menu": "lib",
+  "nodes": 81,
+  "combos": [
+   422,
+   694
+  ],
+  "target": 1,
+  "ms8": 93,
+  "ms1": 92,
+  "msWasm": 122,
+  "iters": 125,
+  "expl": 0.958
+ },
+ {
+  "board": "7c 6c 5c Kd 7d",
+  "state": "turn-xx",
+  "menu": "lib",
+  "nodes": 81,
+  "combos": [
+   422,
+   694
+  ],
+  "target": 0.5,
+  "ms8": 148,
+  "ms1": 148,
+  "msWasm": 194,
+  "iters": 200,
+  "expl": 0.433
+ },
+ {
+  "board": "7c 6c 5c Kd 7d",
+  "state": "turn-xx",
+  "menu": "light",
+  "nodes": 45,
+  "combos": [
+   422,
+   694
+  ],
+  "target": 1,
+  "ms8": 51,
+  "ms1": 52,
+  "msWasm": 124,
+  "iters": 125,
+  "expl": 0.797
+ },
+ {
+  "board": "7c 6c 5c Kd 7d",
+  "state": "turn-xx",
+  "menu": "light",
+  "nodes": 45,
+  "combos": [
+   422,
+   694
+  ],
+  "target": 0.5,
+  "ms8": 73,
+  "ms1": 73,
+  "msWasm": 93,
+  "iters": 175,
+  "expl": 0.467
+ },
+ {
+  "board": "7c 6c 5c Kd 7d",
+  "state": "turn-b75-c",
+  "menu": "lib",
+  "nodes": 45,
+  "combos": [
+   422,
+   694
+  ],
+  "target": 1,
+  "ms8": 30,
+  "ms1": 30,
+  "msWasm": 41,
+  "iters": 75,
+  "expl": 0.868
+ },
+ {
+  "board": "7c 6c 5c Kd 7d",
+  "state": "turn-b75-c",
+  "menu": "lib",
+  "nodes": 45,
+  "combos": [
+   422,
+   694
+  ],
+  "target": 0.5,
+  "ms8": 51,
+  "ms1": 51,
+  "msWasm": 69,
+  "iters": 125,
+  "expl": 0.354
+ },
+ {
+  "board": "7c 6c 5c Kd 7d",
+  "state": "turn-b75-c",
+  "menu": "light",
+  "nodes": 33,
+  "combos": [
+   422,
+   694
+  ],
+  "target": 1,
+  "ms8": 23,
+  "ms1": 23,
+  "msWasm": 31,
+  "iters": 75,
+  "expl": 0.563
+ },
+ {
+  "board": "7c 6c 5c Kd 7d",
+  "state": "turn-b75-c",
+  "menu": "light",
+  "nodes": 33,
+  "combos": [
+   422,
+   694
+  ],
+  "target": 0.5,
+  "ms8": 30,
+  "ms1": 29,
+  "msWasm": 40,
+  "iters": 100,
+  "expl": 0.363
+ }
+]

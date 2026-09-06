@@ -453,7 +453,11 @@ describe("postflop trust labels", () => {
   it("labels an anti-punt override as heuristic, not model", () => {
     // QT on a double-paired 8877 turn: 2% equity against the continuing
     // range, so the pot-odds floor vetoes the net's own choice. The floor is
-    // a range-equity calculation, so the label must follow it.
+    // a range-equity calculation, so the label must follow it. The floor is
+    // off by default since 2026-09-01 (see engine.ts), so switch it on with
+    // its old margin for this test.
+    process.env.GTO_ANTIPUNT_MARGIN = "0.02";
+    after(() => delete process.env.GTO_ANTIPUNT_MARGIN);
     const advice = getPostflopAdvice(
       sit({
         street: "turn",

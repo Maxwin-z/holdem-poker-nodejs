@@ -234,8 +234,11 @@ export function getPreflopAdvice(input: PreflopSituation): PreflopAdvice {
   if (input.playerCount >= 10) notes.push("10 人局按 9 人局处理");
   if (playerCount === 2 && hero === "SB") notes.push("单挑时按钮位即小盲");
 
-  const resolved = resolveChart(scenario, hero, input.villainPosition);
+  const resolved = resolveChart(scenario, hero, input.villainPosition, {
+    headsUp: playerCount === 2,
+  });
   if (resolved.fallbackNote) notes.push(resolved.fallbackNote);
+  if (resolved.source.startsWith("hu100")) notes.push("单挑范围：与 S1H/S2H/S3H 求解树一致的不动点范围");
   if (!resolved.chart && scenario === "unopened" && hero === "BB") {
     notes.push("大盲无人加注：可过牌");
   }
@@ -420,7 +423,7 @@ export function getPreflopAdvice(input: PreflopSituation): PreflopAdvice {
   };
 
   // Sizes.
-  const openSize = input.openSizeBB || rfiSizeBB(hero);
+  const openSize = input.openSizeBB || rfiSizeBB(hero, input.playerCount);
   const threeBetSize = input.threeBetSizeBB || openSize * 4;
   const callers = input.callers || 0;
   const callSizeBB =
@@ -440,7 +443,7 @@ export function getPreflopAdvice(input: PreflopSituation): PreflopAdvice {
         );
   const rawRaiseSizeBB =
     scenario === "unopened"
-      ? rfiSizeBB(hero)
+      ? rfiSizeBB(hero, input.playerCount)
       : scenario === "iso"
       ? isoSizeBB(hero, input.limpers || 0)
       : scenario === "vs-open"
@@ -729,7 +732,9 @@ export function getPreflopAdvice(input: PreflopSituation): PreflopAdvice {
       depthBucket
     ),
     adjustments: buildAdjustments(scenario, stackBB, hero, extraPlayers),
-    dataSource: DATA_SOURCE,
+    dataSource: resolved.source.startsWith("hu100")
+      ? "hu100 单挑不动点范围（与 S1H/S2H/S3H 求解树一致）+ 本地近似调整"
+      : DATA_SOURCE,
     trust,
   };
 }

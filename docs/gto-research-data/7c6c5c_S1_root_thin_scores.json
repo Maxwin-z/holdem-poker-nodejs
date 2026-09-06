@@ -1,0 +1,302 @@
+[
+ {
+  "spot": "7c6c5c_S1_root",
+  "line": "(root)",
+  "m": 1,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0217,
+  "floorFwdPct": 0.0217,
+  "lossRevPct": 0.0217,
+  "floorRevPct": 0.0217,
+  "aggBase": [
+   0.99,
+   0.007,
+   0.003
+  ],
+  "aggM": [
+   0.99,
+   0.007,
+   0.003
+  ],
+  "actions": [
+   "check",
+   "bet to 33.00",
+   "bet to 75.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S1_root",
+  "line": "check",
+  "m": 1,
+  "potAtNode": 100,
+  "lossFwdPct": 0.1267,
+  "floorFwdPct": 0.1267,
+  "lossRevPct": 0.1267,
+  "floorRevPct": 0.1267,
+  "aggBase": [
+   0.424,
+   0.515,
+   0.061
+  ],
+  "aggM": [
+   0.424,
+   0.515,
+   0.061
+  ],
+  "actions": [
+   "check",
+   "bet to 33.00",
+   "bet to 75.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S1_root",
+  "line": "check,bet:33",
+  "m": 1,
+  "potAtNode": 133,
+  "lossFwdPct": 0.0637,
+  "floorFwdPct": 0.0637,
+  "lossRevPct": 0.0637,
+  "floorRevPct": 0.0637,
+  "aggBase": [
+   0.297,
+   0.518,
+   0.185
+  ],
+  "aggM": [
+   0.297,
+   0.518,
+   0.185
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 116.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S1_root",
+  "line": "check,bet:75",
+  "m": 1,
+  "potAtNode": 175,
+  "lossFwdPct": 0.2427,
+  "floorFwdPct": 0.2427,
+  "lossRevPct": 0.2427,
+  "floorRevPct": 0.2427,
+  "aggBase": [
+   0.483,
+   0.388,
+   0.129
+  ],
+  "aggM": [
+   0.483,
+   0.388,
+   0.129
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S1_root",
+  "line": "(root)",
+  "m": 0.83,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0278,
+  "floorFwdPct": 0.0255,
+  "lossRevPct": 0.021,
+  "floorRevPct": 0.0217,
+  "aggBase": [
+   0.99,
+   0.007,
+   0.003
+  ],
+  "aggM": [
+   0.992,
+   0.007,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 33.00",
+   "bet to 75.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S1_root",
+  "line": "check",
+  "m": 0.83,
+  "potAtNode": 100,
+  "lossFwdPct": 0.1437,
+  "floorFwdPct": 0.0872,
+  "lossRevPct": 0.0767,
+  "floorRevPct": 0.1267,
+  "aggBase": [
+   0.424,
+   0.515,
+   0.061
+  ],
+  "aggM": [
+   0.382,
+   0.599,
+   0.019
+  ],
+  "actions": [
+   "check",
+   "bet to 33.00",
+   "bet to 75.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S1_root",
+  "line": "check,bet:33",
+  "m": 0.83,
+  "potAtNode": 133,
+  "lossFwdPct": 0.0703,
+  "floorFwdPct": 0.0518,
+  "lossRevPct": 0.0477,
+  "floorRevPct": 0.0637,
+  "aggBase": [
+   0.297,
+   0.518,
+   0.185
+  ],
+  "aggM": [
+   0.294,
+   0.514,
+   0.192
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 116.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S1_root",
+  "line": "check,bet:75",
+  "m": 0.83,
+  "potAtNode": 175,
+  "lossFwdPct": 0.5834,
+  "floorFwdPct": 0.6082,
+  "lossRevPct": 0.2654,
+  "floorRevPct": 0.2427,
+  "aggBase": [
+   0.483,
+   0.388,
+   0.129
+  ],
+  "aggM": [
+   0.479,
+   0.383,
+   0.138
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S1_root",
+  "line": "(root)",
+  "m": 0.55,
+  "potAtNode": 100,
+  "lossFwdPct": 0.0274,
+  "floorFwdPct": 0.0522,
+  "lossRevPct": 0.0457,
+  "floorRevPct": 0.0217,
+  "aggBase": [
+   0.99,
+   0.007,
+   0.003
+  ],
+  "aggM": [
+   0.983,
+   0.015,
+   0.002
+  ],
+  "actions": [
+   "check",
+   "bet to 33.00",
+   "bet to 75.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S1_root",
+  "line": "check",
+  "m": 0.55,
+  "potAtNode": 100,
+  "lossFwdPct": 0.1873,
+  "floorFwdPct": 0.1107,
+  "lossRevPct": 0.0921,
+  "floorRevPct": 0.1267,
+  "aggBase": [
+   0.424,
+   0.515,
+   0.061
+  ],
+  "aggM": [
+   0.394,
+   0.584,
+   0.022
+  ],
+  "actions": [
+   "check",
+   "bet to 33.00",
+   "bet to 75.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S1_root",
+  "line": "check,bet:33",
+  "m": 0.55,
+  "potAtNode": 133,
+  "lossFwdPct": 0.0913,
+  "floorFwdPct": 0.0769,
+  "lossRevPct": 0.0739,
+  "floorRevPct": 0.0637,
+  "aggBase": [
+   0.297,
+   0.518,
+   0.185
+  ],
+  "aggM": [
+   0.3,
+   0.497,
+   0.203
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 116.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S1_root",
+  "line": "check,bet:75",
+  "m": 0.55,
+  "potAtNode": 175,
+  "lossFwdPct": 0.6472,
+  "floorFwdPct": 0.8012,
+  "lossRevPct": 0.355,
+  "floorRevPct": 0.2427,
+  "aggBase": [
+   0.483,
+   0.388,
+   0.129
+  ],
+  "aggM": [
+   0.483,
+   0.356,
+   0.16
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 200.00"
+  ]
+ }
+]

@@ -1482,7 +1482,16 @@ export class Game {
         advice.heroPositionLabel,
         "=>",
         advice.recommended,
-        advice.recommendedSizeBB ?? advice.recommendedSizeChips ?? "-"
+        advice.recommendedSizeBB ?? advice.recommendedSizeChips ?? "-",
+        // The badge on the card is `trust`; without it here the console cannot
+        // answer the only question anyone asks of this line — why did it say
+        // 简化规则 instead of 本地求解. `range` says whether the 13x13 table
+        // came with it, which is the other half of a library-served card.
+        `[${advice.trust}${
+          advice.kind === "postflop" && advice.solvedRangeStrategy
+            ? ` +range:${advice.solvedRangeStrategy.cells.length}`
+            : ""
+        }]`
       );
       this.writeGtoLog(advice, token);
       return true;

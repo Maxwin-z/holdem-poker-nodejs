@@ -24,6 +24,13 @@ export class LibraryTelemetry
   approximateFace = 0;
   /** Hits served by borrowing S2 for a squeeze pot (GTO_ALLOW_LINE_BORROW). */
   lineBorrowedHits = 0;
+  /** River decisions answered by the real-time re-solve (counted in hitsByScenario too). */
+  riverResolvedHits = 0;
+  /** River decisions where hero's hand was outside the reach range and was added at epsilon weight. */
+  riverEpsilonHands = 0;
+  riverSolveMs: number[] = [];
+  /** Flop/turn advice for a human whose hand was outside the range, served with the closest in-range hand's strategy. */
+  substituteHands = 0;
   translatedActions = 0;
   playerMismatches = 0;
   latenciesMs: number[] = [];
@@ -70,6 +77,10 @@ export class LibraryTelemetry
     this.exactFace = 0;
     this.approximateFace = 0;
     this.lineBorrowedHits = 0;
+    this.riverResolvedHits = 0;
+    this.riverEpsilonHands = 0;
+    this.riverSolveMs = [];
+    this.substituteHands = 0;
     this.translatedActions = 0;
     this.playerMismatches = 0;
     this.latenciesMs = [];

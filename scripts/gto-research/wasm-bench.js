@@ -1,0 +1,14 @@
+const fs = require("fs");
+const path = require("path");
+const wasm = require("/Users/maxwin/workspace/poker-research/postflop/wasm/pkg-node/solver_wasm.js");
+const cfg = fs.readFileSync(process.argv[2], "utf8");
+const iters = Number(process.argv[3] || 100);
+const target = Number(process.argv[4] || 0.5);
+const every = Number(process.argv[5] || iters);
+const stats = JSON.parse(wasm.tree_stats(cfg));
+console.log("tree", JSON.stringify(stats.nodes), "combos", stats.root_combos, "MB", (stats.total_bytes / 1e6).toFixed(1));
+const t0 = performance.now();
+const h = wasm.solve_spot(cfg, iters, target, every, (i, chips, pct) => console.log(`  iter ${i} expl ${pct.toFixed(3)}% pot`));
+const t1 = performance.now();
+const meta = JSON.parse(h.meta());
+console.log(`wasm wall ${(t1 - t0).toFixed(0)} ms, iterations ${meta.iterations}, expl ${meta.exploitability_pct_of_pot.toFixed(3)}% pot`);

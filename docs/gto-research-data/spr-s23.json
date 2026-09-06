@@ -1,0 +1,5858 @@
+[
+ {
+  "spot": "7c6c5c_S2_cbc_Kd",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 664,
+  "lossFwdPct": 0.1618,
+  "floorFwdPct": 0.0701,
+  "lossRevPct": 1.6061,
+  "floorRevPct": 0.0246,
+  "aggBase": [
+   0.994,
+   0.006
+  ],
+  "aggM": [
+   0.6,
+   0.4
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cbc_Kd",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 664,
+  "lossFwdPct": 0.4662,
+  "floorFwdPct": 0.0387,
+  "lossRevPct": 0.3271,
+  "floorRevPct": 0.0268,
+  "aggBase": [
+   0.549,
+   0.451
+  ],
+  "aggM": [
+   0.737,
+   0.263
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cbc_Kd",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 1102.24,
+  "lossFwdPct": 0.2993,
+  "floorFwdPct": 0.188,
+  "lossRevPct": 0.5308,
+  "floorRevPct": 0.0209,
+  "aggBase": [
+   0.419,
+   0.506,
+   0.076
+  ],
+  "aggM": [
+   0.46,
+   0.246,
+   0.293
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cbc_Kd",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0089,
+  "floorFwdPct": 0.0442,
+  "lossRevPct": 0.2371,
+  "floorRevPct": 0.0246,
+  "aggBase": [
+   0.994,
+   0.006
+  ],
+  "aggM": [
+   0.932,
+   0.068
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cbc_Kd",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 664,
+  "lossFwdPct": 0.2237,
+  "floorFwdPct": 0.0286,
+  "lossRevPct": 0.1794,
+  "floorRevPct": 0.0268,
+  "aggBase": [
+   0.549,
+   0.451
+  ],
+  "aggM": [
+   0.694,
+   0.306
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cbc_Kd",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 1102.24,
+  "lossFwdPct": 0.066,
+  "floorFwdPct": 0.102,
+  "lossRevPct": 0.2596,
+  "floorRevPct": 0.0209,
+  "aggBase": [
+   0.419,
+   0.506,
+   0.076
+  ],
+  "aggM": [
+   0.444,
+   0.364,
+   0.192
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cbc_Kd",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0164,
+  "floorFwdPct": 0.0459,
+  "lossRevPct": 0.0749,
+  "floorRevPct": 0.0246,
+  "aggBase": [
+   0.994,
+   0.006
+  ],
+  "aggM": [
+   0.979,
+   0.021
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cbc_Kd",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0967,
+  "floorFwdPct": 0.0346,
+  "lossRevPct": 0.1077,
+  "floorRevPct": 0.0268,
+  "aggBase": [
+   0.549,
+   0.451
+  ],
+  "aggM": [
+   0.621,
+   0.379
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cbc_Kd",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 1102.24,
+  "lossFwdPct": 0.0537,
+  "floorFwdPct": 0.0961,
+  "lossRevPct": 0.0729,
+  "floorRevPct": 0.0209,
+  "aggBase": [
+   0.419,
+   0.506,
+   0.076
+  ],
+  "aggM": [
+   0.437,
+   0.415,
+   0.148
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cbc_Kd",
+  "scenario": "S2",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0246,
+  "floorFwdPct": 0.0246,
+  "lossRevPct": 0.0246,
+  "floorRevPct": 0.0246,
+  "aggBase": [
+   0.994,
+   0.006
+  ],
+  "aggM": [
+   0.994,
+   0.006
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cbc_Kd",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0268,
+  "floorFwdPct": 0.0268,
+  "lossRevPct": 0.0268,
+  "floorRevPct": 0.0268,
+  "aggBase": [
+   0.549,
+   0.451
+  ],
+  "aggM": [
+   0.549,
+   0.451
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cbc_Kd",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 1102.24,
+  "lossFwdPct": 0.0209,
+  "floorFwdPct": 0.0209,
+  "lossRevPct": 0.0209,
+  "floorRevPct": 0.0209,
+  "aggBase": [
+   0.419,
+   0.506,
+   0.076
+  ],
+  "aggM": [
+   0.419,
+   0.506,
+   0.076
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cbc_Kd",
+  "scenario": "S2",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 664,
+  "lossFwdPct": 0.027,
+  "floorFwdPct": 0.0194,
+  "lossRevPct": 0.018,
+  "floorRevPct": 0.0246,
+  "aggBase": [
+   0.994,
+   0.006
+  ],
+  "aggM": [
+   0.995,
+   0.005
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cbc_Kd",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0495,
+  "floorFwdPct": 0.0278,
+  "lossRevPct": 0.0566,
+  "floorRevPct": 0.0268,
+  "aggBase": [
+   0.549,
+   0.451
+  ],
+  "aggM": [
+   0.543,
+   0.457
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cbc_Kd",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 1102.24,
+  "lossFwdPct": null,
+  "floorFwdPct": null,
+  "lossRevPct": null,
+  "floorRevPct": null,
+  "aggBase": [
+   0.419,
+   0.506,
+   0.076
+  ],
+  "aggM": [
+   0.415,
+   0.52,
+   0.065
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 1208.48"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cc_Kd",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0926,
+  "floorFwdPct": 0.0423,
+  "lossRevPct": 0.0796,
+  "floorRevPct": 0.0389,
+  "aggBase": [
+   0.652,
+   0.348
+  ],
+  "aggM": [
+   0.468,
+   0.532
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cc_Kd",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 400,
+  "lossFwdPct": 0.1157,
+  "floorFwdPct": 0.0335,
+  "lossRevPct": 0.0885,
+  "floorRevPct": 0.0241,
+  "aggBase": [
+   0.73,
+   0.27
+  ],
+  "aggM": [
+   0.715,
+   0.285
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cc_Kd",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 664,
+  "lossFwdPct": null,
+  "floorFwdPct": null,
+  "lossRevPct": null,
+  "floorRevPct": null,
+  "aggBase": [
+   0.411,
+   0.581,
+   0.008
+  ],
+  "aggM": [
+   0.451,
+   0.491,
+   0.058
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cc_Kd",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0392,
+  "floorFwdPct": 0.0391,
+  "lossRevPct": 0.0488,
+  "floorRevPct": 0.0389,
+  "aggBase": [
+   0.652,
+   0.348
+  ],
+  "aggM": [
+   0.551,
+   0.449
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cc_Kd",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0604,
+  "floorFwdPct": 0.0397,
+  "lossRevPct": 0.0448,
+  "floorRevPct": 0.0241,
+  "aggBase": [
+   0.73,
+   0.27
+  ],
+  "aggM": [
+   0.713,
+   0.287
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cc_Kd",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0247,
+  "floorFwdPct": 0.023,
+  "lossRevPct": 0.0888,
+  "floorRevPct": 0.0143,
+  "aggBase": [
+   0.411,
+   0.581,
+   0.008
+  ],
+  "aggM": [
+   0.433,
+   0.532,
+   0.034
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 728.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cc_Kd",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0327,
+  "floorFwdPct": 0.0351,
+  "lossRevPct": 0.0423,
+  "floorRevPct": 0.0389,
+  "aggBase": [
+   0.652,
+   0.348
+  ],
+  "aggM": [
+   0.621,
+   0.379
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cc_Kd",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 400,
+  "lossFwdPct": 0.036,
+  "floorFwdPct": 0.0332,
+  "lossRevPct": 0.0298,
+  "floorRevPct": 0.0241,
+  "aggBase": [
+   0.73,
+   0.27
+  ],
+  "aggM": [
+   0.723,
+   0.277
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cc_Kd",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0169,
+  "floorFwdPct": 0.0222,
+  "lossRevPct": 0.0224,
+  "floorRevPct": 0.0143,
+  "aggBase": [
+   0.411,
+   0.581,
+   0.008
+  ],
+  "aggM": [
+   0.417,
+   0.569,
+   0.015
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 728.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cc_Kd",
+  "scenario": "S2",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0389,
+  "floorFwdPct": 0.0389,
+  "lossRevPct": 0.0389,
+  "floorRevPct": 0.0389,
+  "aggBase": [
+   0.652,
+   0.348
+  ],
+  "aggM": [
+   0.652,
+   0.348
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cc_Kd",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0241,
+  "floorFwdPct": 0.0241,
+  "lossRevPct": 0.0241,
+  "floorRevPct": 0.0241,
+  "aggBase": [
+   0.73,
+   0.27
+  ],
+  "aggM": [
+   0.73,
+   0.27
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cc_Kd",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0143,
+  "floorFwdPct": 0.0143,
+  "lossRevPct": 0.0143,
+  "floorRevPct": 0.0143,
+  "aggBase": [
+   0.411,
+   0.581,
+   0.008
+  ],
+  "aggM": [
+   0.411,
+   0.581,
+   0.008
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 728.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cc_Kd",
+  "scenario": "S2",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0311,
+  "floorFwdPct": 0.0276,
+  "lossRevPct": 0.0396,
+  "floorRevPct": 0.0389,
+  "aggBase": [
+   0.652,
+   0.348
+  ],
+  "aggM": [
+   0.647,
+   0.353
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cc_Kd",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0399,
+  "floorFwdPct": 0.0335,
+  "lossRevPct": 0.0295,
+  "floorRevPct": 0.0241,
+  "aggBase": [
+   0.73,
+   0.27
+  ],
+  "aggM": [
+   0.744,
+   0.256
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S2_cc_Kd",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0232,
+  "floorFwdPct": 0.0196,
+  "lossRevPct": 0.0164,
+  "floorRevPct": 0.0143,
+  "aggBase": [
+   0.411,
+   0.581,
+   0.008
+  ],
+  "aggM": [
+   0.41,
+   0.586,
+   0.004
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 728.00"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S3_cbc_Kd",
+  "scenario": "S3",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.0105,
+  "floorFwdPct": 0.0149,
+  "lossRevPct": 0.0181,
+  "floorRevPct": 0.0041,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   0.998,
+   0.002
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S3_cbc_Kd",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.0603,
+  "floorFwdPct": 0.0947,
+  "lossRevPct": 1.8264,
+  "floorRevPct": 0.1609,
+  "aggBase": [
+   0.857,
+   0.143
+  ],
+  "aggM": [
+   0.294,
+   0.706
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S3_cbc_Kd",
+  "scenario": "S3",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.0074,
+  "floorFwdPct": 0.002,
+  "lossRevPct": 0.0013,
+  "floorRevPct": 0.0041,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   1,
+   0
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S3_cbc_Kd",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.0574,
+  "floorFwdPct": 0.1932,
+  "lossRevPct": 0.9158,
+  "floorRevPct": 0.1609,
+  "aggBase": [
+   0.857,
+   0.143
+  ],
+  "aggM": [
+   0.62,
+   0.38
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S3_cbc_Kd",
+  "scenario": "S3",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.0058,
+  "floorFwdPct": 0.0101,
+  "lossRevPct": 0.0073,
+  "floorRevPct": 0.0041,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   0.998,
+   0.002
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S3_cbc_Kd",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.1236,
+  "floorFwdPct": 0.2926,
+  "lossRevPct": 0.5247,
+  "floorRevPct": 0.1609,
+  "aggBase": [
+   0.857,
+   0.143
+  ],
+  "aggM": [
+   0.726,
+   0.274
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S3_cbc_Kd",
+  "scenario": "S3",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.0041,
+  "floorFwdPct": 0.0041,
+  "lossRevPct": 0.0041,
+  "floorRevPct": 0.0041,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   0.999,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S3_cbc_Kd",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.1609,
+  "floorFwdPct": 0.1609,
+  "lossRevPct": 0.1609,
+  "floorRevPct": 0.1609,
+  "aggBase": [
+   0.857,
+   0.143
+  ],
+  "aggM": [
+   0.857,
+   0.143
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S3_cbc_Kd",
+  "scenario": "S3",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 1460,
+  "lossFwdPct": null,
+  "floorFwdPct": null,
+  "lossRevPct": null,
+  "floorRevPct": null,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   0.951,
+   0.049
+  ],
+  "actions": [
+   "check",
+   "bet to 963.60"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S3_cbc_Kd",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 1460,
+  "lossFwdPct": null,
+  "floorFwdPct": null,
+  "lossRevPct": null,
+  "floorRevPct": null,
+  "aggBase": [
+   0.857,
+   0.143
+  ],
+  "aggM": [
+   0.709,
+   0.291
+  ],
+  "actions": [
+   "check",
+   "bet to 963.60"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S3_cc_Kd",
+  "scenario": "S3",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 880,
+  "lossFwdPct": null,
+  "floorFwdPct": null,
+  "lossRevPct": null,
+  "floorRevPct": null,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   0.999,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S3_cc_Kd",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 880,
+  "lossFwdPct": null,
+  "floorFwdPct": null,
+  "lossRevPct": null,
+  "floorRevPct": null,
+  "aggBase": [
+   0.003,
+   0.997
+  ],
+  "aggM": [
+   0.663,
+   0.337
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S3_cc_Kd",
+  "scenario": "S3",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 880,
+  "lossFwdPct": 0.0157,
+  "floorFwdPct": 0.0378,
+  "lossRevPct": 0.0431,
+  "floorRevPct": 0.0192,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   0.998,
+   0.002
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S3_cc_Kd",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 880,
+  "lossFwdPct": 0.0887,
+  "floorFwdPct": 0.1451,
+  "lossRevPct": 1.2333,
+  "floorRevPct": 0.0215,
+  "aggBase": [
+   0.003,
+   0.997
+  ],
+  "aggM": [
+   0.225,
+   0.775
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S3_cc_Kd",
+  "scenario": "S3",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 1460.8,
+  "lossFwdPct": 0.4261,
+  "floorFwdPct": 0.0176,
+  "lossRevPct": 0.1771,
+  "floorRevPct": 0.1075,
+  "aggBase": [
+   0.6,
+   0.127,
+   0.273
+  ],
+  "aggM": [
+   0.599,
+   0.001,
+   0.4
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S3_cc_Kd",
+  "scenario": "S3",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 880,
+  "lossFwdPct": 0.0194,
+  "floorFwdPct": 0.0342,
+  "lossRevPct": 0.0333,
+  "floorRevPct": 0.0192,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   0.998,
+   0.002
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S3_cc_Kd",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 880,
+  "lossFwdPct": 0.0103,
+  "floorFwdPct": 0.1152,
+  "lossRevPct": 0.3238,
+  "floorRevPct": 0.0215,
+  "aggBase": [
+   0.003,
+   0.997
+  ],
+  "aggM": [
+   0.058,
+   0.942
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S3_cc_Kd",
+  "scenario": "S3",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 1460.8,
+  "lossFwdPct": 0.3113,
+  "floorFwdPct": 0.0234,
+  "lossRevPct": 0.1666,
+  "floorRevPct": 0.1075,
+  "aggBase": [
+   0.6,
+   0.127,
+   0.273
+  ],
+  "aggM": [
+   0.599,
+   0.003,
+   0.398
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S3_cc_Kd",
+  "scenario": "S3",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 880,
+  "lossFwdPct": 0.0192,
+  "floorFwdPct": 0.0192,
+  "lossRevPct": 0.0192,
+  "floorRevPct": 0.0192,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   0.999,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S3_cc_Kd",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 880,
+  "lossFwdPct": 0.0215,
+  "floorFwdPct": 0.0215,
+  "lossRevPct": 0.0215,
+  "floorRevPct": 0.0215,
+  "aggBase": [
+   0.003,
+   0.997
+  ],
+  "aggM": [
+   0.003,
+   0.997
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S3_cc_Kd",
+  "scenario": "S3",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 1460.8,
+  "lossFwdPct": 0.1075,
+  "floorFwdPct": 0.1075,
+  "lossRevPct": 0.1075,
+  "floorRevPct": 0.1075,
+  "aggBase": [
+   0.6,
+   0.127,
+   0.273
+  ],
+  "aggM": [
+   0.6,
+   0.127,
+   0.273
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S3_cc_Kd",
+  "scenario": "S3",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 880,
+  "lossFwdPct": 0.0179,
+  "floorFwdPct": 0.0273,
+  "lossRevPct": 0.0287,
+  "floorRevPct": 0.0192,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   0.998,
+   0.002
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S3_cc_Kd",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 880,
+  "lossFwdPct": 0.0212,
+  "floorFwdPct": 0.0343,
+  "lossRevPct": 0.0454,
+  "floorRevPct": 0.0215,
+  "aggBase": [
+   0.003,
+   0.997
+  ],
+  "aggM": [
+   0.006,
+   0.994
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "7c6c5c_S3_cc_Kd",
+  "scenario": "S3",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 1460.8,
+  "lossFwdPct": 0.5945,
+  "floorFwdPct": 0.0619,
+  "lossRevPct": 0.2313,
+  "floorRevPct": 0.1075,
+  "aggBase": [
+   0.6,
+   0.127,
+   0.273
+  ],
+  "aggM": [
+   0.672,
+   0.32,
+   0.008
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cbc_Ah",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 664,
+  "lossFwdPct": 0.4431,
+  "floorFwdPct": 0.0716,
+  "lossRevPct": 0.3021,
+  "floorRevPct": 0.14,
+  "aggBase": [
+   0.262,
+   0.738
+  ],
+  "aggM": [
+   0.05,
+   0.95
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cbc_Ah",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 664,
+  "lossFwdPct": 1.2491,
+  "floorFwdPct": 0.2959,
+  "lossRevPct": 0.3042,
+  "floorRevPct": 0.0821,
+  "aggBase": [
+   0.722,
+   0.278
+  ],
+  "aggM": [
+   0.82,
+   0.18
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cbc_Ah",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 1102.24,
+  "lossFwdPct": 0.4789,
+  "floorFwdPct": 0.6493,
+  "lossRevPct": 1.6564,
+  "floorRevPct": 0.0779,
+  "aggBase": [
+   0.34,
+   0.611,
+   0.049
+  ],
+  "aggM": [
+   0.389,
+   0.172,
+   0.438
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cbc_Ah",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 664,
+  "lossFwdPct": 0.1833,
+  "floorFwdPct": 0.1378,
+  "lossRevPct": 0.28,
+  "floorRevPct": 0.14,
+  "aggBase": [
+   0.262,
+   0.738
+  ],
+  "aggM": [
+   0.08,
+   0.92
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cbc_Ah",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 664,
+  "lossFwdPct": 0.3326,
+  "floorFwdPct": 0.1447,
+  "lossRevPct": 0.215,
+  "floorRevPct": 0.0821,
+  "aggBase": [
+   0.722,
+   0.278
+  ],
+  "aggM": [
+   0.74,
+   0.26
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cbc_Ah",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 1102.24,
+  "lossFwdPct": 0.1563,
+  "floorFwdPct": 0.2461,
+  "lossRevPct": 0.4124,
+  "floorRevPct": 0.0779,
+  "aggBase": [
+   0.34,
+   0.611,
+   0.049
+  ],
+  "aggM": [
+   0.39,
+   0.439,
+   0.171
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cbc_Ah",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 664,
+  "lossFwdPct": 0.131,
+  "floorFwdPct": 0.1494,
+  "lossRevPct": 0.1854,
+  "floorRevPct": 0.14,
+  "aggBase": [
+   0.262,
+   0.738
+  ],
+  "aggM": [
+   0.182,
+   0.818
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cbc_Ah",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 664,
+  "lossFwdPct": 0.1166,
+  "floorFwdPct": 0.074,
+  "lossRevPct": 0.1423,
+  "floorRevPct": 0.0821,
+  "aggBase": [
+   0.722,
+   0.278
+  ],
+  "aggM": [
+   0.721,
+   0.279
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cbc_Ah",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 1102.24,
+  "lossFwdPct": 0.1016,
+  "floorFwdPct": 0.1121,
+  "lossRevPct": 0.1248,
+  "floorRevPct": 0.0779,
+  "aggBase": [
+   0.34,
+   0.611,
+   0.049
+  ],
+  "aggM": [
+   0.353,
+   0.535,
+   0.112
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cbc_Ah",
+  "scenario": "S2",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 664,
+  "lossFwdPct": 0.14,
+  "floorFwdPct": 0.14,
+  "lossRevPct": 0.14,
+  "floorRevPct": 0.14,
+  "aggBase": [
+   0.262,
+   0.738
+  ],
+  "aggM": [
+   0.262,
+   0.738
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cbc_Ah",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0821,
+  "floorFwdPct": 0.0821,
+  "lossRevPct": 0.0821,
+  "floorRevPct": 0.0821,
+  "aggBase": [
+   0.722,
+   0.278
+  ],
+  "aggM": [
+   0.722,
+   0.278
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cbc_Ah",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 1102.24,
+  "lossFwdPct": 0.0779,
+  "floorFwdPct": 0.0779,
+  "lossRevPct": 0.0779,
+  "floorRevPct": 0.0779,
+  "aggBase": [
+   0.34,
+   0.611,
+   0.049
+  ],
+  "aggM": [
+   0.34,
+   0.611,
+   0.049
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cbc_Ah",
+  "scenario": "S2",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 664,
+  "lossFwdPct": 0.1429,
+  "floorFwdPct": 0.0511,
+  "lossRevPct": 0.1018,
+  "floorRevPct": 0.14,
+  "aggBase": [
+   0.262,
+   0.738
+  ],
+  "aggM": [
+   0.414,
+   0.586
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cbc_Ah",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 664,
+  "lossFwdPct": 0.1559,
+  "floorFwdPct": 0.0618,
+  "lossRevPct": 0.0897,
+  "floorRevPct": 0.0821,
+  "aggBase": [
+   0.722,
+   0.278
+  ],
+  "aggM": [
+   0.728,
+   0.272
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cbc_Ah",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 1102.24,
+  "lossFwdPct": null,
+  "floorFwdPct": null,
+  "lossRevPct": null,
+  "floorRevPct": null,
+  "aggBase": [
+   0.34,
+   0.611,
+   0.049
+  ],
+  "aggM": [
+   0.336,
+   0.663,
+   0.001
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 1208.48"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cc_Ah",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 400,
+  "lossFwdPct": 0.1535,
+  "floorFwdPct": 0.1455,
+  "lossRevPct": 0.0597,
+  "floorRevPct": 0.0433,
+  "aggBase": [
+   0.228,
+   0.772
+  ],
+  "aggM": [
+   0.19,
+   0.81
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cc_Ah",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 400,
+  "lossFwdPct": 0.2051,
+  "floorFwdPct": 0.0793,
+  "lossRevPct": 0.2259,
+  "floorRevPct": 0.0987,
+  "aggBase": [
+   0.773,
+   0.227
+  ],
+  "aggM": [
+   0.713,
+   0.287
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cc_Ah",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 664,
+  "lossFwdPct": null,
+  "floorFwdPct": null,
+  "lossRevPct": null,
+  "floorRevPct": null,
+  "aggBase": [
+   0.394,
+   0.463,
+   0.143
+  ],
+  "aggM": [
+   0.388,
+   0.507,
+   0.105
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cc_Ah",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0579,
+  "floorFwdPct": 0.0242,
+  "lossRevPct": 0.0462,
+  "floorRevPct": 0.0433,
+  "aggBase": [
+   0.228,
+   0.772
+  ],
+  "aggM": [
+   0.216,
+   0.784
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cc_Ah",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 400,
+  "lossFwdPct": 0.1707,
+  "floorFwdPct": 0.1362,
+  "lossRevPct": 0.126,
+  "floorRevPct": 0.0987,
+  "aggBase": [
+   0.773,
+   0.227
+  ],
+  "aggM": [
+   0.771,
+   0.229
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cc_Ah",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 664,
+  "lossFwdPct": 0.1648,
+  "floorFwdPct": 0.0963,
+  "lossRevPct": 0.1925,
+  "floorRevPct": 0.0911,
+  "aggBase": [
+   0.394,
+   0.463,
+   0.143
+  ],
+  "aggM": [
+   0.395,
+   0.468,
+   0.137
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 728.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cc_Ah",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0338,
+  "floorFwdPct": 0.0253,
+  "lossRevPct": 0.0452,
+  "floorRevPct": 0.0433,
+  "aggBase": [
+   0.228,
+   0.772
+  ],
+  "aggM": [
+   0.225,
+   0.775
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cc_Ah",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 400,
+  "lossFwdPct": 0.1088,
+  "floorFwdPct": 0.096,
+  "lossRevPct": 0.1003,
+  "floorRevPct": 0.0987,
+  "aggBase": [
+   0.773,
+   0.227
+  ],
+  "aggM": [
+   0.772,
+   0.228
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cc_Ah",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0851,
+  "floorFwdPct": 0.068,
+  "lossRevPct": 0.1102,
+  "floorRevPct": 0.0911,
+  "aggBase": [
+   0.394,
+   0.463,
+   0.143
+  ],
+  "aggM": [
+   0.396,
+   0.467,
+   0.137
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 728.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cc_Ah",
+  "scenario": "S2",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0433,
+  "floorFwdPct": 0.0433,
+  "lossRevPct": 0.0433,
+  "floorRevPct": 0.0433,
+  "aggBase": [
+   0.228,
+   0.772
+  ],
+  "aggM": [
+   0.228,
+   0.772
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cc_Ah",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0987,
+  "floorFwdPct": 0.0987,
+  "lossRevPct": 0.0987,
+  "floorRevPct": 0.0987,
+  "aggBase": [
+   0.773,
+   0.227
+  ],
+  "aggM": [
+   0.773,
+   0.227
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cc_Ah",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0911,
+  "floorFwdPct": 0.0911,
+  "lossRevPct": 0.0911,
+  "floorRevPct": 0.0911,
+  "aggBase": [
+   0.394,
+   0.463,
+   0.143
+  ],
+  "aggM": [
+   0.394,
+   0.463,
+   0.143
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 728.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cc_Ah",
+  "scenario": "S2",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 400,
+  "lossFwdPct": 0.037,
+  "floorFwdPct": 0.0355,
+  "lossRevPct": 0.0443,
+  "floorRevPct": 0.0433,
+  "aggBase": [
+   0.228,
+   0.772
+  ],
+  "aggM": [
+   0.248,
+   0.752
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cc_Ah",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 400,
+  "lossFwdPct": 0.1194,
+  "floorFwdPct": 0.1039,
+  "lossRevPct": 0.0933,
+  "floorRevPct": 0.0987,
+  "aggBase": [
+   0.773,
+   0.227
+  ],
+  "aggM": [
+   0.77,
+   0.23
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S2_cc_Ah",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0931,
+  "floorFwdPct": 0.0783,
+  "lossRevPct": 0.0948,
+  "floorRevPct": 0.0911,
+  "aggBase": [
+   0.394,
+   0.463,
+   0.143
+  ],
+  "aggM": [
+   0.393,
+   0.467,
+   0.141
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 728.00"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S3_cbc_Ah",
+  "scenario": "S3",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.0446,
+  "floorFwdPct": 0.0335,
+  "lossRevPct": 0.0145,
+  "floorRevPct": 0.0184,
+  "aggBase": [
+   0.989,
+   0.011
+  ],
+  "aggM": [
+   0.991,
+   0.009
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S3_cbc_Ah",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.3306,
+  "floorFwdPct": 0.1277,
+  "lossRevPct": 0.4533,
+  "floorRevPct": 0.0605,
+  "aggBase": [
+   0.713,
+   0.287
+  ],
+  "aggM": [
+   0.31,
+   0.69
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S3_cbc_Ah",
+  "scenario": "S3",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.0146,
+  "floorFwdPct": 0.0144,
+  "lossRevPct": 0.0204,
+  "floorRevPct": 0.0184,
+  "aggBase": [
+   0.989,
+   0.011
+  ],
+  "aggM": [
+   0.987,
+   0.013
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S3_cbc_Ah",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.0664,
+  "floorFwdPct": 0.0789,
+  "lossRevPct": 0.1261,
+  "floorRevPct": 0.0605,
+  "aggBase": [
+   0.713,
+   0.287
+  ],
+  "aggM": [
+   0.579,
+   0.421
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S3_cbc_Ah",
+  "scenario": "S3",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.0106,
+  "floorFwdPct": 0.0139,
+  "lossRevPct": 0.024,
+  "floorRevPct": 0.0184,
+  "aggBase": [
+   0.989,
+   0.011
+  ],
+  "aggM": [
+   0.985,
+   0.015
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S3_cbc_Ah",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.0382,
+  "floorFwdPct": 0.045,
+  "lossRevPct": 0.0809,
+  "floorRevPct": 0.0605,
+  "aggBase": [
+   0.713,
+   0.287
+  ],
+  "aggM": [
+   0.669,
+   0.331
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S3_cbc_Ah",
+  "scenario": "S3",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.0184,
+  "floorFwdPct": 0.0184,
+  "lossRevPct": 0.0184,
+  "floorRevPct": 0.0184,
+  "aggBase": [
+   0.989,
+   0.011
+  ],
+  "aggM": [
+   0.989,
+   0.011
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S3_cbc_Ah",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.0605,
+  "floorFwdPct": 0.0605,
+  "lossRevPct": 0.0605,
+  "floorRevPct": 0.0605,
+  "aggBase": [
+   0.713,
+   0.287
+  ],
+  "aggM": [
+   0.713,
+   0.287
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S3_cbc_Ah",
+  "scenario": "S3",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 1460,
+  "lossFwdPct": null,
+  "floorFwdPct": null,
+  "lossRevPct": null,
+  "floorRevPct": null,
+  "aggBase": [
+   0.989,
+   0.011
+  ],
+  "aggM": [
+   0.984,
+   0.016
+  ],
+  "actions": [
+   "check",
+   "bet to 963.60"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S3_cbc_Ah",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 1460,
+  "lossFwdPct": null,
+  "floorFwdPct": null,
+  "lossRevPct": null,
+  "floorRevPct": null,
+  "aggBase": [
+   0.713,
+   0.287
+  ],
+  "aggM": [
+   0.643,
+   0.357
+  ],
+  "actions": [
+   "check",
+   "bet to 963.60"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S3_cc_Ah",
+  "scenario": "S3",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 880,
+  "lossFwdPct": null,
+  "floorFwdPct": null,
+  "lossRevPct": null,
+  "floorRevPct": null,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   0.998,
+   0.002
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S3_cc_Ah",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 880,
+  "lossFwdPct": null,
+  "floorFwdPct": null,
+  "lossRevPct": null,
+  "floorRevPct": null,
+  "aggBase": [
+   0.378,
+   0.622
+  ],
+  "aggM": [
+   0.652,
+   0.348
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S3_cc_Ah",
+  "scenario": "S3",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 880,
+  "lossFwdPct": 0.0059,
+  "floorFwdPct": 0.0035,
+  "lossRevPct": 0.0063,
+  "floorRevPct": 0.0092,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   0.999,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S3_cc_Ah",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 880,
+  "lossFwdPct": 0.1463,
+  "floorFwdPct": 0.0804,
+  "lossRevPct": 0.1166,
+  "floorRevPct": 0.0726,
+  "aggBase": [
+   0.378,
+   0.622
+  ],
+  "aggM": [
+   0.504,
+   0.496
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S3_cc_Ah",
+  "scenario": "S3",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 1460.8,
+  "lossFwdPct": 0.0273,
+  "floorFwdPct": 0.0207,
+  "lossRevPct": 0.4225,
+  "floorRevPct": 0.0355,
+  "aggBase": [
+   0.739,
+   0.191,
+   0.07
+  ],
+  "aggM": [
+   0.75,
+   0.034,
+   0.216
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S3_cc_Ah",
+  "scenario": "S3",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 880,
+  "lossFwdPct": 0.0067,
+  "floorFwdPct": 0.0054,
+  "lossRevPct": 0.0084,
+  "floorRevPct": 0.0092,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   0.999,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S3_cc_Ah",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 880,
+  "lossFwdPct": 0.1038,
+  "floorFwdPct": 0.0992,
+  "lossRevPct": 0.075,
+  "floorRevPct": 0.0726,
+  "aggBase": [
+   0.378,
+   0.622
+  ],
+  "aggM": [
+   0.408,
+   0.592
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S3_cc_Ah",
+  "scenario": "S3",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 1460.8,
+  "lossFwdPct": 0.0268,
+  "floorFwdPct": 0.0355,
+  "lossRevPct": 0.0735,
+  "floorRevPct": 0.0355,
+  "aggBase": [
+   0.739,
+   0.191,
+   0.07
+  ],
+  "aggM": [
+   0.738,
+   0.184,
+   0.078
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S3_cc_Ah",
+  "scenario": "S3",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 880,
+  "lossFwdPct": 0.0092,
+  "floorFwdPct": 0.0092,
+  "lossRevPct": 0.0092,
+  "floorRevPct": 0.0092,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   0.999,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S3_cc_Ah",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 880,
+  "lossFwdPct": 0.0726,
+  "floorFwdPct": 0.0726,
+  "lossRevPct": 0.0726,
+  "floorRevPct": 0.0726,
+  "aggBase": [
+   0.378,
+   0.622
+  ],
+  "aggM": [
+   0.378,
+   0.622
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S3_cc_Ah",
+  "scenario": "S3",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 1460.8,
+  "lossFwdPct": 0.0355,
+  "floorFwdPct": 0.0355,
+  "lossRevPct": 0.0355,
+  "floorRevPct": 0.0355,
+  "aggBase": [
+   0.739,
+   0.191,
+   0.07
+  ],
+  "aggM": [
+   0.739,
+   0.191,
+   0.07
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S3_cc_Ah",
+  "scenario": "S3",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 880,
+  "lossFwdPct": 0.012,
+  "floorFwdPct": 0.0152,
+  "lossRevPct": 0.0112,
+  "floorRevPct": 0.0092,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   0.999,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S3_cc_Ah",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 880,
+  "lossFwdPct": 0.0512,
+  "floorFwdPct": 0.04,
+  "lossRevPct": 0.0787,
+  "floorRevPct": 0.0726,
+  "aggBase": [
+   0.378,
+   0.622
+  ],
+  "aggM": [
+   0.347,
+   0.653
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "8c7c2d_S3_cc_Ah",
+  "scenario": "S3",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 1460.8,
+  "lossFwdPct": 0.0281,
+  "floorFwdPct": 0.0223,
+  "lossRevPct": 0.0331,
+  "floorRevPct": 0.0355,
+  "aggBase": [
+   0.739,
+   0.191,
+   0.07
+  ],
+  "aggM": [
+   0.744,
+   0.195,
+   0.061
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cbc_3s",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0248,
+  "floorFwdPct": 0.0126,
+  "lossRevPct": 0.0079,
+  "floorRevPct": 0.0075,
+  "aggBase": [
+   0.996,
+   0.004
+  ],
+  "aggM": [
+   0.998,
+   0.002
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cbc_3s",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0612,
+  "floorFwdPct": 0.0553,
+  "lossRevPct": 0.0901,
+  "floorRevPct": 0.0168,
+  "aggBase": [
+   0.472,
+   0.528
+  ],
+  "aggM": [
+   0.477,
+   0.523
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cbc_3s",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 1102.24,
+  "lossFwdPct": 0.0714,
+  "floorFwdPct": 0.0473,
+  "lossRevPct": 0.0965,
+  "floorRevPct": 0.0182,
+  "aggBase": [
+   0.411,
+   0.557,
+   0.032
+  ],
+  "aggM": [
+   0.418,
+   0.534,
+   0.049
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cbc_3s",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0229,
+  "floorFwdPct": 0.0156,
+  "lossRevPct": 0.0089,
+  "floorRevPct": 0.0075,
+  "aggBase": [
+   0.996,
+   0.004
+  ],
+  "aggM": [
+   0.997,
+   0.003
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cbc_3s",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0374,
+  "floorFwdPct": 0.0464,
+  "lossRevPct": 0.0459,
+  "floorRevPct": 0.0168,
+  "aggBase": [
+   0.472,
+   0.528
+  ],
+  "aggM": [
+   0.467,
+   0.533
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cbc_3s",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 1102.24,
+  "lossFwdPct": 0.0394,
+  "floorFwdPct": 0.0403,
+  "lossRevPct": 0.045,
+  "floorRevPct": 0.0182,
+  "aggBase": [
+   0.411,
+   0.557,
+   0.032
+  ],
+  "aggM": [
+   0.414,
+   0.56,
+   0.026
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cbc_3s",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0167,
+  "floorFwdPct": 0.0091,
+  "lossRevPct": 0.0058,
+  "floorRevPct": 0.0075,
+  "aggBase": [
+   0.996,
+   0.004
+  ],
+  "aggM": [
+   0.998,
+   0.002
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cbc_3s",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0194,
+  "floorFwdPct": 0.0225,
+  "lossRevPct": 0.0273,
+  "floorRevPct": 0.0168,
+  "aggBase": [
+   0.472,
+   0.528
+  ],
+  "aggM": [
+   0.47,
+   0.53
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cbc_3s",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 1102.24,
+  "lossFwdPct": 0.0226,
+  "floorFwdPct": 0.0227,
+  "lossRevPct": 0.0264,
+  "floorRevPct": 0.0182,
+  "aggBase": [
+   0.411,
+   0.557,
+   0.032
+  ],
+  "aggM": [
+   0.411,
+   0.559,
+   0.029
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cbc_3s",
+  "scenario": "S2",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0075,
+  "floorFwdPct": 0.0075,
+  "lossRevPct": 0.0075,
+  "floorRevPct": 0.0075,
+  "aggBase": [
+   0.996,
+   0.004
+  ],
+  "aggM": [
+   0.996,
+   0.004
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cbc_3s",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0168,
+  "floorFwdPct": 0.0168,
+  "lossRevPct": 0.0168,
+  "floorRevPct": 0.0168,
+  "aggBase": [
+   0.472,
+   0.528
+  ],
+  "aggM": [
+   0.472,
+   0.528
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cbc_3s",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 1102.24,
+  "lossFwdPct": 0.0182,
+  "floorFwdPct": 0.0182,
+  "lossRevPct": 0.0182,
+  "floorRevPct": 0.0182,
+  "aggBase": [
+   0.411,
+   0.557,
+   0.032
+  ],
+  "aggM": [
+   0.411,
+   0.557,
+   0.032
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cbc_3s",
+  "scenario": "S2",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0101,
+  "floorFwdPct": 0.0034,
+  "lossRevPct": 0.0029,
+  "floorRevPct": 0.0075,
+  "aggBase": [
+   0.996,
+   0.004
+  ],
+  "aggM": [
+   0.999,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cbc_3s",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 664,
+  "lossFwdPct": 0.018,
+  "floorFwdPct": 0.0149,
+  "lossRevPct": 0.0259,
+  "floorRevPct": 0.0168,
+  "aggBase": [
+   0.472,
+   0.528
+  ],
+  "aggM": [
+   0.471,
+   0.529
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cbc_3s",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 1102.24,
+  "lossFwdPct": null,
+  "floorFwdPct": null,
+  "lossRevPct": null,
+  "floorRevPct": null,
+  "aggBase": [
+   0.411,
+   0.557,
+   0.032
+  ],
+  "aggM": [
+   0.412,
+   0.537,
+   0.051
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 1208.48"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cc_3s",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 400,
+  "lossFwdPct": 0.1047,
+  "floorFwdPct": 0.0186,
+  "lossRevPct": 0.0312,
+  "floorRevPct": 0.0294,
+  "aggBase": [
+   0.737,
+   0.263
+  ],
+  "aggM": [
+   0.805,
+   0.195
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cc_3s",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0859,
+  "floorFwdPct": 0.0236,
+  "lossRevPct": 0.0916,
+  "floorRevPct": 0.0203,
+  "aggBase": [
+   0.674,
+   0.326
+  ],
+  "aggM": [
+   0.616,
+   0.384
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cc_3s",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 664,
+  "lossFwdPct": null,
+  "floorFwdPct": null,
+  "lossRevPct": null,
+  "floorRevPct": null,
+  "aggBase": [
+   0.403,
+   0.523,
+   0.074
+  ],
+  "aggM": [
+   0.411,
+   0.541,
+   0.048
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cc_3s",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0686,
+  "floorFwdPct": 0.0249,
+  "lossRevPct": 0.0242,
+  "floorRevPct": 0.0294,
+  "aggBase": [
+   0.737,
+   0.263
+  ],
+  "aggM": [
+   0.771,
+   0.229
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cc_3s",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0587,
+  "floorFwdPct": 0.0259,
+  "lossRevPct": 0.0355,
+  "floorRevPct": 0.0203,
+  "aggBase": [
+   0.674,
+   0.326
+  ],
+  "aggM": [
+   0.66,
+   0.34
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cc_3s",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 664,
+  "lossFwdPct": 0.2223,
+  "floorFwdPct": 0.046,
+  "lossRevPct": 0.1097,
+  "floorRevPct": 0.0662,
+  "aggBase": [
+   0.403,
+   0.523,
+   0.074
+  ],
+  "aggM": [
+   0.407,
+   0.539,
+   0.054
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 728.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cc_3s",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0376,
+  "floorFwdPct": 0.0259,
+  "lossRevPct": 0.0271,
+  "floorRevPct": 0.0294,
+  "aggBase": [
+   0.737,
+   0.263
+  ],
+  "aggM": [
+   0.753,
+   0.247
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cc_3s",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0423,
+  "floorFwdPct": 0.0319,
+  "lossRevPct": 0.0307,
+  "floorRevPct": 0.0203,
+  "aggBase": [
+   0.674,
+   0.326
+  ],
+  "aggM": [
+   0.667,
+   0.333
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cc_3s",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0645,
+  "floorFwdPct": 0.0507,
+  "lossRevPct": 0.0738,
+  "floorRevPct": 0.0662,
+  "aggBase": [
+   0.403,
+   0.523,
+   0.074
+  ],
+  "aggM": [
+   0.405,
+   0.531,
+   0.064
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 728.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cc_3s",
+  "scenario": "S2",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0294,
+  "floorFwdPct": 0.0294,
+  "lossRevPct": 0.0294,
+  "floorRevPct": 0.0294,
+  "aggBase": [
+   0.737,
+   0.263
+  ],
+  "aggM": [
+   0.737,
+   0.263
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cc_3s",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0203,
+  "floorFwdPct": 0.0203,
+  "lossRevPct": 0.0203,
+  "floorRevPct": 0.0203,
+  "aggBase": [
+   0.674,
+   0.326
+  ],
+  "aggM": [
+   0.674,
+   0.326
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cc_3s",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0662,
+  "floorFwdPct": 0.0662,
+  "lossRevPct": 0.0662,
+  "floorRevPct": 0.0662,
+  "aggBase": [
+   0.403,
+   0.523,
+   0.074
+  ],
+  "aggM": [
+   0.403,
+   0.523,
+   0.074
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 728.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cc_3s",
+  "scenario": "S2",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0299,
+  "floorFwdPct": 0.029,
+  "lossRevPct": 0.0326,
+  "floorRevPct": 0.0294,
+  "aggBase": [
+   0.737,
+   0.263
+  ],
+  "aggM": [
+   0.717,
+   0.283
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cc_3s",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0316,
+  "floorFwdPct": 0.0277,
+  "lossRevPct": 0.0348,
+  "floorRevPct": 0.0203,
+  "aggBase": [
+   0.674,
+   0.326
+  ],
+  "aggM": [
+   0.687,
+   0.313
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S2_cc_3s",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0725,
+  "floorFwdPct": 0.0641,
+  "lossRevPct": 0.0733,
+  "floorRevPct": 0.0662,
+  "aggBase": [
+   0.403,
+   0.523,
+   0.074
+  ],
+  "aggM": [
+   0.401,
+   0.517,
+   0.083
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 728.00"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S3_cbc_3s",
+  "scenario": "S3",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.001,
+  "floorFwdPct": 0.0178,
+  "lossRevPct": 0.0858,
+  "floorRevPct": 0.0051,
+  "aggBase": [
+   1,
+   0
+  ],
+  "aggM": [
+   0.995,
+   0.005
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S3_cbc_3s",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.0961,
+  "floorFwdPct": 0.0663,
+  "lossRevPct": 0.1747,
+  "floorRevPct": 0.1944,
+  "aggBase": [
+   0.379,
+   0.621
+  ],
+  "aggM": [
+   0.517,
+   0.483
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S3_cbc_3s",
+  "scenario": "S3",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.0022,
+  "floorFwdPct": 0.0133,
+  "lossRevPct": 0.03,
+  "floorRevPct": 0.0051,
+  "aggBase": [
+   1,
+   0
+  ],
+  "aggM": [
+   0.998,
+   0.002
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S3_cbc_3s",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.054,
+  "floorFwdPct": 0.0458,
+  "lossRevPct": 0.1834,
+  "floorRevPct": 0.1944,
+  "aggBase": [
+   0.379,
+   0.621
+  ],
+  "aggM": [
+   0.471,
+   0.529
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S3_cbc_3s",
+  "scenario": "S3",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.0034,
+  "floorFwdPct": 0.0134,
+  "lossRevPct": 0.02,
+  "floorRevPct": 0.0051,
+  "aggBase": [
+   1,
+   0
+  ],
+  "aggM": [
+   0.999,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S3_cbc_3s",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.0719,
+  "floorFwdPct": 0.0601,
+  "lossRevPct": 0.1893,
+  "floorRevPct": 0.1944,
+  "aggBase": [
+   0.379,
+   0.621
+  ],
+  "aggM": [
+   0.453,
+   0.547
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S3_cbc_3s",
+  "scenario": "S3",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.0051,
+  "floorFwdPct": 0.0051,
+  "lossRevPct": 0.0051,
+  "floorRevPct": 0.0051,
+  "aggBase": [
+   1,
+   0
+  ],
+  "aggM": [
+   1,
+   0
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S3_cbc_3s",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.1944,
+  "floorFwdPct": 0.1944,
+  "lossRevPct": 0.1944,
+  "floorRevPct": 0.1944,
+  "aggBase": [
+   0.379,
+   0.621
+  ],
+  "aggM": [
+   0.379,
+   0.621
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S3_cbc_3s",
+  "scenario": "S3",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 1460,
+  "lossFwdPct": null,
+  "floorFwdPct": null,
+  "lossRevPct": null,
+  "floorRevPct": null,
+  "aggBase": [
+   1,
+   0
+  ],
+  "aggM": [
+   0.999,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 963.60"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S3_cbc_3s",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 1460,
+  "lossFwdPct": null,
+  "floorFwdPct": null,
+  "lossRevPct": null,
+  "floorRevPct": null,
+  "aggBase": [
+   0.379,
+   0.621
+  ],
+  "aggM": [
+   0.072,
+   0.928
+  ],
+  "actions": [
+   "check",
+   "bet to 963.60"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S3_cc_3s",
+  "scenario": "S3",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 880,
+  "lossFwdPct": null,
+  "floorFwdPct": null,
+  "lossRevPct": null,
+  "floorRevPct": null,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   1,
+   0
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S3_cc_3s",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 880,
+  "lossFwdPct": null,
+  "floorFwdPct": null,
+  "lossRevPct": null,
+  "floorRevPct": null,
+  "aggBase": [
+   0.93,
+   0.07
+  ],
+  "aggM": [
+   0.894,
+   0.106
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S3_cc_3s",
+  "scenario": "S3",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 880,
+  "lossFwdPct": 0.0501,
+  "floorFwdPct": 0.0335,
+  "lossRevPct": 0.031,
+  "floorRevPct": 0.039,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   1,
+   0
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S3_cc_3s",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 880,
+  "lossFwdPct": 0.0833,
+  "floorFwdPct": 0.0131,
+  "lossRevPct": 0.0337,
+  "floorRevPct": 0.0008,
+  "aggBase": [
+   0.93,
+   0.07
+  ],
+  "aggM": [
+   0.175,
+   0.825
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S3_cc_3s",
+  "scenario": "S3",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 1460.8,
+  "lossFwdPct": 0.0079,
+  "floorFwdPct": 0.0451,
+  "lossRevPct": 0.0542,
+  "floorRevPct": 0.0096,
+  "aggBase": [
+   1,
+   0,
+   0
+  ],
+  "aggM": [
+   0.999,
+   0,
+   0.001
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S3_cc_3s",
+  "scenario": "S3",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 880,
+  "lossFwdPct": 0.0391,
+  "floorFwdPct": 0.0221,
+  "lossRevPct": 0.0262,
+  "floorRevPct": 0.039,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   1,
+   0
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S3_cc_3s",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 880,
+  "lossFwdPct": 0.0904,
+  "floorFwdPct": 0.0079,
+  "lossRevPct": 0.0347,
+  "floorRevPct": 0.0008,
+  "aggBase": [
+   0.93,
+   0.07
+  ],
+  "aggM": [
+   0.149,
+   0.851
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S3_cc_3s",
+  "scenario": "S3",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 1460.8,
+  "lossFwdPct": 0.0094,
+  "floorFwdPct": 0.044,
+  "lossRevPct": 0.0451,
+  "floorRevPct": 0.0096,
+  "aggBase": [
+   1,
+   0,
+   0
+  ],
+  "aggM": [
+   0.999,
+   0,
+   0
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S3_cc_3s",
+  "scenario": "S3",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 880,
+  "lossFwdPct": 0.039,
+  "floorFwdPct": 0.039,
+  "lossRevPct": 0.039,
+  "floorRevPct": 0.039,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   0.999,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S3_cc_3s",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 880,
+  "lossFwdPct": 0.0008,
+  "floorFwdPct": 0.0008,
+  "lossRevPct": 0.0008,
+  "floorRevPct": 0.0008,
+  "aggBase": [
+   0.93,
+   0.07
+  ],
+  "aggM": [
+   0.93,
+   0.07
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S3_cc_3s",
+  "scenario": "S3",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 1460.8,
+  "lossFwdPct": 0.0096,
+  "floorFwdPct": 0.0096,
+  "lossRevPct": 0.0096,
+  "floorRevPct": 0.0096,
+  "aggBase": [
+   1,
+   0,
+   0
+  ],
+  "aggM": [
+   1,
+   0,
+   0
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S3_cc_3s",
+  "scenario": "S3",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 880,
+  "lossFwdPct": 0.0466,
+  "floorFwdPct": 0.0194,
+  "lossRevPct": 0.0164,
+  "floorRevPct": 0.039,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   1,
+   0
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S3_cc_3s",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 880,
+  "lossFwdPct": 0.0016,
+  "floorFwdPct": 0.0055,
+  "lossRevPct": 0.0083,
+  "floorRevPct": 0.0008,
+  "aggBase": [
+   0.93,
+   0.07
+  ],
+  "aggM": [
+   0.819,
+   0.181
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "AcKd7h_S3_cc_3s",
+  "scenario": "S3",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 1460.8,
+  "lossFwdPct": 0.016,
+  "floorFwdPct": 0.0146,
+  "lossRevPct": 0.0044,
+  "floorRevPct": 0.0096,
+  "aggBase": [
+   1,
+   0,
+   0
+  ],
+  "aggM": [
+   1,
+   0,
+   0
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cbc_2d",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0099,
+  "floorFwdPct": 0.0191,
+  "lossRevPct": 0.1991,
+  "floorRevPct": 0.0272,
+  "aggBase": [
+   0.996,
+   0.004
+  ],
+  "aggM": [
+   0.972,
+   0.028
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cbc_2d",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 664,
+  "lossFwdPct": 0.7407,
+  "floorFwdPct": 0.0466,
+  "lossRevPct": 0.2279,
+  "floorRevPct": 0.0421,
+  "aggBase": [
+   0.401,
+   0.599
+  ],
+  "aggM": [
+   0.625,
+   0.375
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cbc_2d",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 1102.24,
+  "lossFwdPct": 0.1851,
+  "floorFwdPct": 0.1066,
+  "lossRevPct": 0.4177,
+  "floorRevPct": 0.0229,
+  "aggBase": [
+   0.406,
+   0.532,
+   0.063
+  ],
+  "aggM": [
+   0.415,
+   0.325,
+   0.26
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cbc_2d",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0156,
+  "floorFwdPct": 0.0205,
+  "lossRevPct": 0.0496,
+  "floorRevPct": 0.0272,
+  "aggBase": [
+   0.996,
+   0.004
+  ],
+  "aggM": [
+   0.993,
+   0.007
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cbc_2d",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 664,
+  "lossFwdPct": 0.2738,
+  "floorFwdPct": 0.0377,
+  "lossRevPct": 0.1134,
+  "floorRevPct": 0.0421,
+  "aggBase": [
+   0.401,
+   0.599
+  ],
+  "aggM": [
+   0.54,
+   0.46
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cbc_2d",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 1102.24,
+  "lossFwdPct": 0.1326,
+  "floorFwdPct": 0.0566,
+  "lossRevPct": 0.1237,
+  "floorRevPct": 0.0229,
+  "aggBase": [
+   0.406,
+   0.532,
+   0.063
+  ],
+  "aggM": [
+   0.409,
+   0.45,
+   0.141
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cbc_2d",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0201,
+  "floorFwdPct": 0.0261,
+  "lossRevPct": 0.0388,
+  "floorRevPct": 0.0272,
+  "aggBase": [
+   0.996,
+   0.004
+  ],
+  "aggM": [
+   0.994,
+   0.006
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cbc_2d",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 664,
+  "lossFwdPct": 0.1346,
+  "floorFwdPct": 0.0326,
+  "lossRevPct": 0.0717,
+  "floorRevPct": 0.0421,
+  "aggBase": [
+   0.401,
+   0.599
+  ],
+  "aggM": [
+   0.489,
+   0.511
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cbc_2d",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 1102.24,
+  "lossFwdPct": 0.0432,
+  "floorFwdPct": 0.0388,
+  "lossRevPct": 0.066,
+  "floorRevPct": 0.0229,
+  "aggBase": [
+   0.406,
+   0.532,
+   0.063
+  ],
+  "aggM": [
+   0.41,
+   0.482,
+   0.108
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cbc_2d",
+  "scenario": "S2",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0272,
+  "floorFwdPct": 0.0272,
+  "lossRevPct": 0.0272,
+  "floorRevPct": 0.0272,
+  "aggBase": [
+   0.996,
+   0.004
+  ],
+  "aggM": [
+   0.996,
+   0.004
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cbc_2d",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0421,
+  "floorFwdPct": 0.0421,
+  "lossRevPct": 0.0421,
+  "floorRevPct": 0.0421,
+  "aggBase": [
+   0.401,
+   0.599
+  ],
+  "aggM": [
+   0.401,
+   0.599
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cbc_2d",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 1102.24,
+  "lossFwdPct": 0.0229,
+  "floorFwdPct": 0.0229,
+  "lossRevPct": 0.0229,
+  "floorRevPct": 0.0229,
+  "aggBase": [
+   0.406,
+   0.532,
+   0.063
+  ],
+  "aggM": [
+   0.406,
+   0.532,
+   0.063
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cbc_2d",
+  "scenario": "S2",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0397,
+  "floorFwdPct": 0.0124,
+  "lossRevPct": 0.0085,
+  "floorRevPct": 0.0272,
+  "aggBase": [
+   0.996,
+   0.004
+  ],
+  "aggM": [
+   0.999,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cbc_2d",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0696,
+  "floorFwdPct": 0.0275,
+  "lossRevPct": 0.0547,
+  "floorRevPct": 0.0421,
+  "aggBase": [
+   0.401,
+   0.599
+  ],
+  "aggM": [
+   0.329,
+   0.671
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cbc_2d",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 1102.24,
+  "lossFwdPct": null,
+  "floorFwdPct": null,
+  "lossRevPct": null,
+  "floorRevPct": null,
+  "aggBase": [
+   0.406,
+   0.532,
+   0.063
+  ],
+  "aggM": [
+   0.404,
+   0.547,
+   0.049
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 1208.48"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cc_2d",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0799,
+  "floorFwdPct": 0.0365,
+  "lossRevPct": 0.0233,
+  "floorRevPct": 0.0259,
+  "aggBase": [
+   0.692,
+   0.308
+  ],
+  "aggM": [
+   0.759,
+   0.241
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cc_2d",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 400,
+  "lossFwdPct": 0.1251,
+  "floorFwdPct": 0.0222,
+  "lossRevPct": 0.0741,
+  "floorRevPct": 0.0365,
+  "aggBase": [
+   0.695,
+   0.305
+  ],
+  "aggM": [
+   0.684,
+   0.316
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cc_2d",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 664,
+  "lossFwdPct": null,
+  "floorFwdPct": null,
+  "lossRevPct": null,
+  "floorRevPct": null,
+  "aggBase": [
+   0.416,
+   0.515,
+   0.069
+  ],
+  "aggM": [
+   0.423,
+   0.497,
+   0.08
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cc_2d",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0455,
+  "floorFwdPct": 0.0242,
+  "lossRevPct": 0.0217,
+  "floorRevPct": 0.0259,
+  "aggBase": [
+   0.692,
+   0.308
+  ],
+  "aggM": [
+   0.717,
+   0.283
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cc_2d",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0807,
+  "floorFwdPct": 0.0463,
+  "lossRevPct": 0.0609,
+  "floorRevPct": 0.0365,
+  "aggBase": [
+   0.695,
+   0.305
+  ],
+  "aggM": [
+   0.688,
+   0.312
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cc_2d",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0739,
+  "floorFwdPct": 0.0472,
+  "lossRevPct": 0.0748,
+  "floorRevPct": 0.0279,
+  "aggBase": [
+   0.416,
+   0.515,
+   0.069
+  ],
+  "aggM": [
+   0.425,
+   0.498,
+   0.077
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 728.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cc_2d",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0287,
+  "floorFwdPct": 0.0246,
+  "lossRevPct": 0.0237,
+  "floorRevPct": 0.0259,
+  "aggBase": [
+   0.692,
+   0.308
+  ],
+  "aggM": [
+   0.696,
+   0.304
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cc_2d",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0379,
+  "floorFwdPct": 0.0385,
+  "lossRevPct": 0.0502,
+  "floorRevPct": 0.0365,
+  "aggBase": [
+   0.695,
+   0.305
+  ],
+  "aggM": [
+   0.688,
+   0.312
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cc_2d",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0354,
+  "floorFwdPct": 0.0297,
+  "lossRevPct": 0.0402,
+  "floorRevPct": 0.0279,
+  "aggBase": [
+   0.416,
+   0.515,
+   0.069
+  ],
+  "aggM": [
+   0.42,
+   0.508,
+   0.072
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 728.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cc_2d",
+  "scenario": "S2",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0259,
+  "floorFwdPct": 0.0259,
+  "lossRevPct": 0.0259,
+  "floorRevPct": 0.0259,
+  "aggBase": [
+   0.692,
+   0.308
+  ],
+  "aggM": [
+   0.692,
+   0.308
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cc_2d",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0365,
+  "floorFwdPct": 0.0365,
+  "lossRevPct": 0.0365,
+  "floorRevPct": 0.0365,
+  "aggBase": [
+   0.695,
+   0.305
+  ],
+  "aggM": [
+   0.695,
+   0.305
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cc_2d",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0279,
+  "floorFwdPct": 0.0279,
+  "lossRevPct": 0.0279,
+  "floorRevPct": 0.0279,
+  "aggBase": [
+   0.416,
+   0.515,
+   0.069
+  ],
+  "aggM": [
+   0.416,
+   0.515,
+   0.069
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 728.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cc_2d",
+  "scenario": "S2",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0266,
+  "floorFwdPct": 0.0245,
+  "lossRevPct": 0.0284,
+  "floorRevPct": 0.0259,
+  "aggBase": [
+   0.692,
+   0.308
+  ],
+  "aggM": [
+   0.698,
+   0.302
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cc_2d",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0389,
+  "floorFwdPct": 0.0329,
+  "lossRevPct": 0.04,
+  "floorRevPct": 0.0365,
+  "aggBase": [
+   0.695,
+   0.305
+  ],
+  "aggM": [
+   0.699,
+   0.301
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S2_cc_2d",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0479,
+  "floorFwdPct": 0.029,
+  "lossRevPct": 0.0283,
+  "floorRevPct": 0.0279,
+  "aggBase": [
+   0.416,
+   0.515,
+   0.069
+  ],
+  "aggM": [
+   0.416,
+   0.523,
+   0.061
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 728.00"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S3_cbc_2d",
+  "scenario": "S3",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.0006,
+  "floorFwdPct": 0.2162,
+  "lossRevPct": 5.9538,
+  "floorRevPct": 0.0142,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   0.436,
+   0.564
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S3_cbc_2d",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.1724,
+  "floorFwdPct": 0.1031,
+  "lossRevPct": 0.1519,
+  "floorRevPct": 0.0612,
+  "aggBase": [
+   0.097,
+   0.903
+  ],
+  "aggM": [
+   0.255,
+   0.745
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S3_cbc_2d",
+  "scenario": "S3",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.0044,
+  "floorFwdPct": 0.0334,
+  "lossRevPct": 0.1095,
+  "floorRevPct": 0.0142,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   0.99,
+   0.01
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S3_cbc_2d",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.0409,
+  "floorFwdPct": 0.0244,
+  "lossRevPct": 0.0602,
+  "floorRevPct": 0.0612,
+  "aggBase": [
+   0.097,
+   0.903
+  ],
+  "aggM": [
+   0.149,
+   0.851
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S3_cbc_2d",
+  "scenario": "S3",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.0085,
+  "floorFwdPct": 0.1575,
+  "lossRevPct": 0.2643,
+  "floorRevPct": 0.0142,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   0.975,
+   0.025
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S3_cbc_2d",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.0796,
+  "floorFwdPct": 0.1326,
+  "lossRevPct": 0.1084,
+  "floorRevPct": 0.0612,
+  "aggBase": [
+   0.097,
+   0.903
+  ],
+  "aggM": [
+   0.159,
+   0.841
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S3_cbc_2d",
+  "scenario": "S3",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.0142,
+  "floorFwdPct": 0.0142,
+  "lossRevPct": 0.0142,
+  "floorRevPct": 0.0142,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   0.999,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S3_cbc_2d",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 1460,
+  "lossFwdPct": 0.0612,
+  "floorFwdPct": 0.0612,
+  "lossRevPct": 0.0612,
+  "floorRevPct": 0.0612,
+  "aggBase": [
+   0.097,
+   0.903
+  ],
+  "aggM": [
+   0.097,
+   0.903
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S3_cbc_2d",
+  "scenario": "S3",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 1460,
+  "lossFwdPct": null,
+  "floorFwdPct": null,
+  "lossRevPct": null,
+  "floorRevPct": null,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   0.999,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 963.60"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S3_cbc_2d",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 1460,
+  "lossFwdPct": null,
+  "floorFwdPct": null,
+  "lossRevPct": null,
+  "floorRevPct": null,
+  "aggBase": [
+   0.097,
+   0.903
+  ],
+  "aggM": [
+   0.021,
+   0.979
+  ],
+  "actions": [
+   "check",
+   "bet to 963.60"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S3_cc_2d",
+  "scenario": "S3",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 880,
+  "lossFwdPct": null,
+  "floorFwdPct": null,
+  "lossRevPct": null,
+  "floorRevPct": null,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   1,
+   0
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S3_cc_2d",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 880,
+  "lossFwdPct": null,
+  "floorFwdPct": null,
+  "lossRevPct": null,
+  "floorRevPct": null,
+  "aggBase": [
+   0.059,
+   0.941
+  ],
+  "aggM": [
+   0.391,
+   0.609
+  ],
+  "actions": [
+   "check",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S3_cc_2d",
+  "scenario": "S3",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 880,
+  "lossFwdPct": 0.0106,
+  "floorFwdPct": 0.0351,
+  "lossRevPct": 0.0306,
+  "floorRevPct": 0.0106,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   0.998,
+   0.002
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S3_cc_2d",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 880,
+  "lossFwdPct": 0.069,
+  "floorFwdPct": 0.106,
+  "lossRevPct": 0.168,
+  "floorRevPct": 0.0145,
+  "aggBase": [
+   0.059,
+   0.941
+  ],
+  "aggM": [
+   0.218,
+   0.782
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S3_cc_2d",
+  "scenario": "S3",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 1460.8,
+  "lossFwdPct": 0.9335,
+  "floorFwdPct": 0.0295,
+  "lossRevPct": 0.3975,
+  "floorRevPct": 0.1787,
+  "aggBase": [
+   0.469,
+   0.265,
+   0.266
+  ],
+  "aggM": [
+   0.539,
+   0.004,
+   0.457
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S3_cc_2d",
+  "scenario": "S3",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 880,
+  "lossFwdPct": 0.0117,
+  "floorFwdPct": 0.0466,
+  "lossRevPct": 0.0409,
+  "floorRevPct": 0.0106,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   0.997,
+   0.003
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S3_cc_2d",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 880,
+  "lossFwdPct": 0.0455,
+  "floorFwdPct": 0.0664,
+  "lossRevPct": 0.0631,
+  "floorRevPct": 0.0145,
+  "aggBase": [
+   0.059,
+   0.941
+  ],
+  "aggM": [
+   0.139,
+   0.861
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S3_cc_2d",
+  "scenario": "S3",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 1460.8,
+  "lossFwdPct": 0.5375,
+  "floorFwdPct": 0.0154,
+  "lossRevPct": 0.3882,
+  "floorRevPct": 0.1787,
+  "aggBase": [
+   0.469,
+   0.265,
+   0.266
+  ],
+  "aggM": [
+   0.542,
+   0.002,
+   0.456
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S3_cc_2d",
+  "scenario": "S3",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 880,
+  "lossFwdPct": 0.0106,
+  "floorFwdPct": 0.0106,
+  "lossRevPct": 0.0106,
+  "floorRevPct": 0.0106,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   0.999,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S3_cc_2d",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 880,
+  "lossFwdPct": 0.0145,
+  "floorFwdPct": 0.0145,
+  "lossRevPct": 0.0145,
+  "floorRevPct": 0.0145,
+  "aggBase": [
+   0.059,
+   0.941
+  ],
+  "aggM": [
+   0.059,
+   0.941
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S3_cc_2d",
+  "scenario": "S3",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 1460.8,
+  "lossFwdPct": 0.1787,
+  "floorFwdPct": 0.1787,
+  "lossRevPct": 0.1787,
+  "floorRevPct": 0.1787,
+  "aggBase": [
+   0.469,
+   0.265,
+   0.266
+  ],
+  "aggM": [
+   0.469,
+   0.265,
+   0.266
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S3_cc_2d",
+  "scenario": "S3",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 880,
+  "lossFwdPct": 0.0076,
+  "floorFwdPct": 0.0107,
+  "lossRevPct": 0.0149,
+  "floorRevPct": 0.0106,
+  "aggBase": [
+   0.999,
+   0.001
+  ],
+  "aggM": [
+   0.999,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S3_cc_2d",
+  "scenario": "S3",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 880,
+  "lossFwdPct": 0.0363,
+  "floorFwdPct": 0.0199,
+  "lossRevPct": 0.0092,
+  "floorRevPct": 0.0145,
+  "aggBase": [
+   0.059,
+   0.941
+  ],
+  "aggM": [
+   0.029,
+   0.971
+  ],
+  "actions": [
+   "check",
+   "bet to 580.80"
+  ]
+ },
+ {
+  "spot": "KcQc4c_S3_cc_2d",
+  "scenario": "S3",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 1460.8,
+  "lossFwdPct": 0.3016,
+  "floorFwdPct": 0.1263,
+  "lossRevPct": 0.1521,
+  "floorRevPct": 0.1787,
+  "aggBase": [
+   0.469,
+   0.265,
+   0.266
+  ],
+  "aggM": [
+   0.454,
+   0.322,
+   0.224
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cbc_9s",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0037,
+  "floorFwdPct": 0.0098,
+  "lossRevPct": 0.1519,
+  "floorRevPct": 0.0278,
+  "aggBase": [
+   0.997,
+   0.003
+  ],
+  "aggM": [
+   0.985,
+   0.015
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cbc_9s",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 664,
+  "lossFwdPct": 0.8337,
+  "floorFwdPct": 0.0369,
+  "lossRevPct": 0.5241,
+  "floorRevPct": 0.0513,
+  "aggBase": [
+   0.167,
+   0.833
+  ],
+  "aggM": [
+   0.591,
+   0.409
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cbc_9s",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 1102.24,
+  "lossFwdPct": 0.0872,
+  "floorFwdPct": 0.1843,
+  "lossRevPct": 0.3214,
+  "floorRevPct": 0.0386,
+  "aggBase": [
+   0.419,
+   0.519,
+   0.062
+  ],
+  "aggM": [
+   0.463,
+   0.206,
+   0.331
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cbc_9s",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0116,
+  "floorFwdPct": 0.0154,
+  "lossRevPct": 0.0497,
+  "floorRevPct": 0.0278,
+  "aggBase": [
+   0.997,
+   0.003
+  ],
+  "aggM": [
+   0.995,
+   0.005
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cbc_9s",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 664,
+  "lossFwdPct": 0.3241,
+  "floorFwdPct": 0.0471,
+  "lossRevPct": 0.2186,
+  "floorRevPct": 0.0513,
+  "aggBase": [
+   0.167,
+   0.833
+  ],
+  "aggM": [
+   0.421,
+   0.579
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cbc_9s",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 1102.24,
+  "lossFwdPct": 0.0473,
+  "floorFwdPct": 0.0604,
+  "lossRevPct": 0.0759,
+  "floorRevPct": 0.0386,
+  "aggBase": [
+   0.419,
+   0.519,
+   0.062
+  ],
+  "aggM": [
+   0.42,
+   0.47,
+   0.11
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cbc_9s",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0194,
+  "floorFwdPct": 0.0132,
+  "lossRevPct": 0.0193,
+  "floorRevPct": 0.0278,
+  "aggBase": [
+   0.997,
+   0.003
+  ],
+  "aggM": [
+   0.998,
+   0.002
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cbc_9s",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0869,
+  "floorFwdPct": 0.0304,
+  "lossRevPct": 0.0782,
+  "floorRevPct": 0.0513,
+  "aggBase": [
+   0.167,
+   0.833
+  ],
+  "aggM": [
+   0.293,
+   0.707
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cbc_9s",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 1102.24,
+  "lossFwdPct": 0.0287,
+  "floorFwdPct": 0.0267,
+  "lossRevPct": 0.0484,
+  "floorRevPct": 0.0386,
+  "aggBase": [
+   0.419,
+   0.519,
+   0.062
+  ],
+  "aggM": [
+   0.421,
+   0.493,
+   0.086
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cbc_9s",
+  "scenario": "S2",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0278,
+  "floorFwdPct": 0.0278,
+  "lossRevPct": 0.0278,
+  "floorRevPct": 0.0278,
+  "aggBase": [
+   0.997,
+   0.003
+  ],
+  "aggM": [
+   0.997,
+   0.003
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cbc_9s",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0513,
+  "floorFwdPct": 0.0513,
+  "lossRevPct": 0.0513,
+  "floorRevPct": 0.0513,
+  "aggBase": [
+   0.167,
+   0.833
+  ],
+  "aggM": [
+   0.167,
+   0.833
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cbc_9s",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 1102.24,
+  "lossFwdPct": 0.0386,
+  "floorFwdPct": 0.0386,
+  "lossRevPct": 0.0386,
+  "floorRevPct": 0.0386,
+  "aggBase": [
+   0.419,
+   0.519,
+   0.062
+  ],
+  "aggM": [
+   0.419,
+   0.519,
+   0.062
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cbc_9s",
+  "scenario": "S2",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0358,
+  "floorFwdPct": 0.0086,
+  "lossRevPct": 0.0067,
+  "floorRevPct": 0.0278,
+  "aggBase": [
+   0.997,
+   0.003
+  ],
+  "aggM": [
+   0.999,
+   0.001
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cbc_9s",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0645,
+  "floorFwdPct": 0.0386,
+  "lossRevPct": 0.0567,
+  "floorRevPct": 0.0513,
+  "aggBase": [
+   0.167,
+   0.833
+  ],
+  "aggM": [
+   0.144,
+   0.856
+  ],
+  "actions": [
+   "check",
+   "bet to 438.24"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cbc_9s",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 1102.24,
+  "lossFwdPct": null,
+  "floorFwdPct": null,
+  "lossRevPct": null,
+  "floorRevPct": null,
+  "aggBase": [
+   0.419,
+   0.519,
+   0.062
+  ],
+  "aggM": [
+   0.433,
+   0.503,
+   0.064
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 1208.48"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cc_9s",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.55,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0461,
+  "floorFwdPct": 0.0463,
+  "lossRevPct": 0.0978,
+  "floorRevPct": 0.0573,
+  "aggBase": [
+   0.745,
+   0.255
+  ],
+  "aggM": [
+   0.649,
+   0.351
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cc_9s",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.55,
+  "potAtNode": 400,
+  "lossFwdPct": 0.1271,
+  "floorFwdPct": 0.04,
+  "lossRevPct": 0.0662,
+  "floorRevPct": 0.0267,
+  "aggBase": [
+   0.561,
+   0.439
+  ],
+  "aggM": [
+   0.561,
+   0.439
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cc_9s",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.55,
+  "potAtNode": 664,
+  "lossFwdPct": null,
+  "floorFwdPct": null,
+  "lossRevPct": null,
+  "floorRevPct": null,
+  "aggBase": [
+   0.405,
+   0.475,
+   0.12
+  ],
+  "aggM": [
+   0.409,
+   0.442,
+   0.149
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "all-in"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cc_9s",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.7,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0312,
+  "floorFwdPct": 0.0354,
+  "lossRevPct": 0.0911,
+  "floorRevPct": 0.0573,
+  "aggBase": [
+   0.745,
+   0.255
+  ],
+  "aggM": [
+   0.625,
+   0.375
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cc_9s",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.7,
+  "potAtNode": 400,
+  "lossFwdPct": 0.057,
+  "floorFwdPct": 0.0347,
+  "lossRevPct": 0.0482,
+  "floorRevPct": 0.0267,
+  "aggBase": [
+   0.561,
+   0.439
+  ],
+  "aggM": [
+   0.611,
+   0.389
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cc_9s",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.7,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0494,
+  "floorFwdPct": 0.0407,
+  "lossRevPct": 0.0829,
+  "floorRevPct": 0.046,
+  "aggBase": [
+   0.405,
+   0.475,
+   0.12
+  ],
+  "aggM": [
+   0.41,
+   0.437,
+   0.153
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 728.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cc_9s",
+  "scenario": "S2",
+  "node": "root",
+  "m": 0.83,
+  "potAtNode": 400,
+  "lossFwdPct": 0.033,
+  "floorFwdPct": 0.0366,
+  "lossRevPct": 0.0798,
+  "floorRevPct": 0.0573,
+  "aggBase": [
+   0.745,
+   0.255
+  ],
+  "aggM": [
+   0.662,
+   0.338
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cc_9s",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 0.83,
+  "potAtNode": 400,
+  "lossFwdPct": 0.043,
+  "floorFwdPct": 0.0334,
+  "lossRevPct": 0.0382,
+  "floorRevPct": 0.0267,
+  "aggBase": [
+   0.561,
+   0.439
+  ],
+  "aggM": [
+   0.597,
+   0.403
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cc_9s",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 0.83,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0558,
+  "floorFwdPct": 0.0534,
+  "lossRevPct": 0.0554,
+  "floorRevPct": 0.046,
+  "aggBase": [
+   0.405,
+   0.475,
+   0.12
+  ],
+  "aggM": [
+   0.407,
+   0.452,
+   0.141
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 728.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cc_9s",
+  "scenario": "S2",
+  "node": "root",
+  "m": 1,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0573,
+  "floorFwdPct": 0.0573,
+  "lossRevPct": 0.0573,
+  "floorRevPct": 0.0573,
+  "aggBase": [
+   0.745,
+   0.255
+  ],
+  "aggM": [
+   0.745,
+   0.255
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cc_9s",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 1,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0267,
+  "floorFwdPct": 0.0267,
+  "lossRevPct": 0.0267,
+  "floorRevPct": 0.0267,
+  "aggBase": [
+   0.561,
+   0.439
+  ],
+  "aggM": [
+   0.561,
+   0.439
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cc_9s",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 1,
+  "potAtNode": 664,
+  "lossFwdPct": 0.046,
+  "floorFwdPct": 0.046,
+  "lossRevPct": 0.046,
+  "floorRevPct": 0.046,
+  "aggBase": [
+   0.405,
+   0.475,
+   0.12
+  ],
+  "aggM": [
+   0.405,
+   0.475,
+   0.12
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 728.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cc_9s",
+  "scenario": "S2",
+  "node": "root",
+  "m": 1.25,
+  "potAtNode": 400,
+  "lossFwdPct": 0.1508,
+  "floorFwdPct": 0.0267,
+  "lossRevPct": 0.0282,
+  "floorRevPct": 0.0573,
+  "aggBase": [
+   0.745,
+   0.255
+  ],
+  "aggM": [
+   0.941,
+   0.059
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cc_9s",
+  "scenario": "S2",
+  "node": "ipCheck",
+  "m": 1.25,
+  "potAtNode": 400,
+  "lossFwdPct": 0.0406,
+  "floorFwdPct": 0.028,
+  "lossRevPct": 0.0525,
+  "floorRevPct": 0.0267,
+  "aggBase": [
+   0.561,
+   0.439
+  ],
+  "aggM": [
+   0.538,
+   0.462
+  ],
+  "actions": [
+   "check",
+   "bet to 264.00"
+  ]
+ },
+ {
+  "spot": "QcQd4h_S2_cc_9s",
+  "scenario": "S2",
+  "node": "oopFacing",
+  "m": 1.25,
+  "potAtNode": 664,
+  "lossFwdPct": 0.0459,
+  "floorFwdPct": 0.028,
+  "lossRevPct": 0.0648,
+  "floorRevPct": 0.046,
+  "aggBase": [
+   0.405,
+   0.475,
+   0.12
+  ],
+  "aggM": [
+   0.399,
+   0.519,
+   0.082
+  ],
+  "actions": [
+   "fold",
+   "call",
+   "raise to 728.00"
+  ]
+ }
+]

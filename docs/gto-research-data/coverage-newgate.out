@@ -1,0 +1,10 @@
+=== cash (stacks carry over) 200 hands | SPR band ±0.1 stack band ±0.15 ===
+  hands 200  decisions 2038  postflop 357  served 17  (all 0.8% / postflop 4.8%)
+  misses: preflop=1681  preflop-line-unsupported=107  spr-out-of-tolerance=92  river-not-in-library=67  not-two-players=51  pot-off-solved-line=21
+  failures: hand-out-of-range=2
+  final stacks(bb) 49 / 331 / 142 / 458 / 134 / 280
+=== drill (reset each hand) 200 hands | SPR band ±0.1 stack band ±0.15 ===
+  hands 200  decisions 3158  postflop 370  served 64  (all 2.0% / postflop 17.3%)
+  misses: preflop=2788  preflop-line-unsupported=200  river-not-in-library=59  not-two-players=24  pot-off-solved-line=10
+  failures: hand-out-of-range=13
+  final stacks(bb) 100 / 100 / 100 / 100 / 100 / 100

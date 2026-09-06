@@ -1,0 +1,12 @@
+preflop-line-unsupported decisions: 321 (300 drill hands, 6 library bots)
+ 114  35.5%  opener OOP (early open / late call, or SB vs BB)
+  87  27.1%  3-bettor IP (opener OOP)
+  71  22.1%  OOP 3-bets, IP cold-calls the 3-bet
+  22   6.9%  IP 3-bets, OOP cold-calls the 3-bet
+   6   1.9%  3-bettor OOP, sizes out of band
+   5   1.6%  single raise IP 3.0bb (out of band)
+   4   1.2%  4-bet line variants
+   4   1.2%  single raise OOP 4.2bb (out of band)
+   4   1.2%  single raise OOP 42.0bb (out of band)
+   3   0.9%  single raise IP 37.0bb (out of band)
+   1   0.3%  single raise IP 2.5bb (out of band)

@@ -12,6 +12,17 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 
+# Local, gitignored secrets. `wrangler dev` already loads this file; the node
+# api does not, so without this the solve library is unreachable locally
+# whenever the external disk is unplugged (GTO_LIBRARY_URL/GTO_LIBRARY_SECRET
+# live here). Sourced, so the file must stay shell-safe: KEY="value" per line.
+if [ -f "$ROOT/.dev.vars" ]; then
+  set -a
+  # shellcheck source=/dev/null
+  . "$ROOT/.dev.vars"
+  set +a
+fi
+
 # The api and the web dev server both read PORT, so it is set per-command below
 # rather than exported. API_PORT is effectively fixed: src/app/websocket.ts
 # hardcodes 8086 for the dev websocket connection.
