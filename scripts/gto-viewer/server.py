@@ -1,0 +1,849 @@
+#!/usr/bin/env python3
+"""GTO 速查 —— 离线策略库的网页查询工具。
+
+给一个牌面、一条翻前线、一条动作线，返回那个决策点上的完整策略：13×13 手牌网格、
+逐组合频率、双方到达范围、底池与 SPR。数据是本地的 `.gtof` 库，不联网。
+
+为什么不复用 `src/server/gto-library/serve.py`：那份是查表 API（HMAC 鉴权 + 限流，
+给 Worker 调的），速查要的是网页、网格、走线这些它没有的东西。读取层是共用的
+（见 `lib_backend.py`：本机走本仓库的 sidecar + gto-trainer 的 bot.py，VPS 走
+holdem-notebook 的 gtolib，后者能透明解压 `.gtof.gz`）。这个文件在 `scripts/` 下，
+`npm run build:server` 不会打包它。
+
+用法：
+    npm run gto:viewer                              # 本机，只绑 127.0.0.1
+    npm run gto:viewer -- --lan                     # 同一个 Wi-Fi 下手机也能开
+    python3 server.py --lib /opt/gto-library/v1all \
+        --gtolib /opt/gto-library-v2/app --port 5313    # VPS（见 deploy/ 说明）
+"""
+
+import argparse
+import json
+import os
+import re
+import sys
+import threading
+import traceback
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent.parent
+sys.path.insert(0, str(HERE))
+
+import handeval                      # noqa: E402
+from lib_backend import make_backend  # noqa: E402  （路径插入之后才能导入）
+
+RANKS = "23456789TJQKA"
+SUITS = "cdhs"
+_AMOUNT = re.compile(r"\((\d+)\)")
+
+# 剧本 → 页面上的三个可选维度（桌型 / 底池类型 / 范围来源）+ 角色。
+# 库里的 meta 只有 scenario_desc，翻前线要能"选"出来就得有这一层。
+# variant = 同一个翻前动作下、这条线跟别的线差在哪（页面上挂在 SPR 按钮下面当副标题）。
+SCENARIO_INFO = {
+    "S1H":  dict(table="hu",   pot="srp",  ranges="solved", variant="单挑",
+                 oop="BB（跟注方）", ip="SB（开池方）"),
+    "S2H":  dict(table="hu",   pot="3bet", ranges="solved", variant="单挑",
+                 oop="BB（3-bet 方）", ip="SB（跟 3-bet）"),
+    "S3H":  dict(table="hu",   pot="4bet", ranges="solved", variant="单挑",
+                 oop="BB（跟 4-bet）", ip="SB（4-bet 方）"),
+    "S1":   dict(table="hu",   pot="srp",  ranges="chart", variant="单挑 · 旧图表范围",
+                 oop="BB（跟注方）", ip="SB（开池方）"),
+    "S2":   dict(table="hu",   pot="3bet", ranges="chart", variant="单挑 · 旧图表范围",
+                 oop="BB（3-bet 方）", ip="SB（跟 3-bet）"),
+    "S3":   dict(table="hu",   pot="4bet", ranges="chart", variant="单挑 · 旧图表范围",
+                 oop="BB（跟 4-bet）", ip="SB（4-bet 方）"),
+    "S1P":  dict(table="6max", pot="srp",  ranges="chart6", variant="六人 · 盲对盲，开池方无位置",
+                 oop="SB（开池方）", ip="BB（跟注方）"),
+    "S2P":  dict(table="6max", pot="3bet", ranges="chart6", variant="六人 · 3-bet 方有位置",
+                 oop="CO（跟 3-bet）", ip="BTN（3-bet 方）"),
+    "S2CC": dict(table="6max", pot="3bet", ranges="chart6", variant="六人 · 冷跟 3-bet",
+                 oop="SB（3-bet 方）", ip="BB（冷跟 3-bet）"),
+}
+
+RANGE_SOURCE = {
+    "solved": "自算单挑范围（不动点法）",
+    "chart":  "旧图表范围（六人桌口径借用，标 approx）",
+    "chart6": "六人桌图表范围（vendored GreenCharts）",
+}
+
+# 库目录里没有这套树时，SPR 那一行还是要把它列出来（灰的）——
+# 数字取自解树时的配置，不能靠读文件拿到。
+SCENARIO_FALLBACK = {
+    "S1H": dict(spr=19.5, desc="单加注池（单挑，不动点范围）"),
+    "S2H": dict(spr=4.5, desc="3-bet 池（单挑，不动点范围）"),
+    "S3H": dict(spr=1.77, desc="4-bet 池（单挑，不动点范围）"),
+    "S1":  dict(spr=19.5, desc="单加注池（旧图表范围）"),
+    "S2":  dict(spr=4.5, desc="3-bet 池（旧图表范围）"),
+    "S3":  dict(spr=1.77, desc="4-bet 池（旧图表范围）"),
+    "S1P": dict(spr=16.17, desc="单加注池，开池方无位置（六人桌）"),
+    "S2P": dict(spr=5.26, desc="3-bet 池，3-bet 方有位置（六人桌）"),
+    "S2CC": dict(spr=4.0, desc="3-bet 池，OOP 3-bet、IP 冷跟（六人桌）"),
+}
+
+# 没解的线：页面上要显示成"选不了"并说清原因，而不是假装不存在。
+# pot 对应翻前动作那一行，spr 有值的挂在 SPR 那一行。
+UNSOLVED = [
+    dict(id="S4", pot="limp", spr=None, desc="跛入池（SB 跛入，BB 过牌）", variant="单挑",
+         why="参考图表没有 limp 范围，种子范围没跑收敛，这套树没解。"),
+    dict(id="S3P", pot="4bet", spr=1.71, desc="4-bet 池，4-bet 方无位置", variant="六人",
+         why="范围没定义（占不支持翻前线的 1%），没解。"),
+    dict(id="S1P-ip", pot="srp", spr=19.4, desc="单加注池，开池方有位置（BTN 开池，BB 跟）",
+         variant="六人", why="没有专门解；角色同构，游戏里按 S1/S1H 借用并标 approx，这里不给借用值。"),
+]
+
+
+def card_str(idx):
+    """牌索引 → 'Ts'。编码与 postflop-solver 一致：rank*4 + suit。"""
+    return RANKS[idx // 4] + SUITS[idx % 4]
+
+
+def parse_cards(text):
+    """'Ah 7h2c' → ['Ah','7h','2c']；写法随意，大小写不限。"""
+    raw = re.findall(r"([2-9TJQKAtjqka])\s*([cdhsCDHS])", text or "")
+    return [r.upper() + s.lower() for r, s in raw]
+
+
+def inverse_perm(perm):
+    inv = [0] * 4
+    for original, mapped in enumerate(perm):
+        inv[mapped] = original
+    return inv
+
+
+def amount_of(label):
+    m = _AMOUNT.search(label)
+    return int(m.group(1)) if m else None
+
+
+def action_kind(label):
+    for prefix, kind in (("Check", "check"), ("Fold", "fold"), ("Call", "call"),
+                         ("AllIn", "allin"), ("All-in", "allin"), ("Raise", "raise")):
+        if label.startswith(prefix):
+            return kind
+    return "bet"
+
+
+class Viewer:
+    """一个策略库 + 一把锁。树缓存不是线程安全的，查询串行化。"""
+
+    def __init__(self, lib_dir, cache_size, gtolib_app=None, pipeline_scripts=None):
+        self.lib_dir = Path(lib_dir)
+        self.B = make_backend(lib_dir, cache_size, gtolib_app, pipeline_scripts,
+                              tuple(SCENARIO_INFO))
+        self.lock = threading.Lock()
+        self._meta = {}
+
+    # ---- 剧本清单 ----
+
+    def scenarios(self):
+        """扫库目录得到实际存在的剧本，元数据从**小的 .json** 读，不加载整棵树。"""
+        found = {}
+        for p in self.lib_dir.glob("*.gtof*"):     # VPS 上是 .gtof.gz
+            stem = p.name.split(".gtof")[0]
+            if "_" not in stem:
+                continue
+            face, scen = stem.rsplit("_", 1)
+            found.setdefault(scen, [0, face])
+            found[scen][0] += 1
+            if face < found[scen][1]:
+                found[scen][1] = face
+        out = []
+        for scen, (count, sample) in sorted(found.items()):
+            meta = self._scenario_meta(scen, sample)
+            if meta is None:
+                continue
+            pot, eff = meta["starting_pot_bb"], meta["effective_stack_bb"]
+            info = SCENARIO_INFO.get(scen, {})
+            out.append({
+                "id": scen,
+                "faces": count,
+                "desc": meta.get("scenario_desc", scen),
+                "preflop_line": meta.get("preflop_line", ""),
+                "pot_bb": pot,
+                "eff_bb": eff,
+                "spr": round(eff / pot, 2) if pot else None,
+                "chips_per_bb": meta.get("chips_per_bb", 20),
+                "bet_sizes": meta.get("bet_sizes", {}),
+                "oop_role": info.get("oop", "OOP"),
+                "ip_role": info.get("ip", "IP"),
+                "table": info.get("table"),
+                "pot_type": info.get("pot"),
+                "ranges": info.get("ranges"),
+                "variant": info.get("variant", ""),
+                "range_source": RANGE_SOURCE.get(info.get("ranges"), ""),
+            })
+        order = {"S1H": 0, "S2H": 1, "S3H": 2, "S1P": 3, "S2P": 4, "S2CC": 5,
+                 "S1": 6, "S2": 7, "S3": 8}
+        out.sort(key=lambda s: (order.get(s["id"], 99), s["id"]))
+        return out
+
+    def not_here(self):
+        """解过、但这个库目录里没有的剧本 —— 线上只传了六条，别让它们凭空消失。"""
+        here = {s["id"] for s in self.scenarios()}
+        rows = []
+        for scen, info in SCENARIO_INFO.items():
+            if scen in here:
+                continue
+            meta = SCENARIO_FALLBACK.get(scen, {})
+            rows.append(dict(id=scen, pot=info["pot"], spr=meta.get("spr"),
+                             variant=info["variant"], desc=meta.get("desc", scen),
+                             why="这套树解过（在本机的 U 盘上），只是没上传到这台机器。"))
+        return rows
+
+    def _scenario_meta(self, scen, sample_face):
+        if scen in self._meta:
+            return self._meta[scen]
+        # 元数据取自 .json（约 90KB，读一次缓存住），不加载几十 MB 的整棵树。
+        path = self.lib_dir / f"{sample_face}_{scen}.json"
+        if not path.exists():
+            return None
+        meta = json.loads(path.read_text())["meta"]
+        self._meta[scen] = meta
+        return meta
+
+    # ---- 走线 ----
+
+    def load(self, flop, scenario):
+        canon, perm = self.B.canon_with_perm(flop)
+        tree = self.B.load_tree(canon, scenario)
+        if tree is None:
+            raise ValueError(f"库里没有 {flop}（规范形 {canon}）的 {scenario} 解")
+        # bot.Library 在面缺失时会回退到聚类代表面。速查要么给这个面的解，要么报错：
+        # 拿代表面的策略当成这个面的，是这套东西最容易踩、又完全不报错的一类错。
+        if tree.meta.get("flop") != canon:
+            raise ValueError(f"库里只有代表面 {tree.meta.get('flop')}，没有 {flop}"
+                             f"（规范形 {canon}）—— 换个库目录或换个面")
+        return tree, canon, perm
+
+    def canon_history(self, steps, perm):
+        """页面传来的动作线（真实花色）→ 规范空间。"""
+        out = []
+        for step in steps or []:
+            if isinstance(step, dict):
+                out.append(self.B.apply_perm_card(step["card"], perm) if "card" in step
+                           else step["action"])
+            else:
+                out.append(step)
+        return out
+
+    def walk_money(self, tree, history):
+        """沿动作线算底池与投入。
+
+        尺寸语义是「本街打到 N 筹码」（Bet(33) 在 100 筹码底池上就是 33% 池），
+        所以 Call 是把自己本街的投入补齐到对手那一档，发牌把本街投入卷进底池。
+        """
+        meta = tree.meta
+        cpb = meta["chips_per_bb"]
+        base = round(meta["starting_pot_bb"] * cpb)
+        eff = round(meta["effective_stack_bb"] * cpb)
+        street, invested = [0, 0], [0, 0]
+        trans = []          # 每个动作实际落到了树里的哪一档（用户可以输菜单外的尺寸）
+        node = 0
+        for step in history:
+            kind = tree.kind(node)
+            if kind == self.B.KIND_CHANCE:
+                base += street[0] + street[1]
+                invested = [invested[0] + street[0], invested[1] + street[1]]
+                street = [0, 0]
+                card = RANKS.index(step[0].upper()) * 4 + SUITS.index(step[1].lower())
+                nxt = [c for lab, c in tree.children(node) if lab == card]
+                if not nxt:
+                    raise ValueError(f"这个节点发不出 {step}")
+                node = nxt[0]
+                continue
+            if kind != self.B.KIND_PLAYER:
+                raise ValueError("已经是终局，动作线还没走完")
+            actions = tree.actions(node)
+            idx, exact = self.B.translate(step, actions)
+            if idx is None:
+                raise ValueError(f"这个节点没有动作 {step}")
+            label, player = actions[idx], tree.player(node)
+            pot_before = base + street[0] + street[1]
+            trans.append({
+                "input": step, "mapped": label, "exact": bool(exact),
+                "mapped_kind": action_kind(label),
+                "mapped_bb": round(amount_of(label) / cpb, 2) if amount_of(label) else None,
+                # 菜单外的尺寸按伪调和映射（对数尺度最近档），要让用户看见差多少
+                "mapped_pct": round((amount_of(label) - street[player]) / pot_before * 100)
+                              if amount_of(label) and pot_before else None,
+                "input_pct": round((amount_of(step) - street[player]) / pot_before * 100)
+                             if amount_of(step) and pot_before else None,
+            })
+            kind_a = action_kind(label)
+            if kind_a == "call":
+                street[player] = max(street)
+            elif kind_a in ("bet", "raise", "allin"):
+                street[player] = amount_of(label) or street[player]
+            node = tree.children(node)[idx][1]
+        return {
+            "node": node,
+            "chips_per_bb": cpb,
+            "base": base,
+            "street": street,
+            "invested": invested,
+            "eff_chips": eff,
+            "pot_chips": base + street[0] + street[1],
+            "trans": trans,
+        }
+
+    def node_view(self, flop, scenario, steps):
+        tree, canon, perm = self.load(flop, scenario)
+        history = self.canon_history(steps, perm)
+        money = self.walk_money(tree, history)
+        reach, node = self.B.reach(tree, history)
+        assert node == money["node"], "两次走线结果不一致"
+
+        cpb = money["chips_per_bb"]
+        pot = money["pot_chips"]
+        to_bb = lambda chips: round(chips / cpb, 2)
+        meta = tree.meta
+        info = SCENARIO_INFO.get(scenario, {})
+        oop_role, ip_role = info.get("oop", "OOP"), info.get("ip", "IP")
+
+        counts = []
+        for side in (0, 1):
+            live = [w for w in reach[side] if w > 0]
+            counts.append({
+                "combos": len(live),
+                "weight": round(sum(live), 3),
+                "start_combos": len(tree.combos[side]),
+            })
+
+        out = {
+            "ok": True,
+            "scenario": scenario,
+            "scenario_desc": meta.get("scenario_desc", scenario),
+            "preflop_line": meta.get("preflop_line", ""),
+            "menu": meta.get("bet_sizes", {}),
+            "eff_bb": meta.get("effective_stack_bb"),
+            "translated": money["trans"],
+            "flop": "".join(parse_cards(flop)),
+            "canon_flop": canon,
+            "node": node,
+            "pot_bb": to_bb(pot),
+            "pot_chips": pot,
+            "reach": {"oop": counts[0], "ip": counts[1]},
+            "roles": {"oop": oop_role, "ip": ip_role},
+            "history": steps or [],
+        }
+
+        kind = tree.kind(node)
+        if kind == self.B.KIND_CHANCE:
+            inv = inverse_perm(perm)
+            cards = [{"real": self.B.apply_perm_card(self.B.card_text(lab), inv),
+                      "canon": self.B.card_text(lab)}
+                     for lab, _ in tree.children(node)]
+            cards.sort(key=lambda c: (-RANKS.index(c["real"][0]), c["real"][1]))
+            out.update({"kind": "chance", "cards": cards})
+            return out
+
+        if kind == self.B.KIND_TERMINAL:
+            last = (steps or [{}])[-1]
+            last_action = last.get("action", "") if isinstance(last, dict) else last
+            out.update({
+                "kind": "terminal",
+                "reason": "fold" if str(last_action).startswith("Fold") else "showdown",
+            })
+            return out
+
+        player = tree.player(node)
+        actions = tree.actions(node)
+        stack_left = money["eff_chips"] - money["invested"][player] - money["street"][player]
+        to_call = max(money["street"]) - money["street"][player]
+
+        cells, agg, total_w = {}, [0.0] * len(actions), 0.0
+        for combo in tree.combos[player]:
+            slot = self.B.combo_slot(combo)
+            w = reach[player][slot]
+            if w <= 0:
+                continue
+            freqs = tree.freqs(node, combo)
+            if not freqs:
+                continue
+            cell = cells.setdefault(self.B.hand_class(combo),
+                                    {"combos": 0, "weight": 0.0, "freqs": [0.0] * len(actions)})
+            cell["combos"] += 1
+            cell["weight"] += w
+            total_w += w
+            for i, f in enumerate(freqs):
+                cell["freqs"][i] += w * f
+                agg[i] += w * f
+
+        # 对手那一侧：这个节点上他没有策略（不是他行动），但**到达范围**是有的 ——
+        # 「他现在还能拿着什么」跟「我该怎么打」一样是预计算好的信息。
+        opp, opp_cells, opp_w = 1 - player, {}, 0.0
+        for combo in tree.combos[opp]:
+            w = reach[opp][self.B.combo_slot(combo)]
+            if w <= 0:
+                continue
+            cell = opp_cells.setdefault(self.B.hand_class(combo), {"combos": 0, "weight": 0.0})
+            cell["combos"] += 1
+            cell["weight"] += w
+            opp_w += w
+
+        out.update({
+            "kind": "player",
+            "player": "OOP" if player == 0 else "IP",
+            "player_role": oop_role if player == 0 else ip_role,
+            "to_call_bb": to_bb(to_call),
+            "stack_bb": to_bb(stack_left),
+            "spr": round(stack_left / pot, 2) if pot else None,
+            "actions": [{
+                "label": a,
+                "kind": action_kind(a),
+                "chips": amount_of(a),
+                "bb": to_bb(amount_of(a)) if amount_of(a) else None,
+                # 「打到 N」相对于**下注前**底池的占比，这是牌手熟悉的口径。
+                "pct_pot": round((amount_of(a) - money["street"][player]) / pot * 100)
+                           if amount_of(a) else None,
+                # 加注还要给「几倍对手下注」—— 菜单本来就是按 2.5x 定的。
+                "x_bet": round(amount_of(a) / max(money["street"]), 2)
+                         if amount_of(a) and max(money["street"]) > 0 else None,
+            } for a in actions],
+            "agg": [round(x / total_w, 6) if total_w else 0.0 for x in agg],
+            "cells": [{
+                "hand": hand,
+                "combos": c["combos"],
+                "weight": round(c["weight"], 6),
+                "share": round(c["weight"] / total_w, 6) if total_w else 0.0,
+                "freqs": [round(f / c["weight"], 6) for f in c["freqs"]],
+            } for hand, c in sorted(cells.items())],
+            "opp": "IP" if opp == 1 else "OOP",
+            "opp_role": ip_role if opp == 1 else oop_role,
+            "opp_cells": [{
+                "hand": hand,
+                "combos": c["combos"],
+                "weight": round(c["weight"], 6),
+                "share": round(c["weight"] / opp_w, 6) if opp_w else 0.0,
+            } for hand, c in sorted(opp_cells.items())],
+        })
+        return out
+
+    def hand_view(self, flop, scenario, steps, hand):
+        """指定一手具体的牌：它属于哪一侧、在当前节点怎么打、翻牌根节点的逐动作 EV。"""
+        tree, canon, perm = self.load(flop, scenario)
+        canon_hand = self.B.apply_perm_hand(hand, perm)
+        history = self.canon_history(steps, perm)
+        reach, node = self.B.reach(tree, history)
+        board = set(parse_cards(flop)) | {s["card"] for s in (steps or [])
+                                          if isinstance(s, dict) and "card" in s}
+        if hand[:2] in board or hand[2:] in board:
+            raise ValueError(f"{hand} 用到了公共牌")
+
+        # 一手牌可能**两边都有**（比如 22 常常在双方范围里），不能只报第一个命中的。
+        info = SCENARIO_INFO.get(scenario, {})
+        slot = self.B.combo_slot(canon_hand)
+        acting_side = (tree.player(node)
+                       if tree.kind(node) == self.B.KIND_PLAYER else None)
+        sides = []
+        for s in (0, 1):
+            if canon_hand not in tree.combo_idx[s]:
+                continue
+            row = {
+                "side": "OOP" if s == 0 else "IP",
+                "role": info.get("oop" if s == 0 else "ip", ""),
+                "weight": round(reach[s][slot], 6),
+                "acting": s == acting_side,
+            }
+            if row["acting"]:
+                row["actions"] = tree.actions(node)
+                row["freqs"] = [round(f, 6) for f in tree.freqs(node, canon_hand)]
+            # 逐手 EV 只有翻牌根节点有（求解器写在 .json 里；树里只存策略）。
+            if not history:
+                row["ev"] = self._root_ev(canon, scenario, canon_hand, s)
+            sides.append(row)
+
+        if not sides:
+            return {"ok": True, "hand": hand, "in_range": False,
+                    "hand_class": self.B.hand_class(canon_hand),
+                    "note": "这手牌不在本剧本任何一方的翻前范围里"}
+        sides.sort(key=lambda r: not r["acting"])   # 行动方排前面
+        return {"ok": True, "hand": hand, "in_range": True,
+                "hand_class": self.B.hand_class(canon_hand), "sides": sides}
+
+    def _root_ev(self, canon, scenario, canon_hand, side):
+        path = self.lib_dir / f"{canon}_{scenario}.json"
+        if not path.exists():
+            return None
+        root = json.loads(path.read_text())["root"]
+        key = "combos" if side == 0 else "ip_combos"
+        if key not in root:
+            return None
+        combos = root[key]
+        idx = combos.index(canon_hand) if canon_hand in combos else None
+        if idx is None:
+            flipped = canon_hand[2:] + canon_hand[:2]
+            idx = combos.index(flipped) if flipped in combos else None
+        if idx is None:
+            return None
+        if side == 0:
+            return {"per_action": [round(e[idx], 4) for e in root["ev_bb"]],
+                    "actions": root["actions"], "unit": "bb"}
+        return {"total": round(root["ip_ev_bb"][idx], 4), "unit": "bb"}
+
+    def _group_ev(self, canon, scenario, perm, side, real_combos, actions):
+        """一组组合在翻牌根节点的逐动作 EV：每个组合一行 + 均值。
+
+        均值有用但会骗人：均衡里被混合的动作 EV 本来就该**相等**，所以三档之间只会
+        差一点求解残差。页面要把这个差有多小（`spread`）一起给出来，不然读的人会
+        以为「频率高 = EV 高」。真正决定选哪一档的东西在对手的应对里，不在这一列。
+        """
+        rows, mean = [], None
+        for combo in real_combos:
+            ev = self._root_ev(canon, scenario, self.B.apply_perm_hand(combo, perm), side)
+            if ev:
+                rows.append({"combo": combo,
+                             **({"per_action": ev["per_action"]} if side == 0
+                                else {"total": ev["total"]})})
+        if not rows:
+            return None
+        if side == 0:
+            n = len(rows)
+            mean = [round(sum(r["per_action"][i] for r in rows) / n, 4)
+                    for i in range(len(actions))]
+            return {"unit": "bb", "actions": actions, "per_combo": rows, "mean": mean,
+                    "spread": round(max(mean) - min(mean), 4)}
+        return {"unit": "bb", "per_combo": rows,
+                "mean_total": round(sum(r["total"] for r in rows) / len(rows), 4)}
+
+    def combo_view(self, flop, scenario, steps, hand_class):
+        """一个手牌类别在当前节点的逐组合明细（真实花色）。"""
+        tree, canon, perm = self.load(flop, scenario)
+        history = self.canon_history(steps, perm)
+        reach, node = self.B.reach(tree, history)
+        if tree.kind(node) != self.B.KIND_PLAYER:
+            raise ValueError("这个节点不是决策点")
+        player = tree.player(node)
+        actions = tree.actions(node)
+        inv = inverse_perm(perm)
+        rows = []
+        for combo in tree.combos[player]:
+            if self.B.hand_class(combo) != hand_class:
+                continue
+            w = reach[player][self.B.combo_slot(combo)]
+            freqs = tree.freqs(node, combo)
+            if not freqs:
+                continue
+            rows.append({
+                "combo": self.B.apply_perm_hand(combo, inv),
+                "canon": combo,
+                "weight": round(w, 6),
+                "live": w > 0,
+                "freqs": [round(f, 6) for f in freqs],
+            })
+        rows.sort(key=lambda r: (-r["weight"], r["combo"]))
+        return {"ok": True, "hand": hand_class, "actions": actions,
+                "player": "OOP" if player == 0 else "IP", "combos": rows}
+
+    def explain(self, flop, scenario, steps, hand, side=None):
+        """「为什么这么打」—— 一张只放**算得出来**的数的卡片。
+
+        四样东西，来源各不相同，页面上要分开标：
+
+        1. 牌型 / 听牌 —— 五张牌评出来的，确定。
+        2. 在自己范围里的强度分位、此刻领先对手范围的多少 —— 用同一套评牌把双方
+           范围排序，按到达权重加总，确定（对手那边扣掉跟我们撞牌的组合）。
+        3. **对手面对每档尺寸怎么应对** —— 直接读子节点上对手的策略，确定。
+           这是最接近「为什么选这一档」的一项：大尺寸换来多少弃牌，表里就写着。
+        4. 逐动作 EV —— 求解器算的，但只有翻牌根节点有（库里只存策略）。
+
+        故意不算的：胜率/权益。那要枚举转牌河牌，要么慢要么带蒙特卡洛噪声，
+        而这张卡片的价值就在于每个数都是精确的。牌力比较是「此刻摊牌谁大」，
+        不是「最终谁赢」，页面上照这个说法写。
+        """
+        tree, canon, perm = self.load(flop, scenario)
+        history = self.canon_history(steps, perm)
+        reach, node = self.B.reach(tree, history)
+        if tree.kind(node) != self.B.KIND_PLAYER:
+            raise ValueError("这个节点不是决策点")
+        actor = tree.player(node)
+        me = actor if not side else (0 if side.upper() == "OOP" else 1)
+        opp, inv = 1 - me, inverse_perm(perm)
+        actions = tree.actions(node)
+        info = SCENARIO_INFO.get(scenario, {})
+
+        # 花色置换不改变牌力大小，所以整段都在规范空间里算，只在输出时换回真实花色。
+        board = parse_cards(tree.meta["flop"]) + [
+            self.B.apply_perm_card(s["card"], perm)
+            for s in (steps or []) if isinstance(s, dict) and "card" in s]
+
+        def live(seat):
+            out = []
+            for combo in tree.combos[seat]:
+                w = reach[seat][self.B.combo_slot(combo)]
+                if w > 0:
+                    out.append((combo, w, handeval.strength((combo[:2], combo[2:]), board)))
+            return out
+
+        mine, theirs = live(me), live(opp)
+        want = "".join(parse_cards(hand)) if len(parse_cards(hand)) == 2 else hand.strip()
+        if len(want) == 4:
+            slot = self.B.combo_slot(self.B.apply_perm_hand(want, perm))
+            targets = [t for t in mine if self.B.combo_slot(t[0]) == slot]
+        else:
+            targets = [t for t in mine if self.B.hand_class(t[0]) == want]
+        if not targets:
+            return {"ok": True, "hand": want, "found": False,
+                    "note": "这手牌在这个节点上没有到达权重（不在范围里，或者被公共牌吃掉了）"}
+
+        mine_w = sum(w for _, w, _ in mine)
+        theirs_w = sum(w for _, w, _ in theirs)
+
+        def versus(combo, my_s):
+            """此刻摊牌：领先 / 打平 / 落后对手范围的多少（扣掉跟我们撞牌的组合）。"""
+            dead = {combo[:2], combo[2:]}
+            ahead = tie = behind = live_w = 0.0
+            for c, w, s in theirs:
+                if c[:2] in dead or c[2:] in dead:
+                    continue
+                live_w += w
+                if s > my_s:
+                    behind += w
+                elif s == my_s:
+                    tie += w
+                else:
+                    ahead += w
+            n = live_w or 1.0
+            return {"ahead": ahead / n, "tie": tie / n, "behind": behind / n}
+
+        # 同一个手牌类型里，花色不同打法常常不同（后门同花那两个组合下注更多），
+        # 所以按「牌型 + 听牌」分组，别把差异平均掉。
+        groups = {}
+        for combo, w, s in targets:
+            made = handeval.describe((combo[:2], combo[2:]), board)
+            key = (made["category"], made["detail"], tuple(made["draws"]))
+            g = groups.setdefault(key, {"made": made, "combos": [], "weight": 0.0,
+                                        "freqs": [0.0] * len(actions), "rank": 0.0,
+                                        "vs": {"ahead": 0.0, "tie": 0.0, "behind": 0.0}})
+            g["combos"].append(self.B.apply_perm_hand(combo, inv))
+            g["weight"] += w
+            if me == actor:
+                for i, f in enumerate(tree.freqs(node, combo) or []):
+                    g["freqs"][i] += w * f
+            g["rank"] += w * sum(ww for _, ww, ss in mine if ss < s)
+            v = versus(combo, s)
+            for k in g["vs"]:
+                g["vs"][k] += w * v[k]
+
+        # 对手对每档尺寸的应对：他在子节点上的策略，按他自己的到达权重加总。
+        # 他的到达权重不会因为我们这一手动作而变（只有他自己的动作和发牌才会改），
+        # 所以不用重走一遍线；撞牌是按我们这手牌扣的，扣完再归一。
+        responses = []
+        for i, label in enumerate(actions if me == actor else []):
+            child = tree.children(node)[i][1]
+            kind = tree.kind(child)
+            if kind == self.B.KIND_TERMINAL:
+                responses.append({"label": label, "note": "这一步就结束了"})
+                continue
+            if kind == self.B.KIND_CHANCE:
+                responses.append({"label": label, "note": "轮不到他动作，直接发牌"})
+                continue
+            if tree.player(child) != opp:
+                responses.append({"label": label, "note": "子节点还是自己行动"})
+                continue
+            opp_acts = tree.actions(child)
+            # kinds 要把**频率为 0 的**也带上：「大注他一次都不加」正是要看的东西，
+            # 从表里消失就等于没说。
+            kinds = list(dict.fromkeys(action_kind(a) for a in opp_acts))
+            kind_of = [action_kind(a) for a in opp_acts]
+
+            # 先把整条范围加总一次，再**按每个目标组合**减掉跟它撞牌的部分。
+            # 撞牌必须一个组合一个组合地扣：查「99」时把四张 9 一起扣掉是错的 ——
+            # 我们手上只有两张，剩下两张他照样能拿。
+            rows, tot_all, sum_all = [], 0.0, dict.fromkeys(kinds, 0.0)
+            for combo, w, _ in theirs:
+                freqs = tree.freqs(child, combo)
+                if not freqs:
+                    continue
+                rows.append((combo, w, freqs))
+                tot_all += w
+                for j, f in enumerate(freqs):
+                    sum_all[kind_of[j]] += w * f
+
+            acc, acc_w = dict.fromkeys(kinds, 0.0), 0.0
+            for combo, wt, _ in targets:
+                dead = {combo[:2], combo[2:]}
+                tot, sub = tot_all, dict(sum_all)
+                for c, w, freqs in rows:
+                    if c[:2] in dead or c[2:] in dead:
+                        tot -= w
+                        for j, f in enumerate(freqs):
+                            sub[kind_of[j]] -= w * f
+                if tot <= 0:
+                    continue
+                acc_w += wt
+                for k in kinds:
+                    acc[k] += wt * sub[k] / tot
+            responses.append({
+                "label": label, "actions": opp_acts, "kinds": kinds,
+                "dist": {k: round(v / acc_w, 6) for k, v in acc.items()} if acc_w else {},
+            })
+
+        out = []
+        for g in sorted(groups.values(), key=lambda g: -g["weight"]):
+            w = g["weight"]
+            row = {
+                "combos": sorted(g["combos"]), "weight": round(w, 4),
+                "share": round(w / mine_w, 6) if mine_w else 0.0,
+                "made": g["made"],
+                # 「比自己范围里 X 的权重强」—— 分位，不是胜率
+                "rank": round(g["rank"] / w / mine_w, 4) if mine_w else None,
+                "vs_opp": {k: round(v / w, 4) for k, v in g["vs"].items()},
+                "freqs": [round(f / w, 6) for f in g["freqs"]] if me == actor else None,
+            }
+            if not history:     # 逐手 EV 只有翻牌根节点有
+                row["ev"] = self._group_ev(canon, scenario, perm, me, g["combos"], actions)
+            out.append(row)
+
+        return {
+            "ok": True, "found": True, "hand": want,
+            "side": "OOP" if me == 0 else "IP",
+            "role": info.get("oop" if me == 0 else "ip", ""),
+            "acting": me == actor,
+            "opp_role": info.get("ip" if me == 0 else "oop", ""),
+            "board": [self.B.apply_perm_card(c, inv) for c in board],
+            "actions": [{"label": a, "kind": action_kind(a)} for a in actions],
+            "range": {"mine_combos": len(mine), "mine_weight": round(mine_w, 3),
+                      "opp_combos": len(theirs), "opp_weight": round(theirs_w, 3)},
+            "groups": out,
+            "responses": responses,
+        }
+
+
+class Handler(BaseHTTPRequestHandler):
+    viewer = None
+    server_version = "gto-viewer/1"
+
+    def log_message(self, fmt, *args):  # 默认实现会把每个请求打到 stderr
+        pass
+
+    def _send(self, code, body, ctype="application/json; charset=utf-8"):
+        data = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        path = self.path.split("?")[0]
+        if path in ("/", "/index.html"):
+            page = HERE / "index.html"
+            if not page.exists():
+                return self._send(500, {"ok": False, "error": "index.html 不见了"})
+            return self._send(200, page.read_bytes(), "text/html; charset=utf-8")
+        if path == "/api/scenarios":
+            with self.viewer.lock:
+                return self._send(200, {"ok": True, "lib": str(self.viewer.lib_dir),
+                                        "scenarios": self.viewer.scenarios(),
+                                        "unsolved": UNSOLVED + self.viewer.not_here(),
+                                        "range_source": RANGE_SOURCE})
+        return self._send(404, {"ok": False, "error": "没有这个路径"})
+
+    def do_POST(self):
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            req = json.loads(self.rfile.read(length) or b"{}")
+        except Exception as e:
+            return self._send(400, {"ok": False, "error": f"报文不合法: {e}"})
+
+        path = self.path.split("?")[0]
+        try:
+            flop = "".join(parse_cards(req.get("flop", "")))
+            if path == "/api/node":
+                if len(flop) != 6:
+                    raise ValueError("翻牌要三张，例如 Ah7h2c")
+                with self.viewer.lock:
+                    return self._send(200, self.viewer.node_view(
+                        flop, req["scenario"], req.get("history")))
+            if path == "/api/combos":
+                with self.viewer.lock:
+                    return self._send(200, self.viewer.combo_view(
+                        flop, req["scenario"], req.get("history"), req["hand"]))
+            if path == "/api/hand":
+                hand = "".join(parse_cards(req.get("hand", "")))
+                if len(hand) != 4:
+                    raise ValueError("手牌要两张，例如 AhKd")
+                with self.viewer.lock:
+                    return self._send(200, self.viewer.hand_view(
+                        flop, req["scenario"], req.get("history"), hand))
+            if path == "/api/explain":
+                with self.viewer.lock:
+                    return self._send(200, self.viewer.explain(
+                        flop, req["scenario"], req.get("history"), req["hand"],
+                        req.get("side")))
+            return self._send(404, {"ok": False, "error": "没有这个路径"})
+        except Exception as e:
+            traceback.print_exc()
+            return self._send(400, {"ok": False, "error": f"{type(e).__name__}: {e}"})
+
+
+def lan_ip():
+    """本机在局域网里的地址。
+
+    先问 Wi-Fi / 以太网口本身：只让内核挑路由的话，开着代理时会拿到隧道网卡的
+    198.18.x.x（实测），手机照着连不上。
+    """
+    import socket
+    import subprocess
+    for iface in ("en0", "en1"):
+        try:
+            ip = subprocess.run(["ipconfig", "getifaddr", iface],
+                                capture_output=True, text=True, timeout=2).stdout.strip()
+            if ip:
+                return ip
+        except (OSError, subprocess.SubprocessError):
+            break
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("192.168.255.255", 1))
+        ip = s.getsockname()[0]
+        return ip if not ip.startswith(("198.18.", "198.19.")) else "你的局域网 IP"
+    except OSError:
+        return "你的局域网 IP"
+    finally:
+        s.close()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--lib", default=os.environ.get("GTO_LIBRARY_DIR",
+                                                    "/Volumes/mxSSD/gto-library/v1"))
+    ap.add_argument("--pipeline-scripts",
+                    default=os.environ.get("GTO_PIPELINE_SCRIPTS",
+                                           str(Path.home() / "workspace/gto-trainer/pipeline/scripts")),
+                    help="本机读取器：gto-trainer 的 pipeline/scripts（bot.py 在这）")
+    ap.add_argument("--gtolib", default=os.environ.get("GTO_LIBRARY_APP"),
+                    help="VPS 读取器：holdem-notebook 的 services/library 目录"
+                         "（线上是 /opt/gto-library-v2/app），能透明解压 .gtof.gz")
+    ap.add_argument("--cache-size", type=int, default=int(os.environ.get("GTO_TREE_CACHE", "6")))
+    ap.add_argument("--host", default="127.0.0.1",
+                    help="默认只绑本机。手机要连就用 --lan（等价于 0.0.0.0）")
+    ap.add_argument("--lan", action="store_true",
+                    help="绑 0.0.0.0，同一个 Wi-Fi 下手机可以打开；服务无鉴权，只在可信网络里用")
+    ap.add_argument("--port", type=int, default=int(os.environ.get("GTO_VIEWER_PORT", "5312")))
+    args = ap.parse_args()
+
+    if not Path(args.lib).is_dir():
+        print(f"✗ 找不到策略库：{args.lib}", file=sys.stderr)
+        if "Volumes" in args.lib:
+            print("  外置盘没挂载？插上 mxSSD 再跑，或用 --lib 指到别处。", file=sys.stderr)
+        sys.exit(2)
+
+    host = "0.0.0.0" if args.lan else args.host
+    Handler.viewer = Viewer(args.lib, args.cache_size, args.gtolib, args.pipeline_scripts)
+    scen = Handler.viewer.scenarios()
+    print(f"策略库 {args.lib}（读取器 {Handler.viewer.B.name}）")
+    print("剧本：" + "、".join(f"{s['id']}({s['faces']})" for s in scen))
+    print(f"本机   http://127.0.0.1:{args.port}")
+    if host != "127.0.0.1":
+        print(f"手机   http://{lan_ip()}:{args.port}   （同一个 Wi-Fi）")
+        print("⚠️  这个服务没有鉴权，任何能连到这个地址的人都能查库。别在公共网络上开。")
+    ThreadingHTTPServer((host, args.port), Handler).serve_forever()
+
+
+if __name__ == "__main__":
+    main()

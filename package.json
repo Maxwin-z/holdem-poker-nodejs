@@ -45,6 +45,7 @@
     "test:gto-library": "./node_modules/mocha/bin/mocha --exit --timeout 20000 -r ts-node/register ./src/server/tests/gto-library.test.ts ./src/server/tests/gto-library-replay.test.ts ./src/server/tests/gto-library-http.test.ts ./src/server/tests/gto-river-resolve.test.ts ./src/server/tests/bot-engine.test.ts ./src/server/tests/heads-up-order.test.ts",
     "sim:gto-library": "npx ts-node ./src/server/tests/gto-library-sim.ts",
     "sim:gto-coverage": "npx ts-node ./src/server/tests/gto-library-coverage.ts",
+    "gto:viewer": "python3 scripts/gto-viewer/server.py",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "test:gameengine": "./node_modules/mocha/bin/mocha -r ts-node/register ./src/server/tests/game-engine.test.ts",

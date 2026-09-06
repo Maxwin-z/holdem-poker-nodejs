@@ -31,3 +31,7 @@ dist/
 /data/*.sqlite
 /data/*.sqlite-shm
 /data/*.sqlite-wal
+
+# Python 缓存（sidecar/速查都是直接跑源码，.pyc 不该进库）
+__pycache__/
+*.pyc

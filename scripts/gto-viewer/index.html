@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GTO 速查</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --line:#2a2f3a;
+    --fg:#e6e8ec; --dim:#8b93a3; --accent:#5b9dff; --warn:#e3b341;
+    --check:#3fb950; --call:#2ea043; --fold:#5b9dff;
+    --bet1:#e3b341; --bet2:#f0883e; --bet3:#f85149; --allin:#a5262c;
+    --range:#6e7bd8;
+    --card-r:#f85149; --card-b:#5b9dff; --card-g:#3fb950; --card-w:#e6e8ec;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+       font:13px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif}
+  header{display:flex;align-items:baseline;gap:12px;padding:10px 16px;
+         border-bottom:1px solid var(--line);background:var(--panel)}
+  header h1{font-size:15px;margin:0;font-weight:600;letter-spacing:.5px}
+  header .lib{color:var(--dim);font-size:11px;font-family:ui-monospace,Menlo,monospace}
+  header .hint{margin-left:auto;color:var(--dim);font-size:11px}
+  .top{padding:12px 16px 0}
+  /* 桌面两栏：左边走线+网格，右边节点信息+明细。
+     手机一栏，顺序换成 走线 → 频率 → 网格 → 明细（先看结论，再看细节）。 */
+  .wrap{display:grid;gap:12px;padding:12px 16px 24px;align-items:start;justify-content:start;
+        grid-template-columns:minmax(480px,700px) minmax(300px,460px);
+        grid-template-areas:"line info" "grid info" "grid detail";}
+  .p-line{grid-area:line} .p-info{grid-area:info}
+  .p-grid{grid-area:grid} .p-detail{grid-area:detail}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+  .row{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+  .row > div{min-width:0}
+  h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);
+     margin:0 0 8px;font-weight:600}
+  h2 .plain{text-transform:none;letter-spacing:0}
+
+  /* 翻前线选择器 */
+  .dim{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .dim > label{color:var(--dim);font-size:11px;width:32px;flex:none}
+  .opts{display:flex;flex-wrap:wrap;gap:5px}
+  .opts button{background:var(--panel2);border:1px solid var(--line);color:var(--fg);
+    border-radius:999px;padding:5px 11px;cursor:pointer;line-height:1.2;white-space:nowrap;
+    font-size:12px}
+  .opts button b{font-weight:600}
+  .opts button span{color:var(--dim);font-size:11px;margin-left:6px}
+  .opts button.on span{color:#aebfe0}
+  .opts button:hover{border-color:var(--accent)}
+  .opts button.on{border-color:var(--accent);background:#1b2740;
+    box-shadow:0 0 0 1px var(--accent) inset}
+  .opts button.off{opacity:.42;cursor:not-allowed;border-style:dashed}
+  .opts button.off:hover{border-color:var(--line)}
+  .resolved{margin-top:6px;font-size:12px;color:var(--dim)}
+  .resolved b{color:var(--fg)}
+  .resolved.bad{color:var(--warn)}
+
+  /* 牌面 */
+  .boardrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .slots{display:flex;gap:6px}
+  .slot{width:38px;height:52px;border-radius:6px;border:1px dashed var(--line);
+        background:var(--panel2);display:flex;align-items:center;justify-content:center;
+        font-size:16px;font-weight:600;cursor:pointer;user-select:none}
+  .slot.filled{border-style:solid;border-color:var(--line);background:#0b0d11}
+  .slot.turn{border-color:#3a4152}
+  input[type=text]{background:#0b0d11;border:1px solid var(--line);color:var(--fg);
+    border-radius:6px;padding:7px 9px;font:13px ui-monospace,Menlo,monospace;width:140px}
+  input.small{width:86px;padding:5px 8px}
+  button.mini{background:var(--panel2);border:1px solid var(--line);color:var(--dim);
+    border-radius:6px;padding:5px 9px;cursor:pointer;font-size:12px}
+  button.mini:hover{color:var(--fg);border-color:var(--accent)}
+  .hero{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;font-size:12px;
+        color:var(--dim)}
+  .deck{margin-top:10px;display:grid;grid-template-columns:repeat(13,1fr);gap:3px;max-width:640px}
+  .deck[hidden]{display:none}   /* display:grid 会盖掉浏览器给 [hidden] 的 display:none */
+  .deck button{background:#0b0d11;border:1px solid var(--line);border-radius:4px;
+    padding:3px 0;cursor:pointer;font:11px/1.3 ui-monospace,Menlo,monospace;color:var(--fg)}
+  .deck button:hover{border-color:var(--accent)}
+  .deck button.used{opacity:.28}
+  .c{font-family:ui-monospace,Menlo,monospace}
+  .s-h{color:var(--card-r)} .s-c{color:var(--card-g)} .s-s{color:var(--card-w)}
+  .s-d{color:var(--card-b)}
+
+  /* 动作线 */
+  .line{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:26px}
+  .step{background:var(--panel2);border:1px solid var(--line);border-radius:999px;
+        padding:3px 10px;font-size:12px;cursor:pointer}
+  .step.card{border-color:#3a4152}
+  .step.approx{border-color:var(--warn);color:var(--warn)}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .acts button{border:1px solid var(--line);border-radius:7px;padding:8px 12px;cursor:pointer;
+    background:var(--panel2);color:var(--fg);font-size:13px;display:flex;gap:8px;align-items:baseline}
+  .acts button:hover{border-color:var(--accent)}
+  .acts button .kbd{color:var(--dim);font-size:10px;font-family:ui-monospace,Menlo,monospace}
+  .acts button .sz{color:var(--dim);font-size:11px}
+  .acts .swatch{width:9px;height:9px;border-radius:2px;display:inline-block}
+  .custom{display:flex;align-items:center;gap:6px;margin-top:9px;font-size:12px;color:var(--dim);
+          flex-wrap:wrap}
+  .turnpick{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin-top:10px;max-width:640px}
+  .turnpick button{background:#0b0d11;border:1px solid var(--line);border-radius:4px;padding:4px 0;
+    cursor:pointer;font:11px ui-monospace,Menlo,monospace;color:var(--fg)}
+  .turnpick button:hover{border-color:var(--accent);background:#1b2740}
+
+  /* 网格 */
+  .gridhead{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .gridhead h2{margin:0}
+  .view{display:flex;gap:4px;margin-left:auto}
+  .view button{background:var(--panel2);border:1px solid var(--line);color:var(--dim);
+    border-radius:6px;padding:4px 10px;cursor:pointer;font-size:12px}
+  .view button.on{border-color:var(--accent);color:var(--fg);background:#1b2740}
+  .grid{display:grid;grid-template-columns:repeat(13,1fr);gap:2px}
+  .cell{position:relative;aspect-ratio:1;border-radius:3px;background:#0b0d11;
+        border:1px solid #1c2029;overflow:hidden;cursor:pointer}
+  .cell.empty{background:#0a0b0e;border-color:#14171d;cursor:default}
+  .cell .bars{position:absolute;inset:0;display:flex;flex-direction:column-reverse}
+  .cell .bars i{display:block;width:100%}
+  .cell .lbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font:600 10px/1 ui-monospace,Menlo,monospace;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.85)}
+  .cell.empty .lbl{color:#3a4152;text-shadow:none;font-weight:400}
+  .cell.sel{outline:2px solid var(--accent);outline-offset:-2px}
+  .cell.hero{outline:2px solid var(--warn);outline-offset:-2px}
+
+  /* 右栏 */
+  .kv{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:12px}
+  .kv span{color:var(--dim)} .kv b{font-weight:600}
+  .aggrow{margin:7px 0}
+  .aggrow .top{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px}
+  .aggbar{height:8px;border-radius:4px;background:#0b0d11;overflow:hidden}
+  .aggbar i{display:block;height:100%}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{text-align:left;color:var(--dim);font-weight:500;padding:3px 4px;font-size:11px}
+  td{padding:3px 4px;border-top:1px solid var(--line)}
+  td.mix{width:96px}
+  .mixbar{height:7px;border-radius:3px;overflow:hidden;display:flex;background:#0b0d11}
+  .mixbar i{display:block;height:100%}
+  .err{color:#f85149;font-size:12px;white-space:pre-wrap}
+  .warn{color:var(--warn);font-size:12px}
+  .muted{color:var(--dim);font-size:12px}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:11px;color:var(--dim)}
+  .legend span{display:flex;align-items:center;gap:4px}
+  .legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
+  .cellmix{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 8px;font-size:12px}
+  .cellmix b{font-weight:600}
+  .box{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px 10px;
+       margin-top:8px}
+
+  /* 「为什么这么打」解释卡 */
+  .why{margin-top:12px;border:1px solid var(--line);border-radius:7px;background:var(--panel2)}
+  .why > h3{margin:0;padding:7px 10px;font-size:12px;font-weight:600;
+            border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:baseline}
+  .why > h3 span{font-weight:400}
+  .wsec{padding:8px 10px;border-bottom:1px solid var(--line)}
+  .wsec:last-child{border-bottom:0}
+  .wrow{display:flex;gap:8px;font-size:12px;padding:2px 0;align-items:baseline;flex-wrap:wrap}
+  .wrow > b{color:var(--dim);font-weight:500;min-width:5.2em;flex:none}
+  .tag{border:1px solid var(--line);border-radius:999px;padding:1px 7px;font-size:11px;
+       color:var(--warn)}
+  .resp{display:grid;grid-template-columns:auto 1fr;gap:6px 9px;align-items:center;margin-top:6px}
+  .resp .rl{font-size:12px;white-space:nowrap}
+  .resp .rb{display:flex;height:16px;border-radius:4px;overflow:hidden;background:#0b0d11}
+  .resp .rb i{display:block;height:100%}
+  .resp .rt{grid-column:2;font-size:11px;color:var(--dim);margin-top:-4px}
+  .evrow{font:12px/1.6 ui-monospace,Menlo,monospace}
+
+  /* ---- 手机 ---- */
+  @media (max-width:860px){
+    header{padding:9px 12px} header .hint{display:none} header .lib{display:none}
+    .top{padding:10px 10px 0}
+    .wrap{grid-template-columns:1fr;grid-template-areas:"line" "info" "grid" "detail";
+          padding:10px 10px 32px}
+    .row{gap:12px} .row > div{flex:1 1 100%}
+    /* iOS 会对 <16px 的输入框自动放大页面 */
+    input[type=text]{font-size:16px;flex:1 1 120px;width:auto;min-width:110px}
+    input.small{flex:0 1 90px;padding:9px 8px}
+    .slot{width:34px;height:46px}
+    .deck,.turnpick{max-width:none;gap:2px}
+    .deck button,.turnpick button{padding:7px 0;font-size:12px}
+    .grid{gap:1.5px}
+    .cell .lbl{font-size:9px}
+    /* 手指点得到：动作按钮和药丸都给足高度 */
+    .acts button{padding:11px 13px;font-size:14px;flex:1 1 auto;justify-content:center}
+    .acts button .kbd{display:none}
+    .opts{flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px;-webkit-overflow-scrolling:touch}
+    .opts button{padding:10px 13px}
+    .dim > label{width:28px}
+    .step{padding:5px 11px}
+    button.mini{padding:8px 11px}
+    .view button{padding:9px 13px}
+    td.mix{width:80px}
+  }
+  @media (max-width:400px){ .cell .lbl{font-size:8px} .grid{gap:1px} }
+</style>
+</head>
+<body>
+<header>
+  <h1>GTO 速查</h1>
+  <span class="lib" id="lib"></span>
+  <span class="hint">数字键选动作 · Backspace 退一步 · Esc 清空</span>
+</header>
+
+<div class="top">
+  <div class="panel">
+    <div class="row">
+      <div style="flex:1 1 380px">
+        <h2>翻前</h2>
+        <div class="dim"><label>行动</label><div class="opts" id="dimPot"></div></div>
+        <div class="dim"><label>SPR</label><div class="opts" id="dimSpr"></div></div>
+        <div class="resolved" id="resolved"></div>
+      </div>
+      <div style="flex:1 1 320px">
+        <h2>公共牌</h2>
+        <div class="boardrow">
+          <div class="slots" id="slots"></div>
+          <input type="text" id="boardText" placeholder="Ah7h2c Ks" spellcheck="false">
+          <button class="mini" id="btnDeck">点选</button>
+          <button class="mini" id="btnRandom">随机</button>
+          <button class="mini" id="btnClear">清空</button>
+        </div>
+        <div class="hero">
+          <span>英雄手牌</span>
+          <input type="text" class="small" id="heroText" placeholder="AsKd" spellcheck="false">
+          <button class="mini" id="btnHeroClear">清除</button>
+          <span class="muted" id="canon"></span>
+        </div>
+        <div class="deck" id="deck" hidden></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <section class="panel p-line">
+    <h2>动作线</h2>
+    <div class="line" id="line"><span class="muted">从翻牌根节点开始</span></div>
+    <div id="acts"></div>
+  </section>
+
+  <section class="panel p-info" id="info"><span class="muted">选一条翻前线和牌面</span></section>
+
+  <section class="panel p-grid">
+    <div class="gridhead">
+      <h2 id="gridTitle">策略</h2>
+      <div class="view" id="view"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section class="panel p-detail" id="detail">
+    <h2>手牌明细</h2><span class="muted">点网格里的手牌，或在上面填英雄手牌</span>
+  </section>
+</div>
+
+<script>
+const RANKS = "AKQJT98765432".split("");
+const SUITS = ["s","h","d","c"];
+const SUIT_TXT = {s:"♠",h:"♥",d:"♦",c:"♣"};
+const POT_TXT = {srp:"开池-跟注", "3bet":"3-bet", "4bet":"4-bet", limp:"跛入"};
+const POT_ORDER = ["srp", "3bet", "4bet", "limp"];
+
+const state = {
+  scenarios: [], unsolved: [],
+  pot: "srp", scenario: null,
+  board: [], hero: "", history: [],
+  node: null, selected: null, view: "actor",
+};
+
+const $ = s => document.querySelector(s);
+const el = (tag, cls, txt) => { const e = document.createElement(tag);
+  if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const cardHtml = c => `<span class="c s-${c[1]}">${c[0]}${SUIT_TXT[c[1]]}</span>`;
+const clean = m => String(m).replace(/^\w*Error: /, "");
+const pct = f => (f * 100).toFixed(f >= 0.995 || f === 0 ? 0 : 1) + "%";
+const cur = () => state.scenarios.find(s => s.id === state.scenario);
+
+/** 动作 → 颜色。下注按档位由浅到深，让「小注/大注」在网格上一眼可分。 */
+function colorOf(actions, i) {
+  const a = actions[i], k = a.kind;
+  if (k === "check") return "var(--check)";
+  if (k === "call")  return "var(--call)";
+  if (k === "fold")  return "var(--fold)";
+  if (k === "allin") return "var(--allin)";
+  const sizes = actions.filter(x => x.kind === "bet" || x.kind === "raise");
+  return ["var(--bet1)", "var(--bet2)", "var(--bet3)"][Math.min(sizes.indexOf(a), 2)];
+}
+function actionLabel(a) {
+  if (a.kind === "check") return "过牌";
+  if (a.kind === "fold")  return "弃牌";
+  if (a.kind === "call")  return "跟注";
+  if (a.kind === "allin") return "全下";
+  return a.kind === "raise" ? "加注" : "下注";
+}
+/** 下注按底池占比，加注按「几倍对手下注」（菜单本来就是 2.5x 定的）。 */
+function sizeText(a, node) {
+  if (a.kind === "call") return node?.to_call_bb ? `${node.to_call_bb}bb` : "";
+  if (a.bb == null) return "";
+  if (a.kind === "allin") return `${a.bb}bb`;
+  if (a.kind === "raise") return `到 ${a.bb}bb · ${a.x_bet}×`;
+  return `${a.bb}bb · ${a.pct_pot}% 池`;
+}
+function sizeTag(a) {
+  if (a.bb == null || a.kind === "allin") return "";
+  return a.kind === "raise" ? ` ${a.x_bet}×` : ` ${a.pct_pot}%池`;
+}
+function stepText(a) {
+  if (a.kind === "allin") return `全下 ${a.bb}bb`;
+  if (a.kind === "raise") return `加注到 ${a.bb}bb`;
+  if (a.kind === "bet")   return `下注 ${a.bb}bb`;
+  return actionLabel(a);
+}
+/** 接口地址相对于当前目录 —— 线上挂在 /viewer/ 下面，写死 /api 会打到站点根。
+    用 origin 拼绝对地址而不是相对路径：地址栏里带了 user:pass@（Basic Auth 的常见
+    书签写法）时，相对 fetch 会继承带凭据的 base URL，Chrome 直接拒绝构造请求。 */
+const BASE = location.origin + location.pathname.replace(/[^/]*$/, "");
+async function post(path, body) {
+  const r = await fetch(BASE + path, {method:"POST", headers:{"Content-Type":"application/json"},
+                                      body: JSON.stringify(body)});
+  return r.json();
+}
+
+/* ---------- 翻前线：三个维度选出一套预计算的树 ---------- */
+async function loadScenarios() {
+  let r;
+  try {
+    r = await (await fetch(BASE + "api/scenarios")).json();
+  } catch (e) {          // 网络/鉴权失败时别留一个空白页
+    $("#info").innerHTML = `<div class="err">连不上服务：${e.message}</div>`;
+    return;
+  }
+  if (!r.ok) { $("#info").innerHTML = `<div class="err">${clean(r.error)}</div>`; return; }
+  state.scenarios = r.scenarios;
+  state.unsolved = r.unsolved || [];
+  $("#lib").textContent = r.lib;
+  renderPicker();
+  refresh();
+}
+
+/* 用户只选两样：翻前动作 + SPR。桌型、位置、范围版本都由选中的那套树带出来，
+   显示在按钮副标题和下面那行说明里 —— 不是让人去配的维度。 */
+function potOptions() {
+  const solved = state.scenarios.map(s => s.pot_type);
+  const missing = state.unsolved.map(u => u.pot);
+  return POT_ORDER.filter(p => solved.includes(p) || missing.includes(p));
+}
+function sprOptions() {
+  const live = state.scenarios.filter(s => s.pot_type === state.pot)
+    .map(s => ({spr: s.spr, id: s.id, variant: s.variant, live: true}));
+  const dead = state.unsolved.filter(u => u.pot === state.pot && u.spr != null)
+    .map(u => ({spr: u.spr, id: u.id, variant: u.variant, live: false, why: u.why, desc: u.desc}));
+  return [...live, ...dead].sort((a, b) => b.spr - a.spr);
+}
+
+function renderPicker() {
+  const potBox = $("#dimPot"); potBox.innerHTML = "";
+  potOptions().forEach(p => {
+    const has = state.scenarios.some(s => s.pot_type === p);
+    const why = state.unsolved.find(u => u.pot === p && u.spr == null);
+    const b = el("button", null, POT_TXT[p] || p);
+    if (!has) {
+      b.className = "off";
+      b.title = why ? `${why.desc}\n${why.why}` : "库里没有这套树";
+      b.onclick = () => setBad(`<b>${POT_TXT[p] || p}</b> 没有解 —— ${why ? why.why : "库里没有这套树"}`);
+    } else {
+      if (state.pot === p) b.className = "on";
+      b.onclick = () => {
+        state.pot = p;
+        state.scenario = sprOptions().filter(o => o.live)[0]?.id || null;
+        state.history = []; state.selected = null;
+        renderPicker(); refresh();
+      };
+    }
+    potBox.appendChild(b);
+  });
+
+  const sprBox = $("#dimSpr"); sprBox.innerHTML = "";
+  const opts = sprOptions();
+  if (!opts.some(o => o.live && o.id === state.scenario)) {
+    state.scenario = opts.filter(o => o.live)[0]?.id || null;
+  }
+  opts.forEach(o => {
+    const b = el("button");
+    b.innerHTML = `<b>${o.spr}</b><span>${o.variant}</span>`;
+    if (!o.live) {
+      b.className = "off";
+      b.title = `${o.desc}\n${o.why}`;
+      b.onclick = () => setBad(`<b>SPR ${o.spr}（${o.variant}）</b> 没有解 —— ${o.why}`);
+    } else {
+      if (state.scenario === o.id) b.className = "on";
+      b.onclick = () => {
+        state.scenario = o.id; state.history = []; state.selected = null;
+        renderPicker(); refresh();
+      };
+    }
+    sprBox.appendChild(b);
+  });
+
+  const s = cur();
+  const box = $("#resolved");
+  box.className = "resolved";
+  box.innerHTML = s
+    ? `<b>${s.id}</b> · ${s.preflop_line} · 底池 ${s.pot_bb}bb · 后手 ${s.eff_bb}bb · ` +
+      `${s.range_source}`
+    : "这个组合没有对应的解。";
+}
+function setBad(html) {
+  $("#resolved").className = "resolved bad";
+  $("#resolved").innerHTML = html;
+}
+
+/* ---------- 牌面 / 英雄手牌 ---------- */
+function renderBoard() {
+  const slots = $("#slots"); slots.innerHTML = "";
+  for (let i = 0; i < 4; i++) {
+    const c = state.board[i];
+    const d = el("div", "slot" + (c ? " filled" : "") + (i === 3 ? " turn" : ""));
+    d.innerHTML = c ? cardHtml(c) : (i === 3 ? '<span class="muted" style="font-size:10px">转牌</span>' : "");
+    d.onclick = () => { state.board.splice(i, 1); afterBoardChange(); };
+    slots.appendChild(d);
+  }
+  // 正在输入时不要回写：会把还没打完的那张牌（"Ah7"）抹掉。
+  if (document.activeElement !== $("#boardText")) $("#boardText").value = state.board.join(" ");
+  const deck = $("#deck"); deck.innerHTML = "";
+  for (const s of SUITS) for (const r of RANKS) {
+    const card = r + s, used = state.board.includes(card);
+    const b = el("button"); b.innerHTML = cardHtml(card);
+    b.className = used ? "used" : "";
+    b.onclick = () => {
+      if (used) state.board = state.board.filter(x => x !== card);
+      else if (state.board.length < 4) state.board.push(card);
+      afterBoardChange();
+    };
+    deck.appendChild(b);
+  }
+}
+function afterBoardChange() {
+  state.history = []; state.selected = null;
+  renderBoard(); refresh();
+}
+function parseCards(t, max) {
+  const seen = new Set();
+  return (t.match(/[2-9TJQKA][cdhs]/gi) || [])
+    .map(c => c[0].toUpperCase() + c[1].toLowerCase())
+    .filter(c => !seen.has(c) && seen.add(c)).slice(0, max);
+}
+
+/* ---------- 主刷新 ---------- */
+async function refresh() {
+  renderBoard();
+  const flop = state.board.slice(0, 3);
+  if (!state.scenario || flop.length < 3) {
+    $("#info").innerHTML = '<span class="muted">选一条翻前线，再给三张翻牌</span>';
+    $("#grid").innerHTML = ""; $("#acts").innerHTML = "";
+    $("#legend").innerHTML = ""; $("#view").innerHTML = "";
+    renderLine(); return;
+  }
+  const r = await post("api/node", {flop: flop.join(""), scenario: state.scenario,
+                                     history: state.history});
+  if (!r.ok) { $("#info").innerHTML = `<div class="err">${clean(r.error)}</div>`; return; }
+
+  // 用户先填了转牌：走到发牌节点就自动发出去，省一次点击。
+  if (r.kind === "chance" && state.board[3]) {
+    const t = state.board[3];
+    if (r.cards.some(c => c.real === t) && !state.history.some(h => h.card === t)) {
+      state.history.push({card: t});
+      return refresh();
+    }
+  }
+  state.node = r;
+  $("#canon").innerHTML = `规范形 ${r.canon_flop.match(/../g).map(cardHtml).join("")}`;
+  renderLine(); renderActs(r); renderInfo(r); renderGrid(r);
+  if (state.hero) showHero();
+  else if (state.selected) showCombos(state.selected);
+}
+
+function renderLine() {
+  const box = $("#line"); box.innerHTML = "";
+  if (!state.history.length) box.appendChild(el("span", "muted", "从翻牌根节点开始"));
+  const trans = state.node?.translated || [];
+  let ai = 0;
+  state.history.forEach((h, i) => {
+    const s = el("span", "step" + (h.card ? " card" : ""));
+    if (h.card) s.innerHTML = "转牌 " + cardHtml(h.card);
+    else {
+      const t = trans[ai++];
+      if (t && !t.exact) {           // 用户输了菜单外的尺寸
+        const to = t.mapped_bb != null
+          ? `${t.mapped_bb}bb${t.mapped_pct ? `（${t.mapped_pct}% 池）` : ""}` : t.mapped;
+        s.className += " approx";
+        s.textContent = `${h.txt || h.action} ≈ ${to}`;
+        s.title = `你输入 ${t.input}${t.input_pct ? `（${t.input_pct}% 池）` : ""}，` +
+                  `菜单里没有这一档，按对数最近映射到 ${to}。后面的底池和策略都按映射后的算。`;
+      } else s.textContent = h.txt || h.action;
+    }
+    s.title = s.title || "点这里回到这一步之前";
+    s.onclick = () => { state.history = state.history.slice(0, i); state.selected = null; refresh(); };
+    box.appendChild(s);
+  });
+  if (state.history.length) {
+    const u = el("button", "mini", "退一步"); u.onclick = undo; box.appendChild(u);
+    const r = el("button", "mini", "重来");
+    r.onclick = () => { state.history = []; state.selected = null; refresh(); };
+    box.appendChild(r);
+  }
+}
+
+function renderActs(r) {
+  const box = $("#acts"); box.innerHTML = "";
+  if (r.kind === "terminal") {
+    box.appendChild(el("div", "muted",
+      r.reason === "fold" ? "终局：有人弃牌了。" : "终局：这条线打到摊牌了。"));
+    return;
+  }
+  if (r.kind === "chance") {
+    box.appendChild(el("div", "muted", "轮到发转牌 —— 选一张（库到转牌为止，河牌不在库里）"));
+    const pick = el("div", "turnpick");
+    r.cards.forEach(c => {
+      const b = el("button"); b.innerHTML = cardHtml(c.real);
+      b.onclick = () => { state.board[3] = c.real; state.history.push({card: c.real});
+                          state.selected = null; refresh(); };
+      pick.appendChild(b);
+    });
+    box.appendChild(pick);
+    return;
+  }
+  const acts = el("div", "acts");
+  r.actions.forEach((a, i) => {
+    const b = el("button");
+    const sw = el("span", "swatch"); sw.style.background = colorOf(r.actions, i);
+    b.appendChild(sw);
+    b.appendChild(el("span", null, actionLabel(a)));
+    const sz = sizeText(a, r);
+    if (sz) b.appendChild(el("span", "sz", sz));
+    b.appendChild(el("span", "kbd", String(i + 1)));
+    b.onclick = () => take(a);
+    acts.appendChild(b);
+  });
+  box.appendChild(acts);
+
+  // 菜单外的尺寸：允许输入，按伪调和映射落到最近一档，并在动作线上标出来。
+  const facing = r.to_call_bb > 0;
+  const cw = el("div", "custom");
+  cw.appendChild(el("span", null, facing ? "自定义加注" : "自定义下注"));
+  const inp = el("input"); inp.type = "text"; inp.className = "small";
+  inp.placeholder = facing ? "2.5x / 30bb" : "50% / 8bb";
+  const go = el("button", "mini", "打出");
+  const fire = () => {
+    const label = customLabel(inp.value, r, facing);
+    if (!label) return;
+    state.history.push({action: label, txt: (facing ? "加注 " : "下注 ") + inp.value.trim()});
+    state.selected = null; inp.value = ""; refresh();
+  };
+  go.onclick = fire;
+  inp.onkeydown = e => { if (e.key === "Enter") fire(); };
+  cw.appendChild(inp); cw.appendChild(go);
+  cw.appendChild(el("span", "muted",
+    `菜单只有 ${r.actions.filter(a => a.bb != null).map(a => sizeText(a, r)).join(" / ") || "无"}` +
+    "，别的尺寸会映射到最近一档"));
+  box.appendChild(cw);
+}
+
+/** "50%" / "8bb" / "2.5x" → 树里的动作标签（本街打到多少筹码）。 */
+function customLabel(text, r, facing) {
+  const s = (text || "").trim().toLowerCase();
+  const m = s.match(/^([\d.]+)\s*(%|bb|x)?$/);
+  if (!m) return null;
+  const v = parseFloat(m[1]);
+  if (!(v > 0)) return null;
+  const cpb = cur()?.chips_per_bb || 20;
+  const pot = Math.round(r.pot_bb * cpb);
+  const unit = m[2] || (facing ? "x" : "%");
+  let chips;
+  if (unit === "bb") chips = Math.round(v * cpb);
+  else if (unit === "x") chips = Math.round(v * Math.round(r.to_call_bb * cpb));
+  else chips = Math.round(pot * v / 100) + Math.round(r.to_call_bb * cpb);
+  if (chips <= 0) return null;
+  return (facing ? "Raise(" : "Bet(") + chips + ")";
+}
+
+function renderInfo(r) {
+  const box = $("#info"); box.innerHTML = "";
+  box.appendChild(el("h2", null, "节点"));
+  const kv = (k, v) => { const d = el("div", "kv");
+    d.appendChild(el("span", null, k)); const b = el("b"); b.innerHTML = v; d.appendChild(b);
+    box.appendChild(d); };
+  const s = cur();
+  kv("剧本", `${r.scenario} · ${r.scenario_desc}`);
+  kv("翻前", r.preflop_line || "—");
+  if (s) kv("范围来源", s.range_source);
+  if (r.kind === "player") {
+    kv("行动方", `${r.player}　${r.player_role}`);
+    kv("底池 / SPR", `${r.pot_bb}bb　SPR ${r.spr}`);
+    kv("后手", `${r.stack_bb}bb` + (r.to_call_bb ? `　需跟 ${r.to_call_bb}bb` : ""));
+  } else {
+    kv("底池", `${r.pot_bb}bb`);
+  }
+  kv("到达范围", `OOP ${r.reach.oop.combos}/${r.reach.oop.start_combos}　` +
+                 `IP ${r.reach.ip.combos}/${r.reach.ip.start_combos} 组合`);
+
+  if (r.kind === "player") {
+    box.appendChild(el("h2", null, "整体频率"));
+    r.actions.forEach((a, i) => {
+      const row = el("div", "aggrow");
+      const top = el("div", "top");
+      top.appendChild(el("span", null, actionLabel(a) + sizeTag(a)));
+      top.appendChild(el("b", null, pct(r.agg[i])));
+      row.appendChild(top);
+      const bar = el("div", "aggbar");
+      const fill = el("i"); fill.style.width = (r.agg[i] * 100) + "%";
+      fill.style.background = colorOf(r.actions, i);
+      bar.appendChild(fill); row.appendChild(bar);
+      box.appendChild(row);
+    });
+  }
+
+  // 尺寸和深度是解树时定死的 —— 说清楚，而不是让人以为可以调。
+  const m = r.menu || {};
+  const b = el("div", "box");
+  b.appendChild(el("div", "muted",
+    `这棵树的菜单（求解时定死）：翻牌 ${(m.flop || [])[0] || "—"} · ` +
+    `转牌 ${(m.turn || [])[0] || "—"} · 河牌 ${(m.river || [])[0] || "—"} · ` +
+    `加注 ${(m.flop || [])[1] || "—"} · 后手 ${r.eff_bb}bb`));
+  const sprs = [...new Set(state.scenarios.map(x => x.spr))].sort((a, b) => b - a);
+  b.appendChild(el("div", "muted",
+    `换尺寸或换深度都要重解 1755 个面 —— 能选的深度就是上面 SPR 那一行：${sprs.join(" / ")}。`));
+  box.appendChild(b);
+}
+
+/* ---------- 网格 ---------- */
+function renderGrid(r) {
+  const grid = $("#grid"), legend = $("#legend"), view = $("#view");
+  grid.innerHTML = ""; legend.innerHTML = ""; view.innerHTML = "";
+  if (r.kind !== "player") {
+    $("#gridTitle").textContent = "策略";
+    grid.innerHTML = `<div class="muted" style="grid-column:1/-1">${
+      r.kind === "chance" ? "先发转牌" : "终局，没有策略"}</div>`;
+    return;
+  }
+  // 视角：行动方看策略，对手看到达范围（两边都是预计算好的）
+  [["actor", `${r.player} 策略`], ["opp", `${r.opp} 范围`]].forEach(([k, label]) => {
+    const b = el("button", state.view === k ? "on" : null, label);
+    b.onclick = () => { state.view = k; state.selected = null; renderGrid(state.node);
+                        $("#detail").innerHTML = "<h2>手牌明细</h2>";
+                        if (state.hero) showHero(); };
+    view.appendChild(b);
+  });
+
+  const actor = state.view === "actor";
+  $("#gridTitle").textContent = actor
+    ? `${r.player} · ${r.player_role} 的策略`
+    : `${r.opp} · ${r.opp_role} 的到达范围`;
+
+  const cells = actor ? r.cells : r.opp_cells;
+  const byHand = Object.fromEntries(cells.map(c => [c.hand, c]));
+  const heroClass = state.node?.heroClass;
+  for (let i = 0; i < 13; i++) for (let j = 0; j < 13; j++) {
+    const hand = i === j ? RANKS[i] + RANKS[j]
+      : i < j ? RANKS[i] + RANKS[j] + "s" : RANKS[j] + RANKS[i] + "o";
+    const c = byHand[hand];
+    const cell = el("div", "cell" + (c ? "" : " empty") +
+      (state.selected === hand ? " sel" : "") + (heroClass === hand ? " hero" : ""));
+    if (c) {
+      const bars = el("div", "bars");
+      if (actor) {
+        c.freqs.forEach((f, k) => { const b = el("i");
+          b.style.height = (f * 100) + "%"; b.style.background = colorOf(r.actions, k);
+          bars.appendChild(b); });
+        cell.title = `${hand} · ${c.combos} 个组合 · 占范围 ${pct(c.share)}\n` +
+          r.actions.map((a, k) => `${actionLabel(a)}${sizeTag(a)} ${pct(c.freqs[k])}`).join("\n");
+      } else {
+        // 到达范围：填充高度 = 这个类别还剩多少（权重 / 组合数）
+        const frac = Math.min(1, c.weight / c.combos);
+        const b = el("i"); b.style.height = (frac * 100) + "%"; b.style.background = "var(--range)";
+        bars.appendChild(b);
+        cell.title = `${hand} · ${c.combos} 个组合 · 还剩 ${pct(frac)} · 占对手范围 ${pct(c.share)}`;
+      }
+      cell.appendChild(bars);
+      cell.onclick = () => actor ? showCombos(hand) : showRangeCell(hand, c);
+    }
+    cell.appendChild(el("div", "lbl", hand));
+    grid.appendChild(cell);
+  }
+  if (actor) {
+    r.actions.forEach((a, i) => {
+      const s = el("span"); const sw = el("i"); sw.style.background = colorOf(r.actions, i);
+      s.appendChild(sw);
+      s.appendChild(document.createTextNode(actionLabel(a) + sizeTag(a)));
+      legend.appendChild(s);
+    });
+  } else {
+    const s = el("span"); const sw = el("i"); sw.style.background = "var(--range)";
+    s.appendChild(sw);
+    s.appendChild(document.createTextNode("填充高度 = 这个手牌类别走到这个节点还剩多少"));
+    legend.appendChild(s);
+  }
+}
+
+function selectCell(hand) {
+  state.selected = hand;
+  document.querySelectorAll("#grid .cell").forEach(c =>
+    c.classList.toggle("sel", c.querySelector(".lbl")?.textContent === hand));
+}
+
+function showRangeCell(hand, c) {
+  selectCell(hand);
+  const box = $("#detail"); box.innerHTML = "";
+  const h = el("h2", null, "对手范围 · "); const hs = el("span", "plain", hand);
+  h.appendChild(hs); box.appendChild(h);
+  box.appendChild(el("div", null,
+    `${c.combos} 个组合 · 还剩 ${pct(Math.min(1, c.weight / c.combos))} · ` +
+    `占对手到达范围 ${pct(c.share)}`));
+  box.appendChild(el("div", "muted",
+    "这一侧此刻不行动，所以没有策略；「还剩多少」是这条线把它筛掉之后的到达权重。"));
+}
+
+async function showCombos(hand) {
+  selectCell(hand);
+  const box = $("#detail"); box.innerHTML = "";
+  const h = el("h2", null, "手牌明细 · "); const hs = el("span", "plain", hand);
+  h.appendChild(hs); box.appendChild(h);
+
+  // 触屏没有悬停，所以类别层的频率要显式写出来。
+  const cell = state.node.cells.find(c => c.hand === hand);
+  if (cell) {
+    const mix = el("div", "cellmix");
+    state.node.actions.forEach((a, k) => {
+      const s = el("span");
+      const sw = el("i"); sw.style.cssText =
+        "width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:4px;" +
+        `background:${colorOf(state.node.actions, k)}`;
+      s.appendChild(sw);
+      s.appendChild(document.createTextNode(actionLabel(a) + sizeTag(a) + " "));
+      s.appendChild(el("b", null, pct(cell.freqs[k])));
+      mix.appendChild(s);
+    });
+    box.appendChild(mix);
+    box.appendChild(el("div", "muted", `${cell.combos} 个组合 · 占到达范围 ${pct(cell.share)}`));
+  }
+  box.scrollIntoView({behavior: "smooth", block: "nearest"});
+
+  const r = await post("api/combos", {flop: state.board.slice(0, 3).join(""),
+    scenario: state.scenario, history: state.history, hand});
+  if (!r.ok) { box.appendChild(el("div", "err", clean(r.error))); return; }
+  const acts = state.node.actions;
+  const t = el("table");
+  const head = el("tr");
+  ["组合", "权重", "策略"].forEach(x => head.appendChild(el("th", null, x)));
+  t.appendChild(head);
+  r.combos.forEach(row => {
+    const tr = el("tr");
+    const c1 = el("td");
+    c1.innerHTML = cardHtml(row.combo.slice(0, 2)) + " " + cardHtml(row.combo.slice(2));
+    if (!row.live) c1.style.opacity = .35;
+    tr.appendChild(c1);
+    tr.appendChild(el("td", null, row.weight === 1 ? "1" : row.weight.toFixed(3)));
+    const c3 = el("td", "mix");
+    const bar = el("div", "mixbar");
+    row.freqs.forEach((f, k) => { const b = el("i");
+      b.style.width = (f * 100) + "%"; b.style.background = colorOf(acts, k); bar.appendChild(b); });
+    c3.appendChild(bar);
+    c3.title = acts.map((a, k) => `${actionLabel(a)}${sizeTag(a)} ${pct(row.freqs[k])}`).join(" / ");
+    tr.appendChild(c3);
+    t.appendChild(tr);
+  });
+  box.appendChild(t);
+  box.appendChild(el("div", "muted",
+    "权重 = 走到这个节点还剩多少（翻牌根节点都是 1）。花色已换回你输入的牌面。"));
+  showWhy(box, hand);
+}
+
+/* ---------- 英雄手牌 ---------- */
+async function showHero() {
+  const box = $("#detail"); box.innerHTML = "";
+  const h = el("h2", null, "英雄手牌 · "); const hs = el("span", "plain", state.hero);
+  h.appendChild(hs); box.appendChild(h);
+  const r = await post("api/hand", {flop: state.board.slice(0, 3).join(""),
+    scenario: state.scenario, history: state.history, hand: state.hero});
+  if (!r.ok) { box.appendChild(el("div", "err", clean(r.error))); return; }
+
+  state.node.heroClass = r.hand_class;
+  document.querySelectorAll("#grid .cell").forEach(c =>
+    c.classList.toggle("hero", c.querySelector(".lbl")?.textContent === r.hand_class));
+
+  if (!r.in_range) {
+    box.appendChild(el("div", "warn", `${r.hand_class}：${r.note}`));
+    box.appendChild(el("div", "muted",
+      "库按翻前范围存策略，范围外的手牌没有解 —— 换一条翻前线，或换一手牌。"));
+    return;
+  }
+  r.sides.forEach(side => {
+    const d = el("div", "box");
+    d.appendChild(el("div", null,
+      `${side.side} · ${side.role}${side.acting ? "　← 现在轮到这一侧" : ""}`));
+    d.appendChild(el("div", "muted",
+      `到达权重 ${side.weight}` + (side.weight === 0 ? "（这条线把它筛掉了）" : "")));
+    if (side.freqs) {
+      const acts = state.node.actions;
+      const mix = el("div", "cellmix");
+      side.freqs.forEach((f, k) => {
+        const s = el("span");
+        const sw = el("i"); sw.style.cssText =
+          "width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:4px;" +
+          `background:${colorOf(acts, k)}`;
+        s.appendChild(sw);
+        s.appendChild(document.createTextNode(actionLabel(acts[k]) + sizeTag(acts[k]) + " "));
+        s.appendChild(el("b", null, pct(f)));
+        mix.appendChild(s);
+      });
+      d.appendChild(mix);
+    }
+    if (side.ev) {
+      const acts = state.node.actions;
+      d.appendChild(el("div", "muted", side.ev.per_action
+        ? "翻牌根节点逐动作 EV（求解器精确值）：" + side.ev.per_action
+            .map((v, k) => `${actionLabel(acts[k] || {kind:"bet"})}${sizeTag(acts[k] || {})} ${v}bb`)
+            .join(" · ")
+        : `翻牌根节点 EV ${side.ev.total}bb`));
+    }
+    box.appendChild(d);
+    // 具体一手牌的解释卡：花色决定听牌，所以按组合算，不按类别算
+    if (side.weight > 0 && state.node.kind === "player") showWhy(d, state.hero, side.side);
+  });
+  box.scrollIntoView({behavior: "smooth", block: "nearest"});
+}
+
+/* ---------- 为什么这么打 ---------- */
+const KIND_TXT = {fold:"弃牌", check:"过牌", call:"跟注", bet:"下注", raise:"加注", allin:"全下"};
+const KIND_COLOR = {fold:"var(--fold)", check:"var(--check)", call:"var(--call)",
+                    bet:"var(--bet2)", raise:"var(--bet3)", allin:"var(--allin)"};
+const KIND_ORDER = ["fold", "check", "call", "bet", "raise", "allin"];
+
+/** 对手在子节点上的应对：一条颜色条 + 一行数字。 */
+function respRow(box, label, dist, kinds) {
+  box.appendChild(el("div", "rl", label));
+  const bar = el("div", "rb"), parts = [];
+  KIND_ORDER.filter(k => (kinds || Object.keys(dist)).includes(k)).forEach(k => {
+    const f = dist[k] || 0;
+    if (f > 0) {
+      const seg = el("i");
+      seg.style.width = (f * 100) + "%";
+      seg.style.background = KIND_COLOR[k];
+      bar.appendChild(seg);
+    }
+    parts.push(`${KIND_TXT[k]} ${pct(f)}`);   // 0% 也要写出来
+  });
+  box.appendChild(bar);
+  box.appendChild(el("div", "rt", parts.join(" · ")));
+}
+
+/** 解释卡。四段数据来源不同，页面上分开标；一个数都不外推。 */
+async function showWhy(box, hand, side) {
+  const slot = el("div"); box.appendChild(slot);
+  slot.appendChild(el("div", "muted", "正在算「为什么这么打」…"));
+  const r = await post("api/explain", {flop: state.board.slice(0, 3).join(""),
+    scenario: state.scenario, history: state.history, hand, side});
+  slot.innerHTML = "";
+  if (!r.ok) { slot.appendChild(el("div", "err", clean(r.error))); return; }
+  if (!r.found) { slot.appendChild(el("div", "muted", r.note)); return; }
+
+  const card = el("div", "why");
+  const h = el("h3", null, "为什么这么打");
+  h.appendChild(el("span", "muted", "只放算得出来的数"));
+  card.appendChild(h);
+  const acts = state.node.actions;
+
+  r.groups.forEach(g => {
+    const s = el("div", "wsec");
+    const made = el("div", "wrow");
+    made.appendChild(el("b", null, "牌型"));
+    made.appendChild(el("span", null,
+      g.made.category + (g.made.detail ? " · " + g.made.detail : "")));
+    g.made.draws.forEach(d => made.appendChild(el("span", "tag", d)));
+    s.appendChild(made);
+
+    const who = el("div", "wrow");
+    who.appendChild(el("b", null, "组合"));
+    const cs = el("span");
+    cs.innerHTML = g.combos.map(c => cardHtml(c.slice(0, 2)) + cardHtml(c.slice(2))).join(" ");
+    who.appendChild(cs);
+    who.appendChild(el("span", "muted", `占到达范围 ${pct(g.share)}`));
+    s.appendChild(who);
+
+    const st = el("div", "wrow");
+    st.appendChild(el("b", null, "此刻强弱"));
+    st.appendChild(el("span", null,
+      `在自己范围里强过 ${pct(g.rank)}；领先对手范围 ${pct(g.vs_opp.ahead)}` +
+      (g.vs_opp.tie > 0.0005 ? `（打平 ${pct(g.vs_opp.tie)}）` : "")));
+    s.appendChild(st);
+
+    if (g.freqs) {
+      const f = el("div", "wrow");
+      f.appendChild(el("b", null, "怎么打"));
+      f.appendChild(el("span", null, g.freqs.map((x, k) =>
+        `${actionLabel(acts[k])}${sizeTag(acts[k])} ${pct(x)}`).join(" · ")));
+      s.appendChild(f);
+    }
+    if (g.ev && g.ev.mean) {
+      const e = el("div", "wrow");
+      e.appendChild(el("b", null, "根节点 EV"));
+      e.appendChild(el("span", "evrow", g.ev.mean.map((v, k) =>
+        `${actionLabel(acts[k])}${sizeTag(acts[k])} ${v.toFixed(3)}`).join("　") +
+        ` bb（三档差 ${g.ev.spread.toFixed(3)}bb）`));
+      s.appendChild(e);
+    } else if (g.ev && g.ev.mean_total != null) {
+      const e = el("div", "wrow");
+      e.appendChild(el("b", null, "根节点 EV"));
+      e.appendChild(el("span", "evrow", `${g.ev.mean_total.toFixed(3)}bb（这一侧只有总 EV）`));
+      s.appendChild(e);
+    }
+    card.appendChild(s);
+  });
+
+  if (r.responses.length) {
+  const rs = el("div", "wsec");
+  rs.appendChild(el("div", "wrow", `${r.opp_role} 面对每档的应对`));
+  const grid = el("div", "resp");
+  r.responses.forEach((x, k) => {
+    const label = actionLabel(acts[k]) + sizeTag(acts[k]);
+    if (x.note) {
+      grid.appendChild(el("div", "rl", label));
+      grid.appendChild(el("div", "muted", x.note));
+      grid.appendChild(el("div", "rt", ""));
+    } else {
+      respRow(grid, label, x.dist, x.kinds);
+    }
+  });
+  rs.appendChild(grid);
+  card.appendChild(rs);
+  }
+
+  const foot = el("div", "wsec");
+  foot.appendChild(el("div", "muted",
+    "强弱是「此刻摊牌谁大」，不含后面两张牌 —— 不是胜率。" +
+    (r.responses.length ? "应对是直接读子节点上对手的策略（按他的到达权重加总，" +
+      "扣掉跟这手牌撞牌的组合），不是估的。" : "") +
+    (r.groups.some(g => g.ev && g.ev.mean) ? "EV 只有翻牌根节点有；均衡里被混合的几档 EV 本来就该" +
+      "相等，所以那一行看不出高下 —— 真正决定选哪一档的信息在上面这段应对里。" : "") +
+    "占比和强弱按到达权重算，翻前混合频率的手牌暂按满权重计。"));
+  card.appendChild(foot);
+  slot.appendChild(card);
+}
+
+/* ---------- 交互 ---------- */
+function take(a) {
+  state.history.push({action: a.label, txt: stepText(a)});
+  state.selected = null; refresh();
+}
+function undo() { state.history.pop(); state.selected = null; refresh(); }
+
+$("#boardText").addEventListener("input", e => {
+  const cards = parseCards(e.target.value, 4);
+  if (cards.join("") !== state.board.join("")) { state.board = cards; afterBoardChange(); }
+});
+$("#heroText").addEventListener("input", e => {
+  const cards = parseCards(e.target.value, 2);
+  state.hero = cards.length === 2 ? cards.join("") : "";
+  if (state.hero) showHero();
+  else { if (state.node) state.node.heroClass = null;
+         document.querySelectorAll("#grid .cell.hero").forEach(c => c.classList.remove("hero")); }
+});
+$("#btnHeroClear").onclick = () => {
+  state.hero = ""; $("#heroText").value = "";
+  if (state.node) state.node.heroClass = null;
+  document.querySelectorAll("#grid .cell.hero").forEach(c => c.classList.remove("hero"));
+  $("#detail").innerHTML = '<h2>手牌明细</h2><span class="muted">点网格里的手牌，或在上面填英雄手牌</span>';
+};
+$("#btnClear").onclick = () => { state.board = []; afterBoardChange(); };
+$("#btnDeck").onclick = () => { $("#deck").hidden = !$("#deck").hidden; };
+$("#btnRandom").onclick = () => {
+  const deck = [];
+  for (const r of RANKS) for (const s of SUITS) deck.push(r + s);
+  state.board = deck.sort(() => Math.random() - .5).slice(0, 3);
+  afterBoardChange();
+};
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.key === "Backspace") { e.preventDefault(); undo(); }
+  else if (e.key === "Escape") { state.history = []; state.selected = null; refresh(); }
+  else if (/^[1-9]$/.test(e.key) && state.node?.kind === "player") {
+    const a = state.node.actions[+e.key - 1];
+    if (a) take(a);
+  }
+});
+
+loadScenarios();
+</script>
+</body>
+</html>

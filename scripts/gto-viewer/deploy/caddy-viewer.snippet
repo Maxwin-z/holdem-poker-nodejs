@@ -1,0 +1,10 @@
+# 加进 /etc/caddy/sites-enabled/gto-library.caddy 的 gto.jizuobiao.xyz 站点块里，
+# 必须排在兜底那条 `reverse_proxy 127.0.0.1:5310` 前面。
+# 改密码：caddy hash-password --plaintext '新密码'，把下面的 hash 换掉，systemctl reload caddy。
+redir /viewer /viewer/ 308
+handle_path /viewer/* {
+	basic_auth {
+		gto $2a$14$<bcrypt-hash>
+	}
+	reverse_proxy 127.0.0.1:5313
+}

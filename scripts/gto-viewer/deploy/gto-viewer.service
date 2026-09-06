@@ -1,0 +1,36 @@
+[Unit]
+# GTO 速查网页。和 gto-library.service(:5310) / gto-library-v2.service(:5311) 并排跑，
+# 只读同一份库，不碰它们。鉴权在 Caddy 上做 Basic Auth（这个服务本身没有鉴权，
+# 所以只绑 127.0.0.1）。
+Description=GTO 速查网页（只读策略库，Caddy 做 Basic Auth）
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/gto-viewer/app
+# ProtectSystem=strict 之下 / 只读，Python 写 __pycache__ 会失败
+Environment=PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+# --gtolib 指向 v2 服务那份读取器：它能透明解压 .gtof.gz（线上库是压缩存的）。
+ExecStart=/usr/bin/python3 /opt/gto-viewer/app/server.py \
+    --lib /opt/gto-library/v1all \
+    --gtolib /opt/gto-library-v2/app \
+    --host 127.0.0.1 --port 5313 \
+    --cache-size 2
+Restart=always
+RestartSec=3
+# 这台机器 3.8 GB 没有 swap，还养着 manim-web（jizuobiao 生产）和两个库服务。
+# 一棵树解压后 24~29 MB，缓存 2 棵 + 解释器，350M 够用；真撑爆也只是本服务重启。
+MemoryMax=350M
+Nice=10
+CPUWeight=40
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+ReadOnlyPaths=/opt/gto-library /opt/gto-library-v2 /opt/gto-viewer
+
+[Install]
+WantedBy=multi-user.target
