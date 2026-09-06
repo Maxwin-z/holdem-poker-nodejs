@@ -145,7 +145,11 @@ async function main() {
     process.exit(1);
   }
   // 两种引擎都指向库，否则半桌机器人根本不会去查，接管率的分母就不是整桌。
-  setBotStrategyProvider(new LibraryStrategyProvider(client));
+  // 与线上一致：河牌走 wasm 重解（GTO_RIVER_RESOLVE=0 关掉），否则河牌全部记为库外
+  const { WasmRiverResolver } = await import("../gto-library/river-resolver");
+  setBotStrategyProvider(
+    new LibraryStrategyProvider(client, undefined, undefined, process.env.GTO_RIVER_RESOLVE === "0" ? null : new WasmRiverResolver())
+  );
 
   const cash = await run(false);
   report(`现金桌（筹码累计）  ${HANDS} 手`, cash);

@@ -125,8 +125,15 @@ SCENARIO_FILE=$PWD/scenarios-6max.json SHARD_TOTAL=14 SHARD_BASE=0 OUT=/data/out
 
 ## 5. 接回产品（本机，每条线约 1 天）
 
-1. `.gtof` + `.json` 拷到库目录（`/Volumes/mxSSD/gto-library/v1/` 或线上 serve.py 的目录），
-   `sidecar.py` 的剧本表加上新 id 和 meta（chips_per_bb / starting_pot_bb / effective_stack_bb / preflop_line）。
+**2026-09-05 已做**（提交 `9ea4af2`）：六套树在 U 盘库目录；边车按文件名发现剧本，不用改；`scenario.ts` 改成
+按可用性匹配（分类器给出候选树，取库里有的第一个：单挑桌 S1H/S2H/S3H 优先、老树兜底；六人桌盲对盲 → S1P，
+有位置 3-bet → S2P，冷跟挤压 → S2CC；老树在六人桌只做借用并标 approx）；查表层容忍缺失的剧本，线上 HTTP 库
+（只有 S1–S3）行为不变；单挑桌翻前表换成 `src/gto/preflop/data/hu100.ts`（`GTO_HU_CHART=off` 关）。
+**未做**：新树的 SPR 容差扫描（现在暂借同构树的带）；把新树上传到线上库（另一个会话的说明：旧 `serve.py`
+不能替换，要并排部署）。
+
+1. `.gtof` + `.json` 拷到库目录（`/Volumes/mxSSD/gto-library/v1/` 或线上 serve.py 的目录）；
+   `sidecar.py` 按 `*_<id>.gtof` 自动发现剧本，meta 从树文件里读，不需要登记。
 2. `src/server/gto-library/scenario.ts`：`ScenarioId` 加新 id；`classifyPreflop` 加角色识别
    （S1P：OOP 单次加注、IP 跟；S2P：OOP 开、IP 3-bet、OOP 跟；S2CC：OOP 在 3-bet 带内单次加注、IP 无前置动作直接跟；
    S4：无加注；S3P：OOP 开、IP 3-bet、OOP 4-bet、IP 跟）；`SPR_BAND` 填第 4 步量出来的带。
