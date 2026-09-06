@@ -410,7 +410,11 @@ function renderPicker() {
   box.className = "resolved";
   box.innerHTML = s
     ? `<b>${s.id}</b> · ${s.preflop_line} · 底池 ${s.pot_bb}bb · 后手 ${s.eff_bb}bb · ` +
-      `${s.range_source}`
+      `${s.range_source}<br><span class="muted">翻后 ${s.oop_role} 先说话，${s.ip_role} 有位置` +
+      // 单挑的 SB 就是按钮位，翻后最后行动 —— 和六人桌的盲对盲正好反过来，
+      // 容易看成标反了，所以直接写出来。
+      (s.table === "hu" ? "　（单挑 SB 就是按钮位，翻后最后行动，所以 OOP 是 BB）" : "") +
+      `</span>`
     : "这个组合没有对应的解。";
 }
 function setBad(html) {
@@ -598,7 +602,8 @@ function renderInfo(r) {
   kv("翻前", r.preflop_line || "—");
   if (s) kv("范围来源", s.range_source);
   if (r.kind === "player") {
-    kv("行动方", `${r.player}　${r.player_role}`);
+    kv("行动方", `${r.player}　${r.player_role}` +
+       (s && s.table === "hu" ? `<span class="muted">（单挑 SB = 按钮位）</span>` : ""));
     kv("底池 / SPR", `${r.pot_bb}bb　SPR ${r.spr}`);
     kv("后手", `${r.stack_bb}bb` + (r.to_call_bb ? `　需跟 ${r.to_call_bb}bb` : ""));
   } else {
