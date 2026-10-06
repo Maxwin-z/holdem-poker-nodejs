@@ -1,4 +1,6 @@
 JWT_SECRET="replace-with-a-long-random-secret"
+# wrangler dev 下进入口令生成页（/inkstone）用的超级口令；见 README「山门」。
+GATE_ADMIN_CODE="replace-with-a-long-admin-phrase"
 
 # 策略库走 HTTP（外置盘没插时用这条）。dev.sh 会 source 本文件，node api 因此
 # 也能查库；域名是公开配置，密钥与线上 Cloudflare secret 是同一个。

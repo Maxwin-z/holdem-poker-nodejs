@@ -55,6 +55,20 @@ npm run setup:cloudflare
 
 API Token 可使用 Cloudflare 的 **Edit Cloudflare Workers** 模板，并把 Account 和 Zone 资源限制到实际使用的账户及 `codecrab.dev`。
 
+### 山门（口令入口）
+
+线上站点对没有口令的访客只显示一张诗词首页（`cloudflare/gate/hero.html`），牌桌的页面、JS 和 API 都拿不到。逻辑在 `cloudflare/worker.ts` 和 `src/server/gate/`，只在 Cloudflare 上生效；本地 Node 服务不设门禁。
+
+- 管理员在首页的输入框里输入超级口令，进入 `/inkstone` 生成口令：6 位数字加字母，有效 24 小时，每次生成都替换旧口令并重新计时。
+- 访客输入口令后拿到一张通行证，到期时间就是口令的到期时间。到期后不能再创建或加入房间，但已在房间里的人可以继续，刷新和断线重连也不受影响（宽限 12 小时）。
+- 超级口令是 Worker secret，首次部署前必须设置，否则没有人能生成口令：
+
+```bash
+npx wrangler secret put GATE_ADMIN_CODE
+```
+
+单元测试：`npm run test:gate`。
+
 ### 部署
 
 ```bash

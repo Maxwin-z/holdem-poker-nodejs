@@ -4,8 +4,28 @@
     {
       "name": "web",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "start:web"],
+      "runtimeArgs": [
+        "run",
+        "start:web"
+      ],
       "port": 3000
+    },
+    {
+      "name": "worker",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "wrangler",
+        "dev",
+        "--port",
+        "8791",
+        "--var",
+        "JWT_SECRET:local-dev-secret",
+        "--var",
+        "GATE_ADMIN_CODE:local-admin-verse",
+        "--persist-to",
+        ".wrangler/gate-dev"
+      ],
+      "port": 8791
     }
   ]
 }

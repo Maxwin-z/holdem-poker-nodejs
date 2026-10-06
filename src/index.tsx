@@ -6,6 +6,7 @@ import { store } from './app/store';
 import { Provider } from 'react-redux';
 import * as serviceWorker from './serviceWorker';
 import { installCountdownAudioUnlock } from './features/room/countdownAudio';
+import { checkGateOnBoot } from './app/gate';
 
 // Local-network URLs are not trusted autoplay origins on mobile browsers.
 // Prime the countdown player on the first user gesture so later timer-driven
@@ -24,6 +25,8 @@ document.addEventListener('beforeinput', (event) => {
     event.preventDefault();
   }
 }, true);
+
+checkGateOnBoot();
 
 const container = document.getElementById('root');
 const root = createRoot(container!);

@@ -8,6 +8,7 @@ import { getPostflopAdvice } from "../../gto/postflop/advice";
 import { getPlayerAnalyticsStore } from "../analytics/player-analytics";
 import type { AnalyticsWindow } from "../../shared/playerAnalytics";
 import { getAiReplayStore } from "../replay/ai-replay-store";
+import { GATE_ENTRY_PATH } from "../../shared/gate";
 
 const router = new Router();
 export default router;
@@ -28,6 +29,12 @@ router.get("/json", (ctx) => {
 //     rooms: roomMap,
 //   };
 // });
+
+// The entry gate lives in the Cloudflare worker (cloudflare/worker.ts). This
+// server is the local development backend and lets everyone through.
+router.get(GATE_ENTRY_PATH, (ctx) => {
+  ctx.data = { state: "open" };
+});
 
 router.post("/register", (ctx) => {
   const { name, password, avatar } = ctx.request.body;

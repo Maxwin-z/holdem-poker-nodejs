@@ -1,4 +1,14 @@
 import { ApiRsp } from "../../ApiType";
+import { isGateClosed, leaveGate } from "../../app/gate";
+
+/** An expired pass sends the visitor back to the landing page. */
+function gated(rsp: any): ApiRsp {
+  if (isGateClosed(rsp)) {
+    leaveGate();
+    return { code: -1, error: rsp.error };
+  }
+  return rsp;
+}
 
 export function loadToken() {
   return localStorage["token"];
@@ -29,7 +39,7 @@ export async function createroom(
       "Content-Type": "application/json",
     },
   });
-  return await rsp.json();
+  return gated(await rsp.json());
 }
 
 export async function joinroom(roomid: string): Promise<ApiRsp> {
@@ -43,5 +53,5 @@ export async function joinroom(roomid: string): Promise<ApiRsp> {
       "Content-Type": "application/json",
     },
   });
-  return await rsp.json();
+  return gated(await rsp.json());
 }

@@ -13,6 +13,7 @@ import {
   setSelf,
   setUser,
 } from "../features/room/roomSlice";
+import { isGateClosed, leaveGate } from "./gate";
 import { AppDispatch, AppThunk } from "./store";
 
 let ws: WebSocket | undefined;
@@ -83,6 +84,10 @@ function handleMessage(msg: MessageEvent) {
 
   try {
     const data = JSON.parse(msg.data);
+    if (isGateClosed(data)) {
+      leaveGate();
+      return;
+    }
     if (data.code === -1) {
       message.error(data.error);
     }
