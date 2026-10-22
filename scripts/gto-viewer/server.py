@@ -20,7 +20,9 @@ holdem-notebook 的 gtolib，后者能透明解压 `.gtof.gz`）。这个文件�
 import argparse
 import json
 import os
+import random
 import re
+import sqlite3
 import sys
 import threading
 import traceback
@@ -123,6 +125,63 @@ def action_kind(label):
         if label.startswith(prefix):
             return kind
     return "bet"
+
+
+# --------------------------------------------------------------------------
+# 习题：/api/drill
+# --------------------------------------------------------------------------
+# 题库是离线生成的一份 sqlite（gto-trainer/pipeline/scripts/build_drill_bank.py），放在本文件旁边。
+# 取题不读策略库、不碰树缓存，所以不进 Viewer 的那把锁。
+
+DRILL_BANK = Path(os.environ.get("GTO_DRILL_BANK", HERE / "drill-bank.sqlite"))
+DRILL_MAX = 60
+
+
+def permute_suits(item, rng):
+    """题库里存的是规范牌面，花色总是从梅花排起，连着做几道一眼就看得出来。
+    发题时随机换一遍花色：牌面、转牌、手牌用同一个置换，策略不变（花色同构）。"""
+    order = list(SUITS)
+    rng.shuffle(order)
+    table = dict(zip(SUITS, order))
+
+    def cards(text):
+        return "".join(text[i] + table[text[i + 1]] for i in range(0, len(text), 2))
+
+    out = dict(item)
+    for key in ("flop", "board", "hero_hand"):
+        out[key] = cards(item[key])
+    out["history"] = [{"card": cards(s["card"])} if "card" in s else s for s in item["history"]]
+    return out
+
+
+def drill_items(kp, tiers, n, exclude, rng=random):
+    """按知识点 + 难度层取 n 道题。没做过的优先；不够就拿做过的补上并标 `seen`。"""
+    if not DRILL_BANK.exists():
+        raise ValueError("服务器上还没有题库文件（drill-bank.sqlite）")
+    tiers = [str(t) for t in (tiers or [])][:8]
+    if not kp or not tiers:
+        raise ValueError("要给 kp 和 tiers")
+    n = max(1, min(int(n or 20), DRILL_MAX))
+    exclude = set(exclude or [])
+    db = sqlite3.connect(f"file:{DRILL_BANK}?mode=ro", uri=True)
+    try:
+        marks = ",".join("?" * len(tiers))
+        rows = db.execute(f"SELECT id, body FROM items WHERE kp = ? AND tier IN ({marks})",
+                          [kp, *tiers]).fetchall()
+        meta = dict(db.execute("SELECT key, value FROM meta").fetchall())
+    finally:
+        db.close()
+    rng.shuffle(rows)
+    fresh = [r for r in rows if r[0] not in exclude]
+    stale = [r for r in rows if r[0] in exclude]
+    out = []
+    for item_id, body in (fresh + stale)[:n]:
+        item = permute_suits(json.loads(body), rng)
+        if item_id in exclude:
+            item["seen"] = True
+        out.append(item)
+    return {"ok": True, "kp": kp, "items": out, "available": len(rows),
+            "bank_version": meta.get("version")}
 
 
 class Viewer:
@@ -520,6 +579,43 @@ class Viewer:
         })
         return out
 
+    def reach_view(self, flop, scenario, steps):
+        """走到这个节点时双方的逐组合到达权重（真实花色），外加重解要的钱数。
+
+        给 App 在手机上现算河牌用：库只存到转牌，河牌子博弈的输入就是转牌末的到达范围 +
+        当时的底池与后手。花色置换在这里做完，App 那边不碰规范空间。
+        """
+        tree, canon, perm = self.load(flop, scenario)
+        history = self.canon_history(steps, perm)
+        money = self.walk_money(tree, history)
+        reach, node, w_known = self.reach(tree, canon, scenario, history)
+        assert node == money["node"], "两次走线结果不一致"
+        inv = inverse_perm(perm)
+        cpb = money["chips_per_bb"]
+        sides = []
+        for side in (0, 1):
+            row = {}
+            for combo in tree.combos[side]:
+                w = reach[side][self.B.combo_slot(combo)]
+                if w > 0:
+                    row[self.B.apply_perm_hand(combo, inv)] = round(w, 6)
+            sides.append(row)
+        meta = tree.meta
+        stacks = [money["eff_chips"] - money["invested"][s] - money["street"][s] for s in (0, 1)]
+        return {
+            "ok": True,
+            "scenario": scenario,
+            "flop": "".join(parse_cards(flop)),
+            "pot_bb": money["pot_chips"] / cpb,
+            "stacks_bb": [c / cpb for c in stacks],
+            "chips_per_bb": cpb,
+            "weights": {"oop": sides[0], "ip": sides[1]},
+            "weights_known": {"oop": w_known[0], "ip": w_known[1]},
+            # 建树参数照抄解库时的配置，重解出来的菜单才和库里同一条线对得上
+            "menu": meta.get("bet_sizes", {}),
+            "raise_cap": meta.get("raise_cap"),
+        }
+
     def hand_view(self, flop, scenario, steps, hand):
         """指定一手具体的牌：它属于哪一侧、在当前节点怎么打、翻牌根节点的逐动作 EV。"""
         tree, canon, perm = self.load(flop, scenario)
@@ -890,12 +986,21 @@ class Handler(BaseHTTPRequestHandler):
 
         path = self.path.split("?")[0]
         try:
+            if path == "/api/drill":
+                return self._send(200, drill_items(req.get("kp"), req.get("tiers"),
+                                                   req.get("n"), req.get("exclude")))
             flop = "".join(parse_cards(req.get("flop", "")))
             if path == "/api/node":
                 if len(flop) != 6:
                     raise ValueError("翻牌要三张，例如 Ah7h2c")
                 with self.viewer.lock:
                     return self._send(200, self.viewer.node_view(
+                        flop, req["scenario"], req.get("history")))
+            if path == "/api/reach":
+                if len(flop) != 6:
+                    raise ValueError("翻牌要三张，例如 Ah7h2c")
+                with self.viewer.lock:
+                    return self._send(200, self.viewer.reach_view(
                         flop, req["scenario"], req.get("history")))
             if path == "/api/combos":
                 with self.viewer.lock:

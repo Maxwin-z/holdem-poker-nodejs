@@ -5,4 +5,6 @@ set -euo pipefail
 HOST="${1:-ecs-ark}"
 cd "$(dirname "$0")/.."
 scp server.py lib_backend.py handeval.py index.html "$HOST:/opt/gto-viewer/app/"
+# 习题题库（/api/drill）：gto-trainer/pipeline/scripts/build_drill_bank.py 的产物，不进 git
+if [ -f drill-bank.sqlite ]; then scp drill-bank.sqlite "$HOST:/opt/gto-viewer/app/"; fi
 ssh "$HOST" 'systemctl restart gto-viewer && sleep 2 && systemctl is-active gto-viewer && journalctl -u gto-viewer -n 4 --no-pager'
