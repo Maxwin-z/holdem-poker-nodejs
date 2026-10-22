@@ -1,10 +1,30 @@
 # 加进 /etc/caddy/sites-enabled/gto-library.caddy 的 gto.jizuobiao.xyz 站点块里，
 # 必须排在兜底那条 `reverse_proxy 127.0.0.1:5310` 前面。
-# 改密码：caddy hash-password --plaintext '新密码'，把下面的 hash 换掉，systemctl reload caddy。
+#
+# 账号（这里只放 bcrypt 哈希，明文不进 git）：
+#   gto      浏览器用。
+#   app      开发版 App 用（gto-trainer/apple/GtoLookup 的 Debug 构建）。
+#   app-1-0  App Store 1.0 版用。
+#
+# App 的账号密码是构建时打进安装包的，拆包就拿得到 —— 不指望藏住，当作**可吊销的
+# App 密钥**：每个上架版本一个账号（app-1-0、app-1-1……）。挡批量抓库、防压垮服务器
+# 靠的是 server.py 里的按 IP 限流，不是这个密码。
+#
+# 发新版 / 某个版本的密码泄露了：
+#   1. 生成新账号（密码只用字母数字 —— xcconfig 里 `//` 是注释、`$(` 是变量替换）：
+#        printf '%s\n' '新密码' | caddy hash-password      # 从标准输入读，别放命令行
+#   2. 把 `app-<新版本> <hash>` 加到下面，同步改服务器上的文件，
+#      caddy validate --config /etc/caddy/Caddyfile && systemctl reload caddy。
+#   3. 明文只写进 gto-trainer/apple/GtoLookup/Secrets.xcconfig（gitignore）的
+#      GTO_APP_USER / GTO_APP_PASSWORD，出包、上架。
+#   4. 泄露的那个：新版上架、用户大多更新之后，从这里和服务器上删掉旧账号再 reload ——
+#      还停在旧版的用户会开始收到 401，这就是吊销的代价，所以泄露才删，平常可以留着。
 redir /viewer /viewer/ 308
 handle_path /viewer/* {
 	basic_auth {
-		gto $2a$14$<bcrypt-hash>
+		gto $2a$14$xM/KXDWYg7XXV05WcC1Gnebu61Zmzq4EnI.nFtBDH5PEhZEJ/a2ui
+		app $2a$14$Fbe7z.ZOlpJzzv07XUlCsuNUB0ZNGoJuN1EbdQPfgmgjWg7LDYhNS
+		app-1-0 $2a$14$PRXTv4n0zBCZXp4RGrILte.CXOIcre8T50x7rFuG2zL3S8IrtlM5u
 	}
 	reverse_proxy 127.0.0.1:5313
 }

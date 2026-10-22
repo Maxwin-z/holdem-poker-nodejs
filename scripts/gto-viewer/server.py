@@ -18,13 +18,16 @@ holdem-notebook 的 gtolib，后者能透明解压 `.gtof.gz`）。这个文件�
 """
 
 import argparse
+import ipaddress
 import json
+import math
 import os
 import random
 import re
 import sqlite3
 import sys
 import threading
+import time
 import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -946,23 +949,116 @@ class Viewer:
         }
 
 
+# --------------------------------------------------------------------------
+# 按 IP 限流
+# --------------------------------------------------------------------------
+# App 的账号密码是打进安装包的，拆包就能拿到，所以挡批量抓库、防这台 3.8 GB 的
+# 小机器被压垮，靠的是这一层：每个客户端 IP 一个令牌桶。Caddy 的 rate_limit 是
+# 第三方插件，线上那份 Caddy 没编进去，所以做在应用里。
+
+class IpRateLimiter:
+    """每个客户端 IP 一个令牌桶，整张表一把锁（ThreadingHTTPServer 会并发进来）。
+
+    表不能无限长：闲到桶已经回满（`burst / rate` 秒没来）的条目跟一个新 IP 没有
+    区别，定期删掉。再加一道条目数硬上限兜底 —— 真被大量不同 IP 打的时候，
+    先扔最久没来的（被扔掉的下次来按满桶算，只是放宽，不会误伤）。
+    """
+
+    SWEEP_EVERY = 60        # 秒
+
+    def __init__(self, rate, burst, max_ips=10000):
+        self.rate, self.burst, self.max_ips = rate, burst, max_ips
+        self.buckets = {}   # ip → [剩余令牌, 上次更新时刻, 这一轮超限是否已打过日志]
+        self.lock = threading.Lock()
+        self.swept = time.monotonic()
+
+    def take(self, ip):
+        """拿一个令牌。拿到返回 (0, False)；拿不到返回 (要等几秒, 是否这一轮第一次超限)。"""
+        with self.lock:
+            now = time.monotonic()
+            if now - self.swept > self.SWEEP_EVERY or len(self.buckets) >= self.max_ips:
+                self._sweep(now)
+            b = self.buckets.get(ip)
+            if b is None:
+                b = self.buckets[ip] = [self.burst, now, False]
+            else:
+                b[0] = min(self.burst, b[0] + (now - b[1]) * self.rate)
+                b[1] = now
+            if b[0] >= 1:
+                b[0] -= 1
+                b[2] = False
+                return 0, False
+            first, b[2] = not b[2], True
+            return (1 - b[0]) / self.rate, first
+
+    def _sweep(self, now):
+        idle = self.burst / self.rate
+        self.buckets = {ip: b for ip, b in self.buckets.items() if now - b[1] < idle}
+        if len(self.buckets) >= self.max_ips * 3 // 4:
+            recent = sorted(self.buckets.items(), key=lambda kv: kv[1][1])
+            self.buckets = dict(recent[-(self.max_ips // 2):])
+        self.swept = now
+
+
+def ip_key(ip):
+    """限流按什么算「同一个客户端」：IPv4 按单个地址；IPv6 按 /64 ——
+    一台设备通常就拿到一整个 /64，按单个地址算的话换个后缀就是新桶。"""
+    try:
+        addr = ipaddress.ip_address(ip)
+    except ValueError:
+        return ip[:64]
+    if addr.version == 6:
+        return str(ipaddress.ip_network(f"{addr}/64", strict=False))
+    return str(addr)
+
+
 class Handler(BaseHTTPRequestHandler):
     viewer = None
+    limiter = None
     server_version = "gto-viewer/1"
 
     def log_message(self, fmt, *args):  # 默认实现会把每个请求打到 stderr
         pass
 
-    def _send(self, code, body, ctype="application/json; charset=utf-8"):
+    def _send(self, code, body, ctype="application/json; charset=utf-8", headers=()):
         data = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
+        for name, value in headers:
+            self.send_header(name, value)
         self.end_headers()
         self.wfile.write(data)
 
+    def client_ip(self):
+        """真实客户端 IP。线上前面是 Caddy（同机 127.0.0.1 反代过来），它会用真实对端
+        改写 X-Forwarded-For（不信任客户端自己带的），所以取第一个；对端不是本机时
+        这个头谁都能伪造，一律不信。"""
+        peer = self.client_address[0]
+        if peer == "127.0.0.1":
+            first = self.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+            if first:
+                return first
+        return peer
+
+    def _throttled(self):
+        """超限就回 429，返回 True。"""
+        if self.limiter is None:
+            return False
+        ip = ip_key(self.client_ip())
+        wait, first = self.limiter.take(ip)
+        if not wait:
+            return False
+        if first:   # 一轮超限只记一行，别让抓库的把日志也刷爆
+            print(f"限流 {ip} {self.command} {self.path.split('?')[0]}", flush=True)
+        self._send(429, {"ok": False, "error": "请求太频繁，请稍后再试"},
+                   headers=[("Retry-After", str(math.ceil(wait)))])
+        return True
+
     def do_GET(self):
+        if self._throttled():
+            return
         path = self.path.split("?")[0]
         if path in ("/", "/index.html"):
             page = HERE / "index.html"
@@ -980,7 +1076,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            req = json.loads(self.rfile.read(length) or b"{}")
+            body = self.rfile.read(length)
+        except Exception as e:
+            return self._send(400, {"ok": False, "error": f"报文不合法: {e}"})
+        # 先把请求体读完再判限流：带着没读的数据关连接，内核会回 RST，
+        # Caddy 那边看到的就是连接被重置（502），而不是这个 429。
+        if self._throttled():
+            return
+        try:
+            req = json.loads(body or b"{}")
         except Exception as e:
             return self._send(400, {"ok": False, "error": f"报文不合法: {e}"})
 
@@ -1068,6 +1172,12 @@ def main():
     ap.add_argument("--lan", action="store_true",
                     help="绑 0.0.0.0，同一个 Wi-Fi 下手机可以打开；服务无鉴权，只在可信网络里用")
     ap.add_argument("--port", type=int, default=int(os.environ.get("GTO_VIEWER_PORT", "5312")))
+    # 正常用法：点一下发 1～3 个请求，学习页一次 /api/drill 取一组题。每秒补 2 个、
+    # 桶深 40，人连着猛点几十秒也碰不到；抓库的被压到每个 IP 每秒 2 个。
+    ap.add_argument("--rate", type=float, default=float(os.environ.get("GTO_VIEWER_RATE", "2")),
+                    help="限流：每个客户端 IP 每秒补充几个请求（令牌桶）。0 = 不限流")
+    ap.add_argument("--burst", type=float, default=float(os.environ.get("GTO_VIEWER_BURST", "40")),
+                    help="限流：桶深，即一个 IP 最多能连发多少个请求")
     args = ap.parse_args()
 
     if not Path(args.lib).is_dir():
@@ -1078,9 +1188,13 @@ def main():
 
     host = "0.0.0.0" if args.lan else args.host
     Handler.viewer = Viewer(args.lib, args.cache_size, args.gtolib, args.pipeline_scripts)
+    if args.rate > 0:
+        Handler.limiter = IpRateLimiter(args.rate, max(1.0, args.burst))
     scen = Handler.viewer.scenarios()
     print(f"策略库 {args.lib}（读取器 {Handler.viewer.B.name}）")
     print("剧本：" + "、".join(f"{s['id']}({s['faces']})" for s in scen))
+    print(f"限流   每个 IP 每秒 {args.rate:g} 个，最多连发 {args.burst:g} 个" if args.rate > 0
+          else "限流   关")
     print(f"本机   http://127.0.0.1:{args.port}")
     if host != "127.0.0.1":
         print(f"手机   http://{lan_ip()}:{args.port}   （同一个 Wi-Fi）")

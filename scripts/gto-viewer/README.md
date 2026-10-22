@@ -33,10 +33,17 @@ python3 scripts/gto-viewer/server.py --lib /path/to/v1 --port 5312
   盘还剩 17 GB，要传的话上行 1.44 MB/s ≈ 1.5 小时。
 - 内存：实测 57 MB（`MemoryMax=350M` 兜底）。这台机器 3.9 GB 无 swap 且跑着
   jizuobiao 生产，所以缓存只留 2 棵树、`Nice=10`。
-- 改密码：`caddy hash-password --plaintext '新密码'`，换掉
+- 账号：`gto` 给浏览器，`app` 给开发版 App，`app-<版本>`（如 `app-1-0`）给每个上架版本。
+  App 的密码在安装包里拆得出来，当作可吊销的密钥用：泄露了就发新版换新账号、删旧账号。
+  轮换步骤写在 `deploy/caddy-viewer.snippet` 的注释里。
+- 改密码：`caddy hash-password`（从标准输入读，别把明文放命令行），换掉
   `/etc/caddy/sites-enabled/gto-library.caddy` 里 `/viewer` 段的 hash，`systemctl reload caddy`。
-- 更新代码：`./deploy/deploy.sh`（scp 三个文件 + 重启，不碰 Caddy 和库）。
-  部署产物在 `deploy/`：systemd unit、Caddy 片段。
+- 限流：每个客户端 IP 一个令牌桶（`--rate 2 --burst 40`，见 `deploy/gto-viewer.service`），
+  超了回 429。IP 取 Caddy 传来的 `X-Forwarded-For`，只在对端是 127.0.0.1 时才信。
+  `--rate 0` 关掉。
+- 更新代码：`./deploy/deploy.sh`（scp 应用文件 + 重启，不碰 Caddy 和库）。
+  部署产物在 `deploy/`：systemd unit、Caddy 片段。**unit 文件 deploy.sh 不传**，改了要手动
+  scp 到 `/etc/systemd/system/` 再 `systemctl daemon-reload`。
 
 ## 手机上看
 

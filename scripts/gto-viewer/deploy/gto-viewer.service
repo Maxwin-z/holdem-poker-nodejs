@@ -18,7 +18,11 @@ ExecStart=/usr/bin/python3 /opt/gto-viewer/app/server.py \
     --lib /opt/gto-library/v1all \
     --gtolib /opt/gto-library-v2/app \
     --host 127.0.0.1 --port 5313 \
-    --cache-size 2
+    --cache-size 2 \
+    --rate 2 --burst 40
+# ↑ 按 IP 限流（令牌桶，IP 取 Caddy 传来的 X-Forwarded-For）：每秒补 2 个、最多连发 40 个，
+# 超了回 429。App 的账号密码在安装包里拆得出来，挡批量抓库靠的是这一条，不是密码。
+# 注意 deploy.sh 不传这个文件：改了要手动 scp 到 /etc/systemd/system/ 再 daemon-reload。
 Restart=always
 RestartSec=3
 # 这台机器 3.8 GB 没有 swap，还养着 manim-web（jizuobiao 生产）和两个库服务。
