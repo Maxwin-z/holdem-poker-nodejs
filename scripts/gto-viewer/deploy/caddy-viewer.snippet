@@ -26,5 +26,9 @@ handle_path /viewer/* {
 		app $2a$14$Fbe7z.ZOlpJzzv07XUlCsuNUB0ZNGoJuN1EbdQPfgmgjWg7LDYhNS
 		app-1-0 $2a$14$PRXTv4n0zBCZXp4RGrILte.CXOIcre8T50x7rFuG2zL3S8IrtlM5u
 	}
-	reverse_proxy 127.0.0.1:5313
+	# 把认过的用户名传给 server.py（覆盖客户端自己带的同名头）：豁免名单里的 `gto`（浏览器）
+	# 不用 token，其余账号（app、app-1-0……）要带 /api/session 换来的 X-Gto-Session。
+	reverse_proxy 127.0.0.1:5313 {
+		header_up X-Auth-User {http.auth.user.id}
+	}
 }

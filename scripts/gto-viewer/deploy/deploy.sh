@@ -1,10 +1,22 @@
 #!/usr/bin/env bash
-# 把速查更新到线上。只覆盖应用文件 + 重启服务：不碰 Caddy、不碰策略库、
+# 把速查更新到线上。只覆盖应用文件 + 装依赖 + 重启服务：不碰 Caddy、不碰策略库、
 # 不碰旁边那两个库服务（:5310 给 codecrab.dev 的 Worker，:5311 给 notebook）。
+# unit 文件和 billing.env 也不传（见 README「付费」一节的首次部署步骤）。
 set -euo pipefail
 HOST="${1:-ecs-ark}"
 cd "$(dirname "$0")/.."
-scp server.py lib_backend.py handeval.py index.html "$HOST:/opt/gto-viewer/app/"
+# 先查 billing.env 在不在：unit 里 EnvironmentFile 没有 `-` 前缀，文件不在服务就起不来
+ssh "$HOST" 'test -f /opt/gto-viewer/billing.env' || {
+  echo "✗ $HOST 上没有 /opt/gto-viewer/billing.env —— 先按 README「付费」一节建好再部署" >&2; exit 2; }
+ssh "$HOST" 'mkdir -p /opt/gto-viewer/app/certs'
+scp server.py lib_backend.py handeval.py billing.py index.html requirements.txt "$HOST:/opt/gto-viewer/app/"
+scp certs/AppleRootCA-G3.cer "$HOST:/opt/gto-viewer/app/certs/"
 # 习题题库（/api/drill）：gto-trainer/pipeline/scripts/build_drill_bank.py 的产物，不进 git
 if [ -f drill-bank.sqlite ]; then scp drill-bank.sqlite "$HOST:/opt/gto-viewer/app/"; fi
-ssh "$HOST" 'systemctl restart gto-viewer && sleep 2 && systemctl is-active gto-viewer && journalctl -u gto-viewer -n 4 --no-pager'
+# venv 放在 app/ 外面，scp 覆盖应用文件不会动到它；依赖版本钉在 requirements.txt
+ssh "$HOST" 'set -e
+  [ -x /opt/gto-viewer/venv/bin/python ] || python3 -m venv /opt/gto-viewer/venv
+  /opt/gto-viewer/venv/bin/pip install -q --disable-pip-version-check -r /opt/gto-viewer/app/requirements.txt
+  grep -q "EnvironmentFile=/opt/gto-viewer/billing.env" /etc/systemd/system/gto-viewer.service ||
+    echo "⚠️  线上的 unit 还是旧的（不带 billing.env）：付费没开。scp deploy/gto-viewer.service 过去再 daemon-reload"'
+ssh "$HOST" 'systemctl restart gto-viewer && sleep 2 && systemctl is-active gto-viewer && journalctl -u gto-viewer -n 8 --no-pager'

@@ -37,6 +37,7 @@ REPO = HERE.parent.parent
 sys.path.insert(0, str(HERE))
 
 import handeval                      # noqa: E402
+from billing import Billing, SessionError  # noqa: E402  （Apple 的库只在开了付费时才导入）
 from lib_backend import make_backend  # noqa: E402  （路径插入之后才能导入）
 
 RANKS = "23456789TJQKA"
@@ -1012,9 +1013,34 @@ def ip_key(ip):
     return str(addr)
 
 
+# --------------------------------------------------------------------------
+# 付费关卡（billing.py；gto-trainer apple/GtoLookup/DESIGN.md §9.4）
+# --------------------------------------------------------------------------
+# 翻后这几个接口按「局面」记免费额度：剧本 + 规范翻牌（换花色绕不开）。
+# 同一个局面里随便走线、点手牌、算河牌（/api/reach）都不另扣。
+SPOT_PATHS = frozenset({"/api/node", "/api/combos", "/api/explain", "/api/reach", "/api/hand"})
+GATED_PATHS = SPOT_PATHS | {"/api/drill"}
+
+
+class Denied(Exception):
+    """关卡拦下：直接回这个状态码和报文。"""
+
+    def __init__(self, status, body, headers=()):
+        super().__init__(body.get("error"))
+        self.status, self.body, self.headers = status, body, list(headers)
+
+
+class Pass:
+    """关卡放行：免费用户这次记了哪个局面（查询出错要退回），以及要带的响应头。"""
+
+    def __init__(self, claims=None, spot=None, new=False, headers=()):
+        self.claims, self.spot, self.new, self.headers = claims, spot, new, list(headers)
+
+
 class Handler(BaseHTTPRequestHandler):
     viewer = None
     limiter = None
+    billing = None      # None = 付费关（没设 GTO_SESSION_SECRET），谁都不查 token
     server_version = "gto-viewer/1"
 
     def log_message(self, fmt, *args):  # 默认实现会把每个请求打到 stderr
@@ -1041,6 +1067,63 @@ class Handler(BaseHTTPRequestHandler):
             if first:
                 return first
         return peer
+
+    def auth_user(self):
+        """Caddy 认过的 Basic Auth 用户名（`header_up X-Auth-User {http.auth.user.id}`，
+        会覆盖客户端自己带的同名头）。和 X-Forwarded-For 一样，只在对端是本机时才信。"""
+        if self.client_address[0] == "127.0.0.1":
+            return self.headers.get("X-Auth-User", "").strip() or None
+        return None
+
+    def _gate(self, path, req):
+        """查库之前过一道：要不要 token、是不是 Pro、免费额度够不够。拦下就抛 Denied。"""
+        billing = self.billing
+        if billing is None or path not in GATED_PATHS or billing.is_exempt(self.auth_user()):
+            return Pass()
+        claims = billing.check_token(self.headers.get("X-Gto-Session", "").strip())
+        if claims is None:
+            raise Denied(403, {"ok": False, "code": "session_required",
+                               "error": "要先向服务器登记 App Store 账号（token 没带、过期或不对）"})
+        if claims["plan"] == "pro":
+            return Pass(claims)
+        if path == "/api/drill":
+            if not billing.learn_allowed(claims, req.get("kp")):
+                raise Denied(402, {"ok": False, "code": "pro_required", "reason": "learn_level",
+                                   "error": "这个单元要升级到 Pro"})
+            return Pass(claims)
+        spot = self._spot(req)
+        if spot is None:
+            # 牌面 / 剧本不成形就直接挡掉：/api/combos 这几个接口自己不查翻牌是不是三张，
+            # 放过去等于给了一条不记额度的路
+            raise Denied(400, {"ok": False, "error": "翻牌要三张（例如 Ah7h2c），还要给剧本"})
+        allowed, new, left = billing.charge(claims, spot)
+        headers = [("X-Gto-Spots-Left", str(left))]
+        if not allowed:
+            raise Denied(402, {"ok": False, "code": "pro_required", "reason": "daily_spots",
+                               "error": f"今天的 {billing.free_spots} 个免费局面用完了"}, headers)
+        return Pass(claims, spot, new, headers)
+
+    def _spot(self, req):
+        """局面的键：剧本 + 规范翻牌，和 Viewer.load 用同一个 canon_with_perm。"""
+        flop = "".join(parse_cards(req.get("flop", "")))
+        scenario = req.get("scenario")
+        if len(flop) != 6 or not isinstance(scenario, str) or not scenario:
+            return None
+        try:
+            canon, _ = self.viewer.B.canon_with_perm(flop)
+        except Exception:
+            return None
+        return f"{scenario}:{canon}"
+
+    def _session(self, req):
+        """POST /api/session：Apple 签名 → token + 额度。付费关着就跟没有这个接口一样（404），
+        App 见 404 就不带 token —— 这也是连旧版服务端时的走法。"""
+        if self.billing is None:
+            return self._send(404, {"ok": False, "error": "没有这个路径"})
+        try:
+            return self._send(200, self.billing.open_session(req))
+        except SessionError as e:
+            return self._send(e.status, {"ok": False, "error": e.message, "code": e.code})
 
     def _throttled(self):
         """超限就回 429，返回 True。"""
@@ -1089,43 +1172,54 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(400, {"ok": False, "error": f"报文不合法: {e}"})
 
         path = self.path.split("?")[0]
+        if not isinstance(req, dict):
+            return self._send(400, {"ok": False, "error": "报文要是 JSON 对象"})
+        if path == "/api/session":
+            return self._session(req)
         try:
-            if path == "/api/drill":
-                return self._send(200, drill_items(req.get("kp"), req.get("tiers"),
-                                                   req.get("n"), req.get("exclude")))
-            flop = "".join(parse_cards(req.get("flop", "")))
-            if path == "/api/node":
-                if len(flop) != 6:
-                    raise ValueError("翻牌要三张，例如 Ah7h2c")
-                with self.viewer.lock:
-                    return self._send(200, self.viewer.node_view(
-                        flop, req["scenario"], req.get("history")))
-            if path == "/api/reach":
-                if len(flop) != 6:
-                    raise ValueError("翻牌要三张，例如 Ah7h2c")
-                with self.viewer.lock:
-                    return self._send(200, self.viewer.reach_view(
-                        flop, req["scenario"], req.get("history")))
-            if path == "/api/combos":
-                with self.viewer.lock:
-                    return self._send(200, self.viewer.combo_view(
-                        flop, req["scenario"], req.get("history"), req["hand"]))
-            if path == "/api/hand":
-                hand = "".join(parse_cards(req.get("hand", "")))
-                if len(hand) != 4:
-                    raise ValueError("手牌要两张，例如 AhKd")
-                with self.viewer.lock:
-                    return self._send(200, self.viewer.hand_view(
-                        flop, req["scenario"], req.get("history"), hand))
-            if path == "/api/explain":
-                with self.viewer.lock:
-                    return self._send(200, self.viewer.explain(
-                        flop, req["scenario"], req.get("history"), req["hand"],
-                        req.get("side")))
-            return self._send(404, {"ok": False, "error": "没有这个路径"})
+            gate = self._gate(path, req)
+        except Denied as d:
+            return self._send(d.status, d.body, headers=d.headers)
+        try:
+            body = self._dispatch(path, req)
         except Exception as e:
+            if gate.new:
+                self.billing.refund(gate.claims, gate.spot)
             traceback.print_exc()
             return self._send(400, {"ok": False, "error": f"{type(e).__name__}: {e}"})
+        if body is None:
+            return self._send(404, {"ok": False, "error": "没有这个路径"})
+        return self._send(200, body, headers=gate.headers)
+
+    def _dispatch(self, path, req):
+        """查库。返回响应体；没有这个路径返回 None；查询出错抛异常（回 400）。"""
+        if path == "/api/drill":
+            return drill_items(req.get("kp"), req.get("tiers"), req.get("n"), req.get("exclude"))
+        flop = "".join(parse_cards(req.get("flop", "")))
+        if path == "/api/node":
+            if len(flop) != 6:
+                raise ValueError("翻牌要三张，例如 Ah7h2c")
+            with self.viewer.lock:
+                return self.viewer.node_view(flop, req["scenario"], req.get("history"))
+        if path == "/api/reach":
+            if len(flop) != 6:
+                raise ValueError("翻牌要三张，例如 Ah7h2c")
+            with self.viewer.lock:
+                return self.viewer.reach_view(flop, req["scenario"], req.get("history"))
+        if path == "/api/combos":
+            with self.viewer.lock:
+                return self.viewer.combo_view(flop, req["scenario"], req.get("history"), req["hand"])
+        if path == "/api/hand":
+            hand = "".join(parse_cards(req.get("hand", "")))
+            if len(hand) != 4:
+                raise ValueError("手牌要两张，例如 AhKd")
+            with self.viewer.lock:
+                return self.viewer.hand_view(flop, req["scenario"], req.get("history"), hand)
+        if path == "/api/explain":
+            with self.viewer.lock:
+                return self.viewer.explain(flop, req["scenario"], req.get("history"), req["hand"],
+                                           req.get("side"))
+        return None
 
 
 def lan_ip():
@@ -1178,6 +1272,14 @@ def main():
                     help="限流：每个客户端 IP 每秒补充几个请求（令牌桶）。0 = 不限流")
     ap.add_argument("--burst", type=float, default=float(os.environ.get("GTO_VIEWER_BURST", "40")),
                     help="限流：桶深，即一个 IP 最多能连发多少个请求")
+    # 付费（billing.py）：设了 GTO_SESSION_SECRET 才开，其余配置也在环境变量里（README）
+    ap.add_argument("--usage-db", default=os.environ.get("GTO_USAGE_DB", str(HERE / "usage.sqlite")),
+                    help="免费额度表（sqlite）。线上在 /var/lib/gto-viewer（unit 里的 StateDirectory）")
+    ap.add_argument("--require-billing", action="store_true",
+                    help="没设 GTO_SESSION_SECRET 就不启动 —— 线上带着，免得付费悄悄关掉")
+    ap.add_argument("--trust-xcode-storekit", metavar="CERT",
+                    help="只在本机测试用：也认 Xcode 本地 StoreKit 测试签的 JWS（证书从 Xcode 的 "
+                         "Editor › Save Public Certificate 导出）。线上绝不能带")
     args = ap.parse_args()
 
     if not Path(args.lib).is_dir():
@@ -1190,11 +1292,26 @@ def main():
     Handler.viewer = Viewer(args.lib, args.cache_size, args.gtolib, args.pipeline_scripts)
     if args.rate > 0:
         Handler.limiter = IpRateLimiter(args.rate, max(1.0, args.burst))
+    Handler.billing = Billing.from_env(args.usage_db, xcode_cert=args.trust_xcode_storekit)
+    if Handler.billing is None and (args.require_billing or args.trust_xcode_storekit):
+        print("✗ 没设 GTO_SESSION_SECRET，付费开不了（--require-billing / --trust-xcode-storekit 要它）",
+              file=sys.stderr)
+        sys.exit(2)
     scen = Handler.viewer.scenarios()
     print(f"策略库 {args.lib}（读取器 {Handler.viewer.B.name}）")
     print("剧本：" + "、".join(f"{s['id']}({s['faces']})" for s in scen))
     print(f"限流   每个 IP 每秒 {args.rate:g} 个，最多连发 {args.burst:g} 个" if args.rate > 0
           else "限流   关")
+    b = Handler.billing
+    if b is None:
+        print("付费   关（没设 GTO_SESSION_SECRET）：不查 token，/api/session 回 404")
+    else:
+        print(f"付费   开：认 {'、'.join(b.verifier.environments)} 的签名；免费每天 {b.free_spots} 个局面、"
+              f"学习到 {b.free_kp_prefix}；豁免 {'、'.join(sorted(b.exempt)) or '无'}；额度表 {args.usage_db}")
+        if "Production" not in b.verifier.environments:
+            print("⚠️  没设 GTO_APP_APPLE_ID：只认沙盒，正式环境的购买换不到 token")
+        if args.trust_xcode_storekit:
+            print("⚠️  --trust-xcode-storekit：Xcode 本地测试签的凭证也算数，只能在本机用")
     print(f"本机   http://127.0.0.1:{args.port}")
     if host != "127.0.0.1":
         print(f"手机   http://{lan_ip()}:{args.port}   （同一个 Wi-Fi）")

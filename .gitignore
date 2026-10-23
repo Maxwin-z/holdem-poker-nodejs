@@ -36,3 +36,6 @@ dist/
 __pycache__/
 *.pyc
 /scripts/gto-viewer/drill-bank.sqlite
+# 免费额度表（本机跑付费时的默认位置；线上在 /var/lib/gto-viewer）
+/scripts/gto-viewer/usage.sqlite*
+/scripts/gto-viewer/venv/

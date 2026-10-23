@@ -1,0 +1,4 @@
+# 只有付费（billing.py）要用：验 App Store 签的 JWS。速查本身只用标准库，
+# 没设 GTO_SESSION_SECRET 时不导入它，本机 `npm run gto:viewer` 不装也能跑。
+# 线上装在 /opt/gto-viewer/venv（deploy/deploy.sh 会建）。导入后进程多约 30 MB。
+app-store-server-library==3.1.2

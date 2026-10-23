@@ -45,6 +45,75 @@ python3 scripts/gto-viewer/server.py --lib /path/to/v1 --port 5312
   部署产物在 `deploy/`：systemd unit、Caddy 片段。**unit 文件 deploy.sh 不传**，改了要手动
   scp 到 `/etc/systemd/system/` 再 `systemctl daemon-reload`。
 
+## 付费（iOS App「GTO Lookup」）
+
+设计在 gto-trainer 的 `apple/GtoLookup/DESIGN.md` §9。翻后（`/api/node`、`/api/combos`、
+`/api/explain`、`/api/reach`、`/api/hand`）和学习（`/api/drill`）要 token；免费每天 3 个新局面
+（局面 = 剧本 × 规范翻牌，换花色绕不开；当天开过的局面随便看）、学习到 L2（kp 前缀 `S1H.F`），
+Pro 不限。代码在 `billing.py`，测试 `python3 test_billing.py`（不连 Apple；装了
+`requirements.txt` 还会多测证书那几项）。
+
+| 接口 | 说明 |
+|---|---|
+| `POST /api/session` | 入 `{"app_transaction": JWS, "transactions": [JWS, …]}`，用 Apple 官方库验签（正式 / 沙盒按 JWS 里的环境挑）；出 `{ok, token, expires_at, plan, pro_until, product_id, quota: {spots_per_day, spots_left, resets_at, free_kp_prefix}}`，时间都是 Unix 秒。AppTransaction 没给 → 400 `app_transaction_required`，验不过 → 403 `app_transaction_invalid`。某一笔交易不算数（过期、退款、不是 Pro 商品、`appTransactionId` 对不上）只是跳过它，日志里记原因 |
+| 查库请求 | 头 `X-Gto-Session: <token>`。没带 / 过期 / 签名不对 → 403 `session_required`（App 重换一次再试）；免费额度满 → 402 `pro_required` + `reason: daily_spots`；学习单元要 Pro → 402 + `reason: learn_level`。免费用户的翻后响应带 `X-Gto-Spots-Left`。查询本身出错（400）不扣额度 |
+| `GET /api/scenarios`、页面 | 不要 token |
+
+- token 是服务器自己签的 HMAC-SHA256，内容 `{atid, plan, pro_until, exp}`，`exp = min(24 小时后, pro_until)`，
+  验它不查库。订阅到期 / 退款最多晚 24 小时生效（1.0 不接 App Store 服务器通知）。
+- 用户身份是 `appTransactionId`（一个 Apple 账号 × 本 App，换设备重装不变）。额度表
+  `usage.sqlite`，主键 `(atid, day, spot)`，`day` 按 UTC；每次写入顺手删掉昨天之前的行。
+- 浏览器账号 `gto` 不受影响：Caddy 用 `header_up X-Auth-User {http.auth.user.id}` 把认过的用户名
+  传过来（只在对端是 127.0.0.1 时才信），在豁免名单里就不查 token。开发版的 `app` 也走 token。
+- **没设 `GTO_SESSION_SECRET` 就是付费关**：不查 token，`/api/session` 回 404，App 当旧服务端处理。
+  本机 `npm run gto:viewer` 默认就是这样，不用装依赖。线上 unit 带 `--require-billing`，没密钥不启动。
+
+环境变量（线上写在 `/opt/gto-viewer/billing.env`，**不进 git**，unit 里 `EnvironmentFile=` 读）：
+
+| 变量 | 默认 | 说明 |
+|---|---|---|
+| `GTO_SESSION_SECRET` | —（必填） | 签 token 的密钥。`openssl rand -hex 32` 生成 |
+| `GTO_APP_APPLE_ID` | — | App 的数字 Apple ID（ASC 的 App 信息页）。**不设只认沙盒**，正式环境的购买换不到 token（启动时会打警告） |
+| `GTO_BUNDLE_ID` | `dev.gtotrainer.lookup` | |
+| `GTO_FREE_SPOTS` | `3` | 免费每天几个新局面 |
+| `GTO_FREE_KP_PREFIX` | `S1H.F` | 免费能做的学习单元（kp 前缀） |
+| `GTO_SESSION_EXEMPT` | `gto` | 不查 token 的 Basic Auth 账号，逗号分隔 |
+| `GTO_USAGE_DB` | `./usage.sqlite` | 额度表；线上用 `--usage-db /var/lib/gto-viewer/usage.sqlite` |
+
+改额度要 `systemctl restart gto-viewer`（会重启线上速查，先问）。
+
+**首次上线**（会重启线上速查，先问用户）：
+
+```bash
+# 1. 服务器上建 env 文件（systemd 以 root 读，600 就行）
+ssh ecs-ark 'umask 077; printf "GTO_SESSION_SECRET=%s\nGTO_APP_APPLE_ID=<数字 ID>\n" "$(openssl rand -hex 32)" > /opt/gto-viewer/billing.env'
+# 2. 新 unit（venv 的 python、EnvironmentFile、StateDirectory、--require-billing）
+scp scripts/gto-viewer/deploy/gto-viewer.service ecs-ark:/etc/systemd/system/ && ssh ecs-ark systemctl daemon-reload
+# 3. Caddy：/viewer 段的 reverse_proxy 换成 deploy/caddy-viewer.snippet 里带 header_up 的写法
+#    caddy validate --config /etc/caddy/Caddyfile && systemctl reload caddy
+# 4. 代码 + venv + 依赖，然后重启
+./scripts/gto-viewer/deploy/deploy.sh
+```
+
+venv 要系统有 `python3-venv`（v2 库服务已经在用 venv，应该有）。依赖钉在 `requirements.txt`，
+导入后进程多约 30 MB（`MemoryMax=350M` 之内）。Apple 根证书 `certs/AppleRootCA-G3.cer` 是公开的，
+SHA-256 指纹 `63343ABF…653E9179`，2039 年到期。
+
+**轮换 `GTO_SESSION_SECRET`**：改 `billing.env` 里的值，`systemctl restart gto-viewer`。旧 token 全部作废，
+App 收到 403 `session_required` 会自动重换一次再发原请求，用户无感；免费额度在 `usage.sqlite` 里按
+`appTransactionId` 记，不受影响。密钥泄露了就这么换（拿到密钥就能给自己签 Pro token）。
+
+**本机测试付费流程**（模拟器 + Xcode 的 StoreKit 配置）：在 Xcode 打开 `Products.storekit`，
+Editor › Save Public Certificate 导出证书，然后
+
+```bash
+GTO_SESSION_SECRET=dev python3 server.py --lan --trust-xcode-storekit ~/Downloads/StoreKitTestCertificate.cer
+```
+
+（要先 `pip install -r requirements.txt`）。`--trust-xcode-storekit` 让 Xcode 本地签的 JWS 也算数 ——
+Apple 的库对 Xcode 环境是直接跳过验签的，这里改成拿这张证书的公钥验 ES256。**线上绝不能带**。
+本机没有 Caddy，浏览器打开页面会被要 token；`curl -H 'X-Auth-User: gto'` 可以走豁免账号。
+
 ## 手机上看
 
 ```bash
@@ -133,6 +202,8 @@ npm run gto:viewer -- --lan
 - `lib_backend.py` —— 读取层适配器，让**同一份** `server.py` / `index.html` 两边都能跑：
   本机走本仓库 `sidecar.py` + gto-trainer 的 `bot.py`（明文 `.gtof`），线上走 holdem-notebook
   的 `gtolib`（`.gtof.gz` 透明解压）。两个读取器实测对同一个节点返回**逐字节相同**的响应。
+- `billing.py` —— 付费：验 Apple 签名、签 / 验 token、免费额度表（见上面「付费」）。
+  Apple 的库只在开了付费时才导入。
 - `handeval.py` —— 纯标准库的评牌：五/六张牌的摊牌大小、牌型的中文说法、听牌标记。
   只回答「此刻谁大」，不做权益模拟（见上面「为什么这么打」）。
 - `index.html` —— 单文件页面，无构建、无 CDN（离线可用）。
