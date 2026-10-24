@@ -74,7 +74,7 @@ Pro 不限。代码在 `billing.py`，测试 `python3 test_billing.py`（不连 
 |---|---|---|
 | `GTO_SESSION_SECRET` | —（必填） | 签 token 的密钥。`openssl rand -hex 32` 生成 |
 | `GTO_APP_APPLE_ID` | — | App 的数字 Apple ID（ASC 的 App 信息页）。**不设只认沙盒**，正式环境的购买换不到 token（启动时会打警告） |
-| `GTO_BUNDLE_ID` | `dev.gtotrainer.lookup` | |
+| `GTO_BUNDLE_ID` | `cn.byutech.nashpad` | |
 | `GTO_FREE_SPOTS` | `3` | 免费每天几个新局面 |
 | `GTO_FREE_KP_PREFIX` | `S1H.F` | 免费能做的学习单元（kp 前缀） |
 | `GTO_SESSION_EXEMPT` | `gto` | 不查 token 的 Basic Auth 账号，逗号分隔 |
@@ -86,7 +86,7 @@ Pro 不限。代码在 `billing.py`，测试 `python3 test_billing.py`（不连 
 
 ```bash
 # 1. 服务器上建 env 文件（systemd 以 root 读，600 就行）
-ssh ecs-ark 'umask 077; printf "GTO_SESSION_SECRET=%s\nGTO_APP_APPLE_ID=<数字 ID>\n" "$(openssl rand -hex 32)" > /opt/gto-viewer/billing.env'
+ssh ecs-ark 'umask 077; printf "GTO_SESSION_SECRET=%s\nGTO_APP_APPLE_ID=6826159689\n" "$(openssl rand -hex 32)" > /opt/gto-viewer/billing.env'
 # 2. 新 unit（venv 的 python、EnvironmentFile、StateDirectory、--require-billing）
 scp scripts/gto-viewer/deploy/gto-viewer.service ecs-ark:/etc/systemd/system/ && ssh ecs-ark systemctl daemon-reload
 # 3. Caddy：/viewer 段的 reverse_proxy 换成 deploy/caddy-viewer.snippet 里带 header_up 的写法

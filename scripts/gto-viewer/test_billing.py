@@ -28,9 +28,9 @@ import server                                     # noqa: E402
 from billing import Billing, SessionError, Usage  # noqa: E402
 
 NOW = 1_800_000_000          # 2027-01-15 08:00 UTC
-YEARLY = "dev.gtotrainer.lookup.pro.yearly"
-MONTHLY = "dev.gtotrainer.lookup.pro.monthly"
-LIFETIME = "dev.gtotrainer.lookup.pro.lifetime"
+YEARLY = "cn.byutech.nashpad.pro.yearly"
+MONTHLY = "cn.byutech.nashpad.pro.monthly"
+LIFETIME = "cn.byutech.nashpad.pro.lifetime"
 
 
 class FakeVerifier:
@@ -181,7 +181,7 @@ class SessionTests(unittest.TestCase):
             "bad:not-signed",
             tx_jws(expires=NOW - 1),                                   # 过期
             tx_jws(revocationDate=(NOW - 5) * 1000),                   # 退款
-            tx_jws(product="dev.gtotrainer.lookup.coins"),             # 不是 Pro 商品
+            tx_jws(product="cn.byutech.nashpad.coins"),             # 不是 Pro 商品
             tx_jws(atid="someone-else"),                               # 别人的凭证
             tx_jws(atid=None),                                         # 没有 appTransactionId
             tx_jws(env="Sandbox"),                                     # 环境不一致

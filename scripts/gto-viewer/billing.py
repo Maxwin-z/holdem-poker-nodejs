@@ -31,14 +31,14 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 
-BUNDLE_ID = "dev.gtotrainer.lookup"
+BUNDLE_ID = "cn.byutech.nashpad"
 # §9.2 的商品表。有效的订阅或终身买断，任一个就算 Pro
 PRO_PRODUCTS = frozenset({
-    "dev.gtotrainer.lookup.pro.yearly",
-    "dev.gtotrainer.lookup.pro.monthly",
-    "dev.gtotrainer.lookup.pro.lifetime",
+    "cn.byutech.nashpad.pro.yearly",
+    "cn.byutech.nashpad.pro.monthly",
+    "cn.byutech.nashpad.pro.lifetime",
 })
-LIFETIME = "dev.gtotrainer.lookup.pro.lifetime"
+LIFETIME = "cn.byutech.nashpad.pro.lifetime"
 
 TOKEN_TTL = 24 * 3600
 MAX_TRANSACTIONS = 32      # 一个人的当前权益顶多几笔；再多就是乱塞
