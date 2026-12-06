@@ -38,6 +38,7 @@ sys.path.insert(0, str(HERE))
 
 import handeval                      # noqa: E402
 from billing import Billing, SessionError  # noqa: E402  （Apple 的库只在开了付费时才导入）
+from ai_proxy import AIError, AIProxy, MAX_BODY as AI_MAX_BODY  # noqa: E402
 from lib_backend import make_backend  # noqa: E402  （路径插入之后才能导入）
 
 RANKS = "23456789TJQKA"
@@ -1041,6 +1042,7 @@ class Handler(BaseHTTPRequestHandler):
     viewer = None
     limiter = None
     billing = None      # None = 付费关（没设 GTO_SESSION_SECRET），谁都不查 token
+    ai = None           # None = AI 问答关（没设 GTO_AI_KEY），/api/ai/chat 回 404
     server_version = "gto-viewer/1"
 
     def log_message(self, fmt, *args):  # 默认实现会把每个请求打到 stderr
@@ -1125,6 +1127,33 @@ class Handler(BaseHTTPRequestHandler):
         except SessionError as e:
             return self._send(e.status, {"ok": False, "error": e.message, "code": e.code})
 
+    def _ai(self, req):
+        """POST /api/ai/chat（ai_proxy.py）。谁能用：
+        - 付费关着（本机开发）：都能用，记在 "local" 名下；
+        - Caddy 认过的豁免账号（GTO_SESSION_EXEMPT）：算 Pro；
+        - 其余要带 X-Gto-Session，按 token 里的 plan 给次数。"""
+        if self.ai is None:
+            return self._send(404, {"ok": False, "error": "AI 问答没开"})
+        billing, user = self.billing, self.auth_user()
+        if billing is None:
+            atid, plan = "local", "pro"
+        elif billing.is_exempt(user):
+            atid, plan = f"exempt:{user}", "pro"
+        else:
+            claims = billing.check_token(self.headers.get("X-Gto-Session", "").strip())
+            if claims is None:
+                return self._send(403, {"ok": False, "code": "session_required",
+                                        "error": "要先向服务器登记 App Store 账号（token 没带、过期或不对）"})
+            atid, plan = claims["atid"], claims["plan"]
+        try:
+            body, headers = self.ai.chat(req, atid, plan)
+        except AIError as e:
+            return self._send(e.status, e.body)
+        except Exception:
+            traceback.print_exc()
+            return self._send(500, {"ok": False, "error": "AI 代理出错了"})
+        return self._send(200, body, headers=headers)
+
     def _throttled(self):
         """超限就回 429，返回 True。"""
         if self.limiter is None:
@@ -1157,8 +1186,17 @@ class Handler(BaseHTTPRequestHandler):
         return self._send(404, {"ok": False, "error": "没有这个路径"})
 
     def do_POST(self):
+        path = self.path.split("?")[0]
         try:
             length = int(self.headers.get("Content-Length", "0"))
+            if path == "/api/ai/chat" and length > AI_MAX_BODY:
+                # 不大就读完再回（理由同下面的 429：没读完就关，对端看到的是连接重置）；大得离谱的直接关
+                if length <= 16 * AI_MAX_BODY:
+                    self.rfile.read(length)
+                self.close_connection = True
+                if self._throttled():   # 超长的也要算进限流，不然能不限次地让服务端读 4 MB
+                    return
+                return self._send(413, {"ok": False, "error": "这段对话太长了，开个新对话吧"})
             body = self.rfile.read(length)
         except Exception as e:
             return self._send(400, {"ok": False, "error": f"报文不合法: {e}"})
@@ -1171,11 +1209,12 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as e:
             return self._send(400, {"ok": False, "error": f"报文不合法: {e}"})
 
-        path = self.path.split("?")[0]
         if not isinstance(req, dict):
             return self._send(400, {"ok": False, "error": "报文要是 JSON 对象"})
         if path == "/api/session":
             return self._session(req)
+        if path == "/api/ai/chat":
+            return self._ai(req)
         try:
             gate = self._gate(path, req)
         except Denied as d:
@@ -1297,6 +1336,7 @@ def main():
         print("✗ 没设 GTO_SESSION_SECRET，付费开不了（--require-billing / --trust-xcode-storekit 要它）",
               file=sys.stderr)
         sys.exit(2)
+    Handler.ai = AIProxy.from_env(args.usage_db, os.environ)
     scen = Handler.viewer.scenarios()
     print(f"策略库 {args.lib}（读取器 {Handler.viewer.B.name}）")
     print("剧本：" + "、".join(f"{s['id']}({s['faces']})" for s in scen))
@@ -1312,6 +1352,14 @@ def main():
             print("⚠️  没设 GTO_APP_APPLE_ID：只认沙盒，正式环境的购买换不到 token")
         if args.trust_xcode_storekit:
             print("⚠️  --trust-xcode-storekit：Xcode 本地测试签的凭证也算数，只能在本机用")
+    a = Handler.ai
+    if a is None:
+        print("AI     关（没设 GTO_AI_KEY）：/api/ai/chat 回 404")
+    else:
+        print(f"AI     开：{a.model} @ {a.endpoint}；Pro 每天 {a.pro_daily} 次、免费 {a.free_daily} 次"
+              f"（模型调用次数）；max_tokens {a.max_tokens}")
+        if b is None:
+            print("⚠️  付费关着，AI 谁都能用（记在 local 名下）—— 只在本机这么跑")
     print(f"本机   http://127.0.0.1:{args.port}")
     if host != "127.0.0.1":
         print(f"手机   http://{lan_ip()}:{args.port}   （同一个 Wi-Fi）")

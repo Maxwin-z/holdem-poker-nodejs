@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 ssh "$HOST" 'test -f /opt/gto-viewer/billing.env' || {
   echo "✗ $HOST 上没有 /opt/gto-viewer/billing.env —— 先按 README「付费」一节建好再部署" >&2; exit 2; }
 ssh "$HOST" 'mkdir -p /opt/gto-viewer/app/certs'
-scp server.py lib_backend.py handeval.py billing.py index.html requirements.txt "$HOST:/opt/gto-viewer/app/"
+scp server.py lib_backend.py handeval.py billing.py ai_proxy.py index.html requirements.txt "$HOST:/opt/gto-viewer/app/"
 scp certs/AppleRootCA-G3.cer "$HOST:/opt/gto-viewer/app/certs/"
 # 习题题库（/api/drill）：gto-trainer/pipeline/scripts/build_drill_bank.py 的产物，不进 git
 if [ -f drill-bank.sqlite ]; then scp drill-bank.sqlite "$HOST:/opt/gto-viewer/app/"; fi

@@ -114,6 +114,40 @@ GTO_SESSION_SECRET=dev python3 server.py --lan --trust-xcode-storekit ~/Download
 Apple 的库对 Xcode 环境是直接跳过验签的，这里改成拿这张证书的公钥验 ES256。**线上绝不能带**。
 本机没有 Caddy，浏览器打开页面会被要 token；`curl -H 'X-Auth-User: gto'` 可以走豁免账号。
 
+## AI 问答代理（`/api/ai/chat`，ai_proxy.py）
+
+App「问答」页签的大模型调用走这里：App 发 chat completions 的 `{messages, tools, temperature}`，
+服务端加上模型名、`max_tokens` 和 DeepSeek 密钥转过去，响应体原样回。密钥只在服务器上。
+
+- **谁能用**：付费开着时要 `X-Gto-Session`（403 `session_required` 时 App 会重换一次 token）。Pro 每天
+  `GTO_AI_PRO_DAILY` 次**模型调用**（一个问题一般 2～3 次），到顶回 429；免费每天 `GTO_AI_FREE_DAILY` 次，
+  默认 0 → 402 `{"code":"pro_required","reason":"upgrade"}`，App 弹付费页。豁免账号（`GTO_SESSION_EXEMPT`）算 Pro。
+  付费关着（本机开发）谁都能用。次数记在 `usage.sqlite` 的 `ai_usage` 表，按 UTC 日；上游出错的那次退回。
+- **报文限制**：请求体 ≤ 256 KB（超了 413），消息 ≤ 80 条、每条 ≤ 16000 字，工具 ≤ 4 个；
+  App 传的 `model` / `max_tokens` 一律不认。
+- **上游出错**：DeepSeek 的 402（余额不足）/ 401 / 5xx → 503，429 → 429，400 → 502，连不上 / 超时 → 504。
+  **绝不回 402** —— App 把 402 当成「要升级」。
+- **不记内容**：日志一行 `AI <atid 前 12 位> <状态> <耗时> tokens <输入>+<输出>`，没有对话内容。
+
+| 变量 | 默认 | 说明 |
+|---|---|---|
+| `GTO_AI_KEY` | 无 | DeepSeek 密钥；不设 = AI 关，`/api/ai/chat` 回 404 |
+| `GTO_AI_ENDPOINT` | `https://api.deepseek.com/chat/completions` | OpenAI 兼容的接口地址 |
+| `GTO_AI_MODEL` | `deepseek-chat` | |
+| `GTO_AI_MAX_TOKENS` | `1500` | |
+| `GTO_AI_PRO_DAILY` | `300` | Pro 每天几次模型调用 |
+| `GTO_AI_FREE_DAILY` | `0` | 免费每天几次（积分方案定了再改） |
+| `GTO_AI_TIMEOUT` | `60` | 秒 |
+
+线上开：把 `GTO_AI_KEY=sk-…` 加进 `/opt/gto-viewer/billing.env`，`systemctl restart gto-viewer`，
+启动日志里有一行 `AI 开：…`。本机试：
+
+```bash
+GTO_AI_KEY=sk-… python3 server.py --lib <任意目录>   # 付费关着，curl 直接打 /api/ai/chat
+```
+
+测试：`python3 test_ai_proxy.py`（假上游，不连 DeepSeek）。
+
 ## 手机上看
 
 ```bash
