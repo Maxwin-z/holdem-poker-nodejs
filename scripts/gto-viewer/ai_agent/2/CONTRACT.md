@@ -218,6 +218,9 @@ Rules for every status:
 }
 ```
 
+When `spot.hero_hand` is given but `node.to_act` is `villain`, `notes` carries `{"kind": "villain_to_act", …}` saying the
+strategy is the opponent's and the line probably stops before hero's decision.
+
 `kind: "chart"` uses the same block (`range`, `hands_by_action`, `pages`, `compare`, optional `hand`, `hands`);
 `card.shows` contains `chart` (and `pages` when > 1 page).
 
