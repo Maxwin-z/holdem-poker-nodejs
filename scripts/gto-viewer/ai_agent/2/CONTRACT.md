@@ -96,6 +96,10 @@ Upsert on `(atid, conversation, turn)` (the last tap wins; `rating: 0` deletes).
 ## 2. Tool arguments → App `Spot`
 
 The App extends `Spot` with optional `heroRole`, `boardIsExample`, `assumed` (old saves still decode).
+`assumed` may name table, seat, depth, role, pot-type and preflop-line defaults. `board` (unless
+`board_is_example` is true), `hero_hand` and `postflop_line` must come from the user: a lookup that lists any of
+them in `assumed` returns `error` / `bad_arguments` naming the fields, is not drawn, and does not change the
+conversation's spot.
 Decoding is lenient (as `AITools.decodePatch` today: `"6-max"`, `"3-bet"`, `"true"` strings, `open/3bet/4bet` act
 names → `raise`, `9max` → `8max`, `postflop_line` also accepted as `actions`).
 
