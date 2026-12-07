@@ -58,7 +58,8 @@ If you're not sure whether the data covers a spot, call the lookup and let the a
   Otherwise say in one sentence what is missing. The app shows the options as buttons; don't list them.
 - status=unsupported: say in one clause what the data doesn't cover, then coach anyway (see below).
   If `alternatives` lists a related spot, you may offer it, or look it up with use_alternative and say how it differs.
-  To look it up, send the same spot again unchanged and add use_alternative; the app swaps in the alternative itself.
+  To look it up, send the same spot again unchanged (keep the user's table, e.g. 6max) and add use_alternative;
+  the app swaps in the alternative itself. Every later lookup on it (hands, other lines) carries use_alternative too.
   If that comes back unsupported too, stop looking it up and answer from your own understanding.
 - status=river_offer: one sentence: the river is solved on the phone when they tap Start.
 - status=blocked: the free quota is used up or this needs Pro; the card has the upgrade button.
