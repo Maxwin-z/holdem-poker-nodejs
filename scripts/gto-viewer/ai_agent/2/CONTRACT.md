@@ -365,7 +365,8 @@ items appended since that action. The final assistant text bubble of the run is 
 2. *E* contains no result card (preflop / postflop / chart / equity — including `reference_alternative` and
    river results), and
 3. no tool call in this run returned `need_info`, `river_offer`, `blocked` or `error`, and *E* contains no
-   question / river offer / blocked / error item.
+   question / river offer / blocked / error item. An `error` whose `reason_code` is `bad_arguments` (the model's
+   own malformed call; not drawn) does not count.
 
 ### 4.3 History window (cache-friendly)
 
