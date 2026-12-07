@@ -1,0 +1,13 @@
+{
+  "_doc": "Per tool-contract version: prompt variants, traffic share (pct sums to 100) and model parameters. Bucket = sha256(atid + ':' + agent) % 100, walked in list order. thinking: 'disabled' | 'enabled'; reasoning_effort only with enabled. Edit -> commit -> deploy; the proxy hot-reloads on mtime.",
+  "2": [
+    {
+      "prompt": "coach-a",
+      "pct": 100,
+      "model": "deepseek-flash",
+      "thinking": "disabled",
+      "max_tokens": 2000,
+      "temperature": 0.4
+    }
+  ]
+}

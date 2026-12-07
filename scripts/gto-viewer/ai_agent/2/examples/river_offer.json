@@ -1,0 +1,40 @@
+{
+  "card": {
+    "drawn": true,
+    "kind": "river_offer",
+    "note": "The river is solved on the phone after the user taps Start (tens of seconds).",
+    "shows": [
+      "start_button"
+    ]
+  },
+  "combos": {
+    "ip": 180,
+    "oop": 210
+  },
+  "pot_bb": 5.0,
+  "provenance": {
+    "kind": "library_exact",
+    "source": "solver library",
+    "trust": "solver"
+  },
+  "resolved": {
+    "board": "Ah7h2c9s4d",
+    "hero_in_position": false,
+    "hero_role": "caller",
+    "postflop_line": [
+      "check",
+      "check",
+      "check",
+      "check"
+    ],
+    "pot_type": "srp",
+    "table": "hu"
+  },
+  "river_menu": [
+    "bet 75%",
+    "bet 150%",
+    "raise 2.5x",
+    "allin"
+  ],
+  "status": "river_offer"
+}

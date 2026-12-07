@@ -1,0 +1,362 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "preflop_lookup",
+      "description": "Preflop strategy at 100bb. 6-max and 8-max use a reference chart (8-max consensus of public charts, not solver output; 6-max seats map UTG=LJ). Heads-up uses the app's own solved chart (frequencies only). Returns the node's range strategy and, if given, the hand's strategy, and draws a card. Without a hand it draws a 13x13 range chart.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "spot": {
+            "type": "object",
+            "description": "The complete spot. Send every field the user's words imply, on every call; copy the previous result's `resolved` and change only what the user changed.",
+            "properties": {
+              "table": {
+                "type": "string",
+                "enum": [
+                  "hu",
+                  "6max",
+                  "8max"
+                ],
+                "description": "Heads-up, 6-max, or 8/9-handed. Omit if not stated and not implied by a seat name."
+              },
+              "depth_bb": {
+                "type": "number",
+                "description": "Effective stack in big blinds, only if the user said it."
+              },
+              "players_to_flop": {
+                "type": "integer",
+                "description": "Players who saw the flop, only if more than 2."
+              },
+              "hero_position": {
+                "type": "string",
+                "description": "Hero's seat: UTG / UTG+1 / LJ / HJ / CO / BTN / SB / BB (MP = HJ). Omit when the user only said 'early', 'late', 'in position' or 'out of position'."
+              },
+              "villain_position": {
+                "type": "string",
+                "description": "Opponent's seat: UTG / UTG+1 / LJ / HJ / CO / BTN / SB / BB (MP = HJ). Omit when the user only said 'early', 'late', 'in position' or 'out of position'."
+              },
+              "hero_role": {
+                "type": "string",
+                "enum": [
+                  "opener",
+                  "caller",
+                  "3bettor",
+                  "3bet_caller",
+                  "4bettor",
+                  "4bet_caller"
+                ],
+                "description": "Hero's preflop role. 'donk' implies caller (out of position). 'c-bet' implies hero was the last preflop raiser (opener / 3bettor / 4bettor)."
+              },
+              "hero_in_position": {
+                "type": "boolean",
+                "description": "True if hero acts last postflop. 'OOP', 'acts first', and postflop '前位' mean false."
+              },
+              "pot_type": {
+                "type": "string",
+                "enum": [
+                  "srp",
+                  "3bet",
+                  "4bet"
+                ],
+                "description": "Single-raised, 3-bet or 4-bet pot."
+              },
+              "preflop_line": {
+                "type": "array",
+                "description": "Preflop actions in order, including hero's. Opens, 3-bets and 4-bets are all 'raise'. Use pos '?' for an unnamed opponent. List folds only when they change who is in the pot.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "pos": {
+                      "type": "string",
+                      "description": "Seat, or '?' if unknown."
+                    },
+                    "act": {
+                      "type": "string",
+                      "enum": [
+                        "raise",
+                        "call",
+                        "fold",
+                        "allin",
+                        "limp"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "pos",
+                    "act"
+                  ]
+                }
+              },
+              "board": {
+                "type": "string",
+                "description": "3 to 5 board cards written together, e.g. Ac8c7d or Ac8c7d2h. Users may type '返回' or '翻拍' for 'flop'."
+              },
+              "board_is_example": {
+                "type": "boolean",
+                "description": "True when the user described a board type (e.g. 'a TT5 paired board') and you picked the exact cards."
+              },
+              "postflop_line": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Postflop actions in order across streets; on every street the out-of-position player acts first. Write check / bet 33 / call / raise 2.5x / fold / allin (bet = % of pot, raise = multiple of the bet). [] = the first player to act on the current street is about to act. Omit if the user didn't say."
+              },
+              "hero_hand": {
+                "type": "string",
+                "description": "Exact cards (KhQh) or a class (AJo, KQs, TT)."
+              },
+              "assumed": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "table",
+                    "depth_bb",
+                    "hero_position",
+                    "villain_position",
+                    "hero_role",
+                    "hero_in_position",
+                    "pot_type",
+                    "preflop_line",
+                    "postflop_line",
+                    "board"
+                  ]
+                },
+                "description": "Fields you filled with a common default instead of the user's words. The app shows a chip to change each."
+              }
+            }
+          },
+          "chart": {
+            "type": "boolean",
+            "description": "Draw the 13x13 range chart even when a hand is given."
+          },
+          "focus": {
+            "type": "string",
+            "enum": [
+              "raise",
+              "call",
+              "fold",
+              "allin"
+            ],
+            "description": "The action the user asked about ('which hands call a 3-bet' -> call; 'which hands 4-bet' -> raise)."
+          },
+          "compare": {
+            "type": "string",
+            "enum": [
+              "villain_positions",
+              "hero_positions"
+            ],
+            "description": "One chart page per opponent seat ('against whom') or per hero seat ('from which seat')."
+          },
+          "hands": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 4,
+            "description": "Hand classes to report in detail, e.g. for 'why does A5s 3-bet but A9s call'."
+          }
+        },
+        "required": [
+          "spot"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "postflop_lookup",
+      "description": "Flop and turn strategy from the solver library, or a river offer (the river is solved on the phone after the user taps Start). The app decides whether the spot is an exact hit, an approximation borrowed from a similar spot, or unsupported; never assume a borrowed tree yourself. Draws a card. Without a hand it draws a 13x13 range chart.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "spot": {
+            "type": "object",
+            "description": "The complete spot. Send every field the user's words imply, on every call; copy the previous result's `resolved` and change only what the user changed.",
+            "properties": {
+              "table": {
+                "type": "string",
+                "enum": [
+                  "hu",
+                  "6max",
+                  "8max"
+                ],
+                "description": "Heads-up, 6-max, or 8/9-handed. Omit if not stated and not implied by a seat name."
+              },
+              "depth_bb": {
+                "type": "number",
+                "description": "Effective stack in big blinds, only if the user said it."
+              },
+              "players_to_flop": {
+                "type": "integer",
+                "description": "Players who saw the flop, only if more than 2."
+              },
+              "hero_position": {
+                "type": "string",
+                "description": "Hero's seat: UTG / UTG+1 / LJ / HJ / CO / BTN / SB / BB (MP = HJ). Omit when the user only said 'early', 'late', 'in position' or 'out of position'."
+              },
+              "villain_position": {
+                "type": "string",
+                "description": "Opponent's seat: UTG / UTG+1 / LJ / HJ / CO / BTN / SB / BB (MP = HJ). Omit when the user only said 'early', 'late', 'in position' or 'out of position'."
+              },
+              "hero_role": {
+                "type": "string",
+                "enum": [
+                  "opener",
+                  "caller",
+                  "3bettor",
+                  "3bet_caller",
+                  "4bettor",
+                  "4bet_caller"
+                ],
+                "description": "Hero's preflop role. 'donk' implies caller (out of position). 'c-bet' implies hero was the last preflop raiser (opener / 3bettor / 4bettor)."
+              },
+              "hero_in_position": {
+                "type": "boolean",
+                "description": "True if hero acts last postflop. 'OOP', 'acts first', and postflop '前位' mean false."
+              },
+              "pot_type": {
+                "type": "string",
+                "enum": [
+                  "srp",
+                  "3bet",
+                  "4bet"
+                ],
+                "description": "Single-raised, 3-bet or 4-bet pot."
+              },
+              "preflop_line": {
+                "type": "array",
+                "description": "Preflop actions in order, including hero's. Opens, 3-bets and 4-bets are all 'raise'. Use pos '?' for an unnamed opponent. List folds only when they change who is in the pot.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "pos": {
+                      "type": "string",
+                      "description": "Seat, or '?' if unknown."
+                    },
+                    "act": {
+                      "type": "string",
+                      "enum": [
+                        "raise",
+                        "call",
+                        "fold",
+                        "allin",
+                        "limp"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "pos",
+                    "act"
+                  ]
+                }
+              },
+              "board": {
+                "type": "string",
+                "description": "3 to 5 board cards written together, e.g. Ac8c7d or Ac8c7d2h. Users may type '返回' or '翻拍' for 'flop'."
+              },
+              "board_is_example": {
+                "type": "boolean",
+                "description": "True when the user described a board type (e.g. 'a TT5 paired board') and you picked the exact cards."
+              },
+              "postflop_line": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Postflop actions in order across streets; on every street the out-of-position player acts first. Write check / bet 33 / call / raise 2.5x / fold / allin (bet = % of pot, raise = multiple of the bet). [] = the first player to act on the current street is about to act. Omit if the user didn't say."
+              },
+              "hero_hand": {
+                "type": "string",
+                "description": "Exact cards (KhQh) or a class (AJo, KQs, TT)."
+              },
+              "assumed": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "table",
+                    "depth_bb",
+                    "hero_position",
+                    "villain_position",
+                    "hero_role",
+                    "hero_in_position",
+                    "pot_type",
+                    "preflop_line",
+                    "postflop_line",
+                    "board"
+                  ]
+                },
+                "description": "Fields you filled with a common default instead of the user's words. The app shows a chip to change each."
+              }
+            }
+          },
+          "hands": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 4,
+            "description": "Hands to detail (class like A3s or exact combo like Ah3h): per-action frequency, per-action EV when the library has it, hand facts, blockers, and how the opponent responds to each bet size. Use it for 'why' questions."
+          },
+          "chart": {
+            "type": "boolean",
+            "description": "Draw the 13x13 range chart even when a hand is given."
+          },
+          "focus": {
+            "type": "string",
+            "enum": [
+              "check",
+              "bet",
+              "raise",
+              "call",
+              "fold",
+              "allin"
+            ],
+            "description": "The action the user asked about ('which hands donk' -> bet)."
+          },
+          "use_alternative": {
+            "type": "string",
+            "description": "An id from a previous result's `alternatives`, to look at that related spot as a reference. Say how it differs."
+          }
+        },
+        "required": [
+          "spot"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "equity",
+      "description": "Exact all-in showdown equity (no further betting) and hand/board facts. hero and villain can each be exact cards (AhKd), a class (AKs), a written range (TT+,AQs+,KQs,A5s-A2s), or the range at the last looked-up node ('last_node:hero' or 'last_node:villain'). Range vs range also returns how equity is distributed (range and nut advantage). Draws a card.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "board": {
+            "type": "string",
+            "description": "0 to 5 board cards, e.g. Ts9s4d. Empty = preflop."
+          },
+          "hero": {
+            "type": "string"
+          },
+          "villain": {
+            "type": "string"
+          },
+          "dead": {
+            "type": "string",
+            "description": "Known dead cards, optional."
+          }
+        },
+        "required": [
+          "hero",
+          "villain"
+        ]
+      }
+    }
+  }
+]

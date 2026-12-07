@@ -1,0 +1,89 @@
+{
+  "alternatives": [],
+  "assumptions": [
+    {
+      "field": "depth_bb",
+      "kind": "default",
+      "text": "100bb"
+    },
+    {
+      "field": "hero_position",
+      "kind": "mapped_seat",
+      "text": "6-max UTG read as 8-max LJ"
+    }
+  ],
+  "card": {
+    "drawn": true,
+    "kind": "preflop",
+    "note": "The user sees these numbers on the card; don't read them out.",
+    "shows": [
+      "hand_strategy",
+      "range_strategy"
+    ]
+  },
+  "hand": {
+    "class": "AJo",
+    "combo": null,
+    "facts": [
+      "offsuit",
+      "broadway",
+      "ace_x"
+    ],
+    "input": "AJo",
+    "reach": "100%",
+    "strategy": {
+      "call": "0%",
+      "fold": "100%",
+      "raise 20bb": "0%"
+    }
+  },
+  "kind": "preflop",
+  "node": {
+    "actions": [
+      "fold",
+      "call",
+      "raise 20bb"
+    ],
+    "ev": "not_in_source",
+    "line": "UTG raise 2.5bb, CO raise 8bb",
+    "situation": "vs_3bet",
+    "street": "preflop",
+    "to_act": "hero"
+  },
+  "notes": [],
+  "provenance": {
+    "kind": "preflop_chart_8max",
+    "mapped": "6-max UTG read as 8-max LJ",
+    "note": "consensus of two public charts, not a solver output",
+    "source": "8-max 100bb consensus chart",
+    "trust": "reference"
+  },
+  "range": {
+    "strategy": {
+      "call": "28%",
+      "fold": "62%",
+      "raise 20bb": "10%"
+    }
+  },
+  "resolved": {
+    "assumed": [
+      "depth_bb"
+    ],
+    "depth_bb": 100,
+    "hero_hand": "AJo",
+    "hero_position": "UTG",
+    "preflop_line": [
+      {
+        "act": "raise",
+        "pos": "UTG"
+      },
+      {
+        "act": "raise",
+        "pos": "CO"
+      }
+    ],
+    "table": "6max",
+    "villain_position": "CO"
+  },
+  "status": "result"
+}

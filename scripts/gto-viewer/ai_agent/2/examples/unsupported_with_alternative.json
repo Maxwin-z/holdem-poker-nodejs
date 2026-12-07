@@ -1,0 +1,31 @@
+{
+  "alternatives": [
+    {
+      "differs": "heads-up ranges; both players' ranges are much wider than 6-max",
+      "id": "S1H",
+      "trust": "reference",
+      "what": "heads-up single-raised pot: button opens, big blind calls"
+    }
+  ],
+  "card": {
+    "drawn": true,
+    "kind": "not_in_library",
+    "shows": []
+  },
+  "reason": "6-max single-raised pots where the opener is in position (e.g. BTN opens, BB calls) are not in the library.",
+  "reason_code": "not_in_library",
+  "resolved": {
+    "assumed": [
+      "table"
+    ],
+    "board": "ThTs5c",
+    "board_is_example": true,
+    "depth_bb": 100,
+    "hero_in_position": false,
+    "hero_role": "caller",
+    "postflop_line": [],
+    "pot_type": "srp",
+    "table": "6max"
+  },
+  "status": "unsupported"
+}

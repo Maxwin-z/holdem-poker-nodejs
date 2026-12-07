@@ -1,0 +1,68 @@
+{
+  "alternatives": [],
+  "assumptions": [
+    {
+      "field": "board",
+      "kind": "example_board",
+      "text": "suits chosen as Th Ts 5c"
+    }
+  ],
+  "card": {
+    "drawn": true,
+    "kind": "chart",
+    "note": "The user sees these numbers on the card; don't read them out.",
+    "shows": [
+      "chart",
+      "range_strategy"
+    ]
+  },
+  "hands_by_action": {
+    "check": [
+      "TT",
+      "…"
+    ],
+    "mixed": [
+      "55 (check 70% / bet 33% 30%)"
+    ]
+  },
+  "kind": "chart",
+  "node": {
+    "actions": [
+      "check",
+      "bet 33%"
+    ],
+    "ev": "available",
+    "pot_bb": 5.0,
+    "spr": 19.0,
+    "street": "flop",
+    "to_act": "hero"
+  },
+  "notes": [],
+  "provenance": {
+    "borrowed_from": "heads-up single-raised pot: button opens, big blind calls (S1H)",
+    "differs": "heads-up ranges; both players' ranges are much wider than 6-max",
+    "kind": "reference_alternative",
+    "source": "solver library",
+    "trust": "reference"
+  },
+  "range": {
+    "combos": 600,
+    "strategy": {
+      "bet 33%": "7%",
+      "check": "93%"
+    }
+  },
+  "resolved": {
+    "assumed": [
+      "table"
+    ],
+    "board": "ThTs5c",
+    "board_is_example": true,
+    "hero_in_position": false,
+    "hero_role": "caller",
+    "postflop_line": [],
+    "pot_type": "srp",
+    "table": "6max"
+  },
+  "status": "result"
+}

@@ -1,0 +1,49 @@
+{
+  "card": {
+    "drawn": true,
+    "kind": "question",
+    "note": "The app shows the first question with buttons; don't list the options.",
+    "shows": [
+      "options"
+    ]
+  },
+  "missing": [
+    {
+      "context_default": "caller",
+      "field": "hero_role",
+      "options": [
+        {
+          "value": "caller"
+        },
+        {
+          "value": "opener"
+        }
+      ],
+      "why": "who opened decides which tree is used"
+    },
+    {
+      "context_default": [],
+      "field": "postflop_line",
+      "options": [
+        {
+          "value": []
+        },
+        {
+          "value": [
+            "check",
+            "bet 33"
+          ]
+        }
+      ],
+      "why": "which decision on the flop"
+    }
+  ],
+  "resolved": {
+    "board": "ThTs5c",
+    "board_is_example": true,
+    "hero_in_position": false,
+    "pot_type": "srp",
+    "table": "6max"
+  },
+  "status": "need_info"
+}

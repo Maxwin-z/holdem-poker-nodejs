@@ -1,0 +1,210 @@
+{
+  "_illustrative": "numbers are made up; shape is the contract",
+  "alternatives": [],
+  "assumptions": [
+    {
+      "field": "depth_bb",
+      "kind": "default",
+      "text": "100bb"
+    },
+    {
+      "field": "board",
+      "kind": "example_board",
+      "text": "suits chosen as Th Ts 5c"
+    }
+  ],
+  "card": {
+    "drawn": true,
+    "kind": "chart",
+    "note": "The user sees these numbers on the card; don't read them out.",
+    "shows": [
+      "chart",
+      "range_strategy",
+      "hands"
+    ]
+  },
+  "hands": {
+    "A3s": {
+      "class": "A3s",
+      "combo": null,
+      "ev_bb": {
+        "bet 33%": 1.21,
+        "bet 75%": 1.23,
+        "check": 1.1
+      },
+      "ev_gap_bb": 0.02,
+      "facts": [
+        "ace_high",
+        "two_overcards",
+        "backdoor_straight_draw",
+        "blocks_ace"
+      ],
+      "groups": [
+        {
+          "combos": [
+            "Ac3c"
+          ],
+          "ev_bb": {
+            "bet 33%": 1.3,
+            "bet 75%": 1.36,
+            "check": 1.2
+          },
+          "facts": [
+            "ace_high",
+            "two_overcards",
+            "backdoor_straight_draw",
+            "backdoor_flush_draw",
+            "blocks_ace"
+          ],
+          "strategy": {
+            "bet 33%": "10%",
+            "bet 75%": "90%"
+          },
+          "weight_share": "25%"
+        },
+        {
+          "combos": [
+            "As3s",
+            "Ah3h",
+            "Ad3d"
+          ],
+          "ev_bb": {
+            "bet 33%": 1.18,
+            "bet 75%": 1.19,
+            "check": 1.07
+          },
+          "facts": [
+            "ace_high",
+            "two_overcards",
+            "backdoor_straight_draw",
+            "blocks_ace"
+          ],
+          "strategy": {
+            "bet 33%": "30%",
+            "bet 75%": "70%"
+          },
+          "weight_share": "75%"
+        }
+      ],
+      "input": "A3s",
+      "made_vs_villain_now": {
+        "ahead": "35%",
+        "behind": "60%"
+      },
+      "near_indifferent": true,
+      "opp_response": {
+        "bet 33%": {
+          "call": "55%",
+          "fold": "38%",
+          "raise 3x": "7%"
+        },
+        "bet 75%": {
+          "call": "43%",
+          "fold": "51%",
+          "raise 3x": "6%"
+        }
+      },
+      "rank_in_range": "41%",
+      "reach": "100%",
+      "strategy": {
+        "bet 33%": "25%",
+        "bet 75%": "75%",
+        "check": "0%"
+      }
+    },
+    "A8s": {
+      "class": "A8s",
+      "combo": null,
+      "ev_bb": {
+        "bet 33%": 1.4,
+        "bet 75%": 1.36,
+        "check": 1.3
+      },
+      "ev_gap_bb": 0.04,
+      "facts": [
+        "ace_high",
+        "two_overcards",
+        "blocks_ace"
+      ],
+      "input": "A8s",
+      "near_indifferent": true,
+      "opp_response": {
+        "bet 33%": {
+          "call": "53%",
+          "fold": "40%",
+          "raise 3x": "7%"
+        },
+        "bet 75%": {
+          "call": "42%",
+          "fold": "52%",
+          "raise 3x": "6%"
+        }
+      },
+      "rank_in_range": "47%",
+      "reach": "100%",
+      "strategy": {
+        "bet 33%": "80%",
+        "bet 75%": "20%",
+        "check": "0%"
+      }
+    }
+  },
+  "hands_by_action": {
+    "bet 33%": [
+      "KQo",
+      "…"
+    ],
+    "bet 75%": [
+      "TT",
+      "55",
+      "AA",
+      "…"
+    ],
+    "mixed": [
+      "A3s (bet 33% 25% / bet 75% 75%)"
+    ]
+  },
+  "kind": "chart",
+  "node": {
+    "actions": [
+      "check",
+      "bet 33%",
+      "bet 75%"
+    ],
+    "ev": "available",
+    "pot_bb": 6.0,
+    "spr": 16.2,
+    "street": "flop",
+    "to_act": "hero"
+  },
+  "notes": [],
+  "provenance": {
+    "borrowed_from": "6-max SB open vs BB call (S1P)",
+    "differs": "seats; in the borrowed tree the opener is out of position",
+    "kind": "library_approx",
+    "source": "solver library",
+    "trust": "reference"
+  },
+  "range": {
+    "combos": 512,
+    "strategy": {
+      "bet 33%": "43%",
+      "bet 75%": "57%",
+      "check": "0%"
+    }
+  },
+  "resolved": {
+    "assumed": [
+      "depth_bb"
+    ],
+    "board": "ThTs5c",
+    "board_is_example": true,
+    "depth_bb": 100,
+    "hero_in_position": false,
+    "hero_role": "opener",
+    "postflop_line": [],
+    "pot_type": "srp",
+    "table": "6max"
+  },
+  "status": "result"
+}

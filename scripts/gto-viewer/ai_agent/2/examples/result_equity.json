@@ -1,0 +1,54 @@
+{
+  "board": "Ts9s4d",
+  "card": {
+    "drawn": true,
+    "kind": "equity",
+    "note": "The user sees these numbers on the card; don't read them out.",
+    "shows": [
+      "equity"
+    ]
+  },
+  "distribution": {
+    "buckets": [
+      "0-20%",
+      "20-40%",
+      "40-60%",
+      "60-80%",
+      "80-100%"
+    ],
+    "villain": [
+      "10%",
+      "15%",
+      "30%",
+      "20%",
+      "25%"
+    ]
+  },
+  "equity": {
+    "hero": "52%",
+    "villain": "48%"
+  },
+  "facts": [
+    "two_overcards",
+    "open_ended_straight_draw",
+    "flush_draw"
+  ],
+  "hero": {
+    "combos": 1,
+    "input": "QsJs"
+  },
+  "kind": "equity",
+  "method": "exact_enumeration",
+  "notes": [],
+  "provenance": {
+    "kind": "computed",
+    "source": "exact enumeration",
+    "trust": "exact"
+  },
+  "status": "result",
+  "villain": {
+    "combos": 34,
+    "from": "written range",
+    "input": "TT+,AQs+"
+  }
+}

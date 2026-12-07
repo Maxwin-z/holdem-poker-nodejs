@@ -1,0 +1,11 @@
+{
+  "card": {
+    "drawn": true,
+    "kind": "blocked",
+    "shows": [
+      "upgrade_button"
+    ]
+  },
+  "reason_code": "daily_spots",
+  "status": "blocked"
+}
