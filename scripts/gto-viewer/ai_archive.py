@@ -85,7 +85,7 @@ SCHEMA = [
   atid VARCHAR(80) NOT NULL,
   conversation CHAR(36) NOT NULL,
   turn CHAR(36) NOT NULL COMMENT '和 ai_turns.turn 对得上',
-  rating TINYINT NOT NULL COMMENT '1 = 👍，-1 = 👎',
+  rating TINYINT NOT NULL COMMENT '1 = 赞，-1 = 踩',
   reason TEXT NULL,
   UNIQUE KEY one_per_turn (atid, conversation, turn)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci""",

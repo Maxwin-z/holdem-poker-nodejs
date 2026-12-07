@@ -280,6 +280,17 @@ def agent_body(*extra, **kw):
             "thinking": {"type": "enabled"}, **kw}
 
 
+PINNED = {"prompt": "coach-a", "pct": 100, "model": "deepseek-flash", "thinking": "disabled", "max_tokens": 2000,
+          "temperature": 0.4}
+
+
+def pinned_agent_dir(**variant):
+    root = Path(tempfile.mkdtemp()) / "ai_agent"
+    shutil.copytree(ai_agent_registry.DEFAULT_DIR, root)
+    (root / "rollout.json").write_text(json.dumps({"2": [{**PINNED, **variant}]}))
+    return root
+
+
 class AgentHttpTests(unittest.TestCase):
     """带 X-Gto-Agent: 2 的 /api/ai/chat、/api/ai/feedback、GET /api/ai/agent/<n>。"""
 
@@ -309,7 +320,9 @@ class AgentHttpTests(unittest.TestCase):
         self.logs = []
         self.sink = []
         self.H.billing = make_billing(self.tmp, self.clock)
-        self.registry = Registry(ai_agent_registry.DEFAULT_DIR, log=lambda *a, **_: self.logs.append(a[0]))
+        # 真的 tools.json 和提示词，rollout 钉成一份（线上的 rollout.json 会改比例和模型，测试不跟着变）
+        self.agent_dir = pinned_agent_dir()
+        self.registry = Registry(self.agent_dir, log=lambda *a, **_: self.logs.append(a[0]))
         self.H.ai = AIProxy(KEY, AIUsage(Path(self.tmp) / "usage.sqlite"), endpoint=self.up.url,
                             model="deepseek-chat", max_tokens=1500, pro_daily=300, free_daily=0, timeout=5,
                             clock=self.clock, log=lambda *a, **_: self.logs.append(a[0]), registry=self.registry,
@@ -395,11 +408,7 @@ class AgentHttpTests(unittest.TestCase):
             self.assertTrue(self.up.requests[0]["body"]["messages"][0]["content"].endswith("App UI locale: en"))
 
     def test_thinking_enabled_variant(self):
-        root = Path(tempfile.mkdtemp())
-        shutil.copytree(ai_agent_registry.DEFAULT_DIR, root, dirs_exist_ok=True)
-        (root / "rollout.json").write_text(json.dumps({"2": [{
-            "prompt": "coach-a", "pct": 100, "model": "deepseek-v4-pro", "thinking": "enabled",
-            "reasoning_effort": "low", "max_tokens": 6000, "temperature": 0.4}]}))
+        root = pinned_agent_dir(model="deepseek-v4-pro", thinking="enabled", reasoning_effort="low", max_tokens=6000)
         self.H.ai.registry = Registry(root, log=lambda *a, **_: None)
         self.assertEqual(self.ask()[0], 200)
         sent = self.up.requests[0]["body"]

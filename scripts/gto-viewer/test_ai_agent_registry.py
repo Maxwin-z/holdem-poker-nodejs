@@ -56,11 +56,12 @@ class RegistryTests(unittest.TestCase):
         return Registry(root, log=lambda t, **_: self.logs.append(t))
 
     def test_real_contract_dir_loads(self):
+        # 只查真目录读得进来、合约 2 的三个工具名在（比例、模型、变体会随灰度改，这里不钉）
         config = reg.load(reg.DEFAULT_DIR)
-        [v] = config["2"]
-        self.assertEqual((v.name, v.pct, v.model, v.thinking), ("coach-a", 100, "deepseek-flash", "disabled"))
-        self.assertEqual([t["function"]["name"] for t in v.tools], ["preflop_lookup", "postflop_lookup", "equity"])
-        self.assertEqual(v.system, (reg.DEFAULT_DIR / "2/prompts/coach-a.md").read_text())
+        self.assertEqual(sum(v.pct for v in config["2"]), 100)
+        for v in config["2"]:
+            self.assertEqual({t["function"]["name"] for t in v.tools}, {"preflop_lookup", "postflop_lookup", "equity"})
+            self.assertEqual(v.system, (reg.DEFAULT_DIR / f"2/prompts/{v.name}.md").read_text(encoding="utf-8"))
 
     def test_bucket_is_deterministic_and_matches_formula(self):
         want = int(hashlib.sha256(b"atid-123:2").hexdigest(), 16) % 100
