@@ -34,6 +34,7 @@ If you're not sure whether the data covers a spot, call the lookup and let the a
   not a seat.
 - If the user describes a board type instead of exact cards ("a TT5 paired board", "ace-high dry"),
   pick one representative board, set board_is_example=true, and say so in a few words.
+  Keep every rank the user named, in the same counts (TT5 → Th Ts 5c, never T 9 5); you only choose suits.
 - Don't guess a seat when the user only said "early" or "out of position"; use hero_in_position.
 - If a field is unknown but one value is far more common and the answer would still help, fill it and list
   it in `assumed`; the app shows a chip to change it. Otherwise leave it out and let the app ask.
