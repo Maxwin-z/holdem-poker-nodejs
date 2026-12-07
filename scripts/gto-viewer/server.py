@@ -39,6 +39,7 @@ sys.path.insert(0, str(HERE))
 import handeval                      # noqa: E402
 from billing import Billing, SessionError  # noqa: E402  （Apple 的库只在开了付费时才导入）
 from ai_proxy import AIError, AIProxy, MAX_BODY as AI_MAX_BODY  # noqa: E402
+from ai_archive import Archive  # noqa: E402  （pymysql 只在配了 GTO_MYSQL_* 时才导入）
 from lib_backend import make_backend  # noqa: E402  （路径插入之后才能导入）
 
 RANKS = "23456789TJQKA"
@@ -1146,7 +1147,7 @@ class Handler(BaseHTTPRequestHandler):
                                         "error": "要先向服务器登记 App Store 账号（token 没带、过期或不对）"})
             atid, plan = claims["atid"], claims["plan"]
         try:
-            body, headers = self.ai.chat(req, atid, plan)
+            body, headers = self.ai.chat(req, atid, plan, conversation=self.headers.get("X-Gto-Conversation"))
         except AIError as e:
             return self._send(e.status, e.body)
         except Exception:
@@ -1337,6 +1338,10 @@ def main():
               file=sys.stderr)
         sys.exit(2)
     Handler.ai = AIProxy.from_env(args.usage_db, os.environ)
+    archive_note = None
+    if Handler.ai is not None:
+        # 后台线程等横幅打完再起：它连上 / 连不上那行要排在「存档」行后面
+        Handler.ai.archive, archive_note = Archive.from_env(os.environ, start=False)
     scen = Handler.viewer.scenarios()
     print(f"策略库 {args.lib}（读取器 {Handler.viewer.B.name}）")
     print("剧本：" + "、".join(f"{s['id']}({s['faces']})" for s in scen))
@@ -1360,10 +1365,13 @@ def main():
               f"（模型调用次数）；max_tokens {a.max_tokens}")
         if b is None:
             print("⚠️  付费关着，AI 谁都能用（记在 local 名下）—— 只在本机这么跑")
+        print(f"存档   {archive_note}")
     print(f"本机   http://127.0.0.1:{args.port}")
     if host != "127.0.0.1":
         print(f"手机   http://{lan_ip()}:{args.port}   （同一个 Wi-Fi）")
         print("⚠️  这个服务没有鉴权，任何能连到这个地址的人都能查库。别在公共网络上开。")
+    if Handler.ai is not None and Handler.ai.archive is not None:
+        Handler.ai.archive.start()
     ThreadingHTTPServer((host, args.port), Handler).serve_forever()
 
 

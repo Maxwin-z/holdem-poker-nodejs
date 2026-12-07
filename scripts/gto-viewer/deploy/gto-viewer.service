@@ -14,7 +14,7 @@ WorkingDirectory=/opt/gto-viewer/app
 # ProtectSystem=strict 之下 / 只读，Python 写 __pycache__ 会失败
 Environment=PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 # 付费（billing.py）的配置和密钥：GTO_SESSION_SECRET、GTO_APP_APPLE_ID、GTO_BUNDLE_ID、
-# GTO_FREE_SPOTS、GTO_FREE_KP_PREFIX、GTO_SESSION_EXEMPT（见 README）。不进 git；
+# GTO_FREE_SPOTS、GTO_FREE_KP_PREFIX、GTO_SESSION_EXEMPT；AI 的 GTO_AI_*；会话存档的 GTO_MYSQL_*（见 README）。不进 git；
 # systemd 以 root 读它，所以可以是 600 root:root。故意不加 `-` 前缀：文件不在就起不来，
 # 而不是悄悄不收费。改了额度要 systemctl restart（会重启线上速查，先问）。
 EnvironmentFile=/opt/gto-viewer/billing.env

@@ -127,7 +127,8 @@ App「问答」页签的大模型调用走这里：App 发 chat completions 的 
   App 传的 `model` / `max_tokens` 一律不认。
 - **上游出错**：DeepSeek 的 402（余额不足）/ 401 / 5xx → 503，429 → 429，400 → 502，连不上 / 超时 → 504。
   **绝不回 402** —— App 把 402 当成「要升级」。
-- **不记内容**：日志一行 `AI <atid 前 12 位> <状态> <耗时> tokens <输入>+<输出>`，没有对话内容。
+- **日志不带内容**：日志一行 `AI <atid 前 12 位> <状态> <耗时> tokens <输入>+<输出>`。对话内容只进下面的
+  会话存档（MySQL），不进 journal。
 
 | 变量 | 默认 | 说明 |
 |---|---|---|
@@ -147,6 +148,36 @@ GTO_AI_KEY=sk-… python3 server.py --lib <任意目录>   # 付费关着，curl
 ```
 
 测试：`python3 test_ai_proxy.py`（假上游，不连 DeepSeek）。
+
+### 会话存档（`ai_archive.py`，MySQL）
+
+给我们自己看（攒评测集、查答错的），不是给用户换机同步用的。每次调到了上游就记一行：
+
+- `ai_turns`：一次模型调用一行。`new_messages` 是这次请求里**最后一条 assistant 之后**的消息（这一轮新增的：
+  用户的话、点选补充、工具结果），App 每次重发的旧历史不重复存；`user_text` / `reply_text` 是摘出来的纯文本，
+  在 SQL 客户端里直接能读。还有状态（200 / 上游码 / `net` / `bad-json`）、耗时、token 数、上游回的模型名。
+- 同一段会话：`WHERE atid = ? AND conversation = ? ORDER BY id`（`conversation` 是 App 带的
+  `X-Gto-Conversation`，不是 UUID 就记 NULL）。出错重试会让同一句话出现两次，看 `status` 区分。
+- `ai_prompts`：系统提示词 + 工具清单，按 sha256 去重；`ai_turns.prompt_hash` 指过去。
+- 不记 IP、User-Agent。被额度拦下的（402 / 429）没到上游，不记。App 里删会话不会删这里。
+- 后台线程写，队列 200 条；库连不上 / 写不进去就丢这一条，30 秒内不再试连，**不影响回复和次数**。
+  启动日志先打 `存档 开：…` / `存档 关（…）`，后台线程连一次、建表，再打 `存档 连上了：MySQL x，TLS 加密 / 明文`
+  或 `存档 连不上 …：<错误>` —— 白名单、账号密码对不对看这一行。
+- TLS：PyMySQL 默认 PREFERRED（服务器开了 SSL 就加密、不验证书；没开就明文）。
+
+库用和 talktuner 同一个阿里云 RDS 实例，账号和库单独开（建库时字符集选 utf8mb4），账号要有建表权限：
+两张表第一次连上时自动建（`CREATE TABLE IF NOT EXISTS`）。变量也写在 `/opt/gto-viewer/billing.env`；
+用户名、密码、库名有一个空着就不存档。改了要 `systemctl restart gto-viewer`（会重启线上速查，先问）。
+
+| 变量 | 默认 | 说明 |
+|---|---|---|
+| `GTO_MYSQL_HOST` | — | RDS 地址（和 talktuner 一样） |
+| `GTO_MYSQL_PORT` | `3306` | |
+| `GTO_MYSQL_USER` | — | 单独的账号，要有建表权限 |
+| `GTO_MYSQL_PASSWORD` | — | systemd 的 EnvironmentFile 不是 shell：密码最好只用字母、数字和 `- _ .`，否则整个值加单引号 |
+| `GTO_MYSQL_DATABASE` | — | |
+
+测试：`python3 test_ai_archive.py`（假库）。真库测试见文件头的 `GTO_TEST_MYSQL_*`（建表 + 中文 / emoji 读回）。
 
 ## 手机上看
 
