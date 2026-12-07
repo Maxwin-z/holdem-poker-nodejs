@@ -116,38 +116,98 @@ Apple 的库对 Xcode 环境是直接跳过验签的，这里改成拿这张证�
 
 ## AI 问答代理（`/api/ai/chat`，ai_proxy.py）
 
-App「问答」页签的大模型调用走这里：App 发 chat completions 的 `{messages, tools, temperature}`，
-服务端加上模型名、`max_tokens` 和 DeepSeek 密钥转过去，响应体原样回。密钥只在服务器上。
+App「AI」页签的大模型调用走这里，DeepSeek 密钥只在服务器上。两条路：
 
-- **谁能用**：付费开着时要 `X-Gto-Session`（403 `session_required` 时 App 会重换一次 token）。Pro 每天
-  `GTO_AI_PRO_DAILY` 次**模型调用**（一个问题一般 2～3 次），到顶回 429；免费每天 `GTO_AI_FREE_DAILY` 次，
-  默认 0 → 402 `{"code":"pro_required","reason":"upgrade"}`，App 弹付费页。豁免账号（`GTO_SESSION_EXEMPT`）算 Pro。
-  付费关着（本机开发）谁都能用。次数记在 `usage.sqlite` 的 `ai_usage` 表，按 UTC 日；上游出错的那次退回。
-- **报文限制**：请求体 ≤ 256 KB（超了 413），消息 ≤ 80 条、每条 ≤ 16000 字，工具 ≤ 4 个；
-  App 传的 `model` / `max_tokens` 一律不认。
-- **上游出错**：DeepSeek 的 402（余额不足）/ 401 / 5xx → 503，429 → 429，400 → 502，连不上 / 超时 → 504。
-  **绝不回 402** —— App 把 402 当成「要升级」。
-- **日志不带内容**：日志一行 `AI <atid 前 12 位> <状态> <耗时> tokens <输入>+<输出>`。对话内容只进下面的
-  会话存档（MySQL），不进 journal。
+- **agent 2**（带 `X-Gto-Agent: 2`）：合约在 `ai_agent/2/CONTRACT.md`（§1 传输、§5 数字核对）。App 只发
+  `{"messages": [...]}`；系统提示词、工具、模型参数由服务端按 `ai_agent/` 注入（下一节），App 带来的
+  `system` 消息、`tools`、`model`、`temperature`、`max_tokens`、`thinking` 一律丢掉。按**问题**计数。
+- **旧路**（不带 `X-Gto-Agent`，过渡期只给 1.x 开发版，P5 删）：App 发 `{messages, tools, temperature}`，
+  转发它的 system 和工具；模型参数也显式带：`GTO_AI_MODEL`、`thinking: disabled`、`GTO_AI_MAX_TOKENS`。
+  按**模型调用**计数：Pro 每天 `GTO_AI_PRO_DAILY` 次，免费 `GTO_AI_FREE_DAILY` 次。
+
+agent 2 的请求头：
+
+| 头 | 规则 |
+|---|---|
+| `X-Gto-Agent` | 合约版本。`rollout.json` 里没有 → 400 `unknown_agent`；配置一份都没读到 → 503 `agent_unavailable` |
+| `X-Gto-Turn` | 问题的 UUID，必带，否则 400 `turn_required` |
+| `X-Gto-Locale` | 界面语言（BCP-47）。不合法或没带 → `en`。系统提示词最后补一行 `App UI locale: <x>`（提示词原文不以换行结尾就先补 `\n`，后面不带换行） |
+| `X-Gto-Conversation` | 会话 UUID，只给存档 |
+
+- **问题计数（D7）**：同一个账号当天第一次见到的 turn 扣一个问题（Pro 每天 `GTO_AI_PRO_DAILY_QUESTIONS`，
+  免费 `GTO_AI_FREE_DAILY_QUESTIONS`，默认 0 → 402 `{"code":"pro_required","reason":"upgrade"}`）；同一个 turn
+  之后的调用扣这个问题的调用额度（`GTO_AI_TURN_CALLS`，含第一次）。用完：429 `daily_questions` /
+  429 `turn_call_limit`。前一天见过的 turn 当天再来算新问题。响应头 `X-Gto-AI-Left` = 今天还剩几个问题
+  （旧路是还剩几次调用）。上游出错退回这次调用，是这个问题的第一次调用就连问题一起退。
+  次数在 `usage.sqlite`：旧路 `ai_usage` 表，agent 2 `ai_turn_usage` 表（一行一个问题），都按 UTC 日、只留两天。
+- **谁能用**：付费开着时要 `X-Gto-Session`（403 `session_required` 时 App 会重换一次 token）；豁免账号
+  （`GTO_SESSION_EXEMPT`）算 Pro；付费关着（本机开发）谁都能用，记在 `local` 名下。
+- **报文限制**：请求体 ≤ 256 KB（超了 413），消息 ≤ 80 条、每条 ≤ 16000 字；assistant 的 `reasoning_content`
+  原样转发（≤ 64000 字，别的角色带了就丢掉）；旧路工具 ≤ 6 个。
+- **上游出错**：DeepSeek 的 402（余额不足）/ 401 / 5xx → 503，429 → 429（不带 `code`，和两种额度 429 区分），
+  400 → 502，连不上 / 超时 → 504。**绝不回 402** —— App 把 402 当成「要升级」。
+- **日志不带内容**：一行 `AI <atid 前 12 位> [a2/<变体>] <状态> <耗时> tokens <输入>+<输出> cache <命中>`。
+  对话内容只进下面的会话存档（MySQL），不进 journal。
 
 | 变量 | 默认 | 说明 |
 |---|---|---|
-| `GTO_AI_KEY` | 无 | DeepSeek 密钥；不设 = AI 关，`/api/ai/chat` 回 404 |
+| `GTO_AI_KEY` | 无 | DeepSeek 密钥；不设 = AI 关，`/api/ai/*` 回 404 |
 | `GTO_AI_ENDPOINT` | `https://api.deepseek.com/chat/completions` | OpenAI 兼容的接口地址 |
-| `GTO_AI_MODEL` | `deepseek-chat` | |
-| `GTO_AI_MAX_TOKENS` | `1500` | |
-| `GTO_AI_PRO_DAILY` | `300` | Pro 每天几次模型调用 |
-| `GTO_AI_FREE_DAILY` | `0` | 免费每天几次（积分方案定了再改） |
 | `GTO_AI_TIMEOUT` | `60` | 秒 |
+| `GTO_AI_AGENT_DIR` | `server.py` 旁边的 `ai_agent/` | agent 的提示词目录 |
+| `GTO_AI_PRO_DAILY_QUESTIONS` | `40` | agent 2：Pro 每天几个问题 |
+| `GTO_AI_FREE_DAILY_QUESTIONS` | `0` | agent 2：免费每天几个问题（积分方案定了再改） |
+| `GTO_AI_TURN_CALLS` | `6` | agent 2：一个问题最多几次模型调用（含第一次） |
+| `GTO_AI_MODEL` | `deepseek-flash` | 旧路的模型（agent 2 的在 `rollout.json`） |
+| `GTO_AI_MAX_TOKENS` | `2000` | 旧路的 max_tokens |
+| `GTO_AI_PRO_DAILY` | `300` | 旧路：Pro 每天几次模型调用 |
+| `GTO_AI_FREE_DAILY` | `0` | 旧路：免费每天几次 |
+
+**部署前**看一眼线上 `billing.env` 有没有钉 `GTO_AI_MODEL` / `GTO_AI_MAX_TOKENS`（钉了就盖过上面的新默认值）。
 
 线上开：把 `GTO_AI_KEY=sk-…` 加进 `/opt/gto-viewer/billing.env`，`systemctl restart gto-viewer`，
-启动日志里有一行 `AI 开：…`。本机试：
+启动日志里有 `AI 开：…`、`AI agent 提示词 …`、问题额度几行。本机试：
 
 ```bash
 GTO_AI_KEY=sk-… python3 server.py --lib <任意目录>   # 付费关着，curl 直接打 /api/ai/chat
 ```
 
-测试：`python3 test_ai_proxy.py`（假上游，不连 DeepSeek）。
+### 提示词注册表（`ai_agent/`，ai_agent_registry.py）
+
+```
+ai_agent/rollout.json          每个合约版本的变体、pct（加起来 100）、model / thinking / max_tokens / temperature / reasoning_effort
+ai_agent/<n>/tools.json        合约 n 的工具 schema（描述文字随时可改，参数形状改了要升合约版本）
+ai_agent/<n>/prompts/<变体>.md  系统提示词
+```
+
+- 分桶：`int(sha256(f"{atid}:{agent}").hexdigest(), 16) % 100`，按列表顺序累加 `pct` 落桶 —— 同一个账号固定一个变体。
+- 上游参数：`thinking: disabled` → 带 `temperature`；`enabled` → 不带 `temperature`，有 `reasoning_effort` 就带。
+- 改提示词 = 改文件 → 提交 → `deploy.sh`。服务端每次请求看一眼这些文件的 mtime，变了就重读；新配置不合法
+  （pct 不是 100、缺文件、JSON 坏了……）就继续用上一份好的，日志打一行 `AI 提示词 … 不合法（…）`。
+  回滚：把 `pct` 改回去或删掉变体。`python3 ai_agent_registry.py ai_agent` 严格检查一遍（deploy.sh 本地和线上各跑一次）。
+- `ai_agent/` 目录归协调人管（合约冻结），实现方只读。
+
+### `GET /api/ai/agent/<n>`（调试版直连、评测）
+
+鉴权同 `/api/ai/chat`，不计次数。`?variant=<名字>` 指定变体（没有 → 400 `unknown_variant`），否则按调用方分桶。
+
+```json
+{"ok": true, "agent": "2", "variant": "coach-a", "prompt_sha256": "…", "system": "<提示词原文，不带 locale 那行>",
+ "tools": [ … ], "params": {"model": "deepseek-flash", "thinking": "disabled", "max_tokens": 2000, "temperature": 0.4}}
+```
+
+- `system` 是提示词文件原文；直连时自己按上面的规则补 `App UI locale: <x>`，和代理发出去的一字不差。
+- `prompt_sha256` = `sha256(system + "\n\0\n" + 工具清单的紧凑 JSON)`（`ensure_ascii=False`、分隔符 `,` `:`），
+  和存档 `ai_turns.prompt_hash` / `ai_prompts.hash` 是同一个值，评测结果能直接对上存档。
+- `params` 是代理实际发的参数（thinking 开着时没有 `temperature`）。
+
+### `POST /api/ai/feedback`（👍/👎）
+
+鉴权同上，不计次数。`{"conversation": "<uuid>", "turn": "<uuid>", "rating": 1 | -1 | 0, "reason": "<≤500 字，可选>"}`
+→ `{"ok": true}`（马上回，后台写）。同一个 `(atid, conversation, turn)` 最后一次点的算数，`rating: 0` = 撤销（删掉）。
+存档关着也回 200，日志记一行丢掉了。
+
+测试：`python3 -m unittest test_ai_proxy test_ai_agent_registry`（假上游，不连 DeepSeek）。
 
 ### 会话存档（`ai_archive.py`，MySQL）
 
@@ -158,7 +218,13 @@ GTO_AI_KEY=sk-… python3 server.py --lib <任意目录>   # 付费关着，curl
   在 SQL 客户端里直接能读。还有状态（200 / 上游码 / `net` / `bad-json`）、耗时、token 数、上游回的模型名。
 - 同一段会话：`WHERE atid = ? AND conversation = ? ORDER BY id`（`conversation` 是 App 带的
   `X-Gto-Conversation`，不是 UUID 就记 NULL）。出错重试会让同一句话出现两次，看 `status` 区分。
-- `ai_prompts`：系统提示词 + 工具清单，按 sha256 去重；`ai_turns.prompt_hash` 指过去。
+- `ai_prompts`：系统提示词 + 工具清单，按 sha256 去重；`ai_turns.prompt_hash` 指过去。agent 2 记的是变体原文
+  （不带 locale 那行），hash 和 `GET /api/ai/agent/<n>` 的 `prompt_sha256` 相同。
+- agent 2 另有列：`agent`、`variant`、`locale`、`turn`；所有调用都记 `cache_hit_tokens` / `cache_miss_tokens`
+  （`usage.prompt_cache_hit_tokens` / `…_miss_tokens`）、`reasoning_tokens`（`usage.completion_tokens_details.reasoning_tokens`）。
+- `ungrounded_numbers`：数字核对（`ai_numcheck.py`，CONTRACT §5）—— 回复正文里在系统提示词、用户的话、工具结果里
+  找不到出处的数，JSON 数组；回复没有正文 / 出错 = NULL（没核对）。在后台写库线程里算，不占请求线程。
+- `ai_feedback`：👍/👎，`UNIQUE (atid, conversation, turn)`，`turn` 和 `ai_turns.turn` 对得上。
 - 不记 IP、User-Agent。被额度拦下的（402 / 429）没到上游，不记。App 里删会话不会删这里。
 - 后台线程写，队列 200 条；库连不上 / 写不进去就丢这一条，30 秒内不再试连，**不影响回复和次数**。
   启动日志先打 `存档 开：…` / `存档 关（…）`，后台线程连一次、建表，再打 `存档 连上了：MySQL x，TLS 加密 / 明文`
@@ -166,7 +232,9 @@ GTO_AI_KEY=sk-… python3 server.py --lib <任意目录>   # 付费关着，curl
 - TLS：PyMySQL 默认 PREFERRED（服务器开了 SSL 就加密、不验证书；没开就明文）。
 
 库用和 talktuner 同一个阿里云 RDS 实例，账号和库单独开（建库时字符集选 utf8mb4），账号要有建表权限：
-两张表第一次连上时自动建（`CREATE TABLE IF NOT EXISTS`）。变量也写在 `/opt/gto-viewer/billing.env`；
+三张表第一次连上时自动建（`CREATE TABLE IF NOT EXISTS`）。老库（只有原来那几列的 `ai_turns`）连上时查
+`information_schema.COLUMNS`，缺的列用一条 `ALTER TABLE … ADD COLUMN` 补上 —— **账号要有 ALTER 权限**，部署前先授权；
+没权限的话日志打 `存档 ai_turns 加列失败（账号要有 ALTER 权限）`，存档全丢（回复和次数不受影响）。变量也写在 `/opt/gto-viewer/billing.env`；
 用户名、密码、库名有一个空着就不存档。改了要 `systemctl restart gto-viewer`（会重启线上速查，先问）。
 
 | 变量 | 默认 | 说明 |
@@ -177,7 +245,7 @@ GTO_AI_KEY=sk-… python3 server.py --lib <任意目录>   # 付费关着，curl
 | `GTO_MYSQL_PASSWORD` | — | systemd 的 EnvironmentFile 不是 shell：密码最好只用字母、数字和 `- _ .`，否则整个值加单引号 |
 | `GTO_MYSQL_DATABASE` | — | |
 
-测试：`python3 test_ai_archive.py`（假库）。真库测试见文件头的 `GTO_TEST_MYSQL_*`（建表 + 中文 / emoji 读回）。
+测试：`python3 -m unittest test_ai_archive test_ai_numcheck`（假库）。真库测试见文件头的 `GTO_TEST_MYSQL_*`（建表 + 中文 / emoji 读回）。
 
 ## 手机上看
 
