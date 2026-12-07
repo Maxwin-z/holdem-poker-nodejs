@@ -346,6 +346,14 @@ When the user types instead of finishing the buttons, the typed text is sent wit
 <user's text>
 ```
 
+When the model has used the App's tool rounds for this question (4) and its last reply was still tool calls, the App
+sends one more call with this message appended, executes no tool calls from that reply, and keeps only its text
+(no text → an error bubble, and the message is taken back out of history):
+
+```
+[App] tool_limit {"note":"No more tool calls this turn. Answer now from the results above; say what you could not look up."}
+```
+
 The App draws the card for an `options_resolved` / `river_solved` / `changed` result **before** the model call.
 
 ### 4.2 D1 — "Coach's take" bubble label (deterministic)
