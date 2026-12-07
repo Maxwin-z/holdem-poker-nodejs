@@ -8,8 +8,10 @@
     GTO_TEST_MYSQL_PASSWORD= GTO_TEST_MYSQL_DATABASE=gto_test python3 scripts/gto-viewer/test_ai_archive.py
 """
 
+import hashlib
 import json
 import os
+import re
 import sys
 import tempfile
 import threading
@@ -21,6 +23,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import ai_agent_registry                           # noqa: E402
 import ai_archive                                  # noqa: E402
 import server                                      # noqa: E402
 from ai_archive import Archive, make_record        # noqa: E402
@@ -109,10 +112,17 @@ class FakeCursor:
         if self.conn.fail_writes and sql.startswith("INSERT"):
             self.conn.fail_writes -= 1
             raise OSError("server has gone away")
+        if sql.startswith("ALTER") and self.conn.db.deny_alter:
+            raise PermissionError("(1142, \"ALTER command denied to user\")")
         self.conn.db.executed.append((sql.split("(")[0].strip(), args))
+        self.conn.db.sql.append(sql)
+        self.rows = [(c,) for c in self.conn.db.columns] if "information_schema.COLUMNS" in sql else []
 
     def fetchone(self):
         return ("8.0.36",)
+
+    def fetchall(self):
+        return self.rows
 
 
 class FakeConn:
@@ -127,12 +137,20 @@ class FakeConn:
         self.closed = True
 
 
-class FakeDB:
-    """connect 工厂：记连了几次、执行了哪些语句；down=True 时连不上。"""
+# 现在的 ai_turns 全部列名（information_schema 查出来的）
+ALL_COLUMNS = ["id", "created_at", "atid", "plan", "conversation", "status", "ms", "model", "prompt_tokens",
+               "completion_tokens", "prompt_hash", "n_messages", "user_text", "reply_text", "tool_calls",
+               "new_messages"] + [name for name, _ in ai_archive.NEW_TURN_COLUMNS]
 
-    def __init__(self, down=False, fail_writes=0):
+
+class FakeDB:
+    """connect 工厂：记连了几次、执行了哪些语句；down=True 时连不上。
+    columns：information_schema 回的 ai_turns 列名（默认已经是新表）；deny_alter：ALTER 没权限。"""
+
+    def __init__(self, down=False, fail_writes=0, columns=ALL_COLUMNS, deny_alter=False):
         self.down, self.fail_writes = down, fail_writes
-        self.connects, self.executed, self.conns = 0, [], []
+        self.columns, self.deny_alter = list(columns), deny_alter
+        self.connects, self.executed, self.conns, self.sql = 0, [], [], []
 
     def __call__(self, cfg):
         self.connects += 1
@@ -148,6 +166,14 @@ class FakeDB:
 
     def prompts(self):
         return [a for s, a in self.executed if s.startswith("INSERT IGNORE INTO ai_prompts")]
+
+    def feedback(self):
+        return [(s.split()[0], a) for s, a in self.executed if "ai_feedback" in s and not s.startswith("CREATE")]
+
+    def turn_row(self, i=-1):
+        """第 i 条 INSERT INTO ai_turns 的参数，按列名取。"""
+        cols = ai_archive.INSERT_TURN.split("(")[1].split(")")[0].replace(" ", "").split(",")
+        return dict(zip(cols, self.turns()[i]))
 
 
 CFG = {"host": "db", "port": 3306, "user": "u", "password": "p", "database": "d"}
@@ -171,7 +197,8 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(len(db.turns()), 2)
         self.assertEqual(len(db.prompts()), 1)
         self.assertEqual(db.connects, 1)
-        self.assertEqual(sum(1 for s, _ in db.executed if s.startswith("CREATE TABLE")), 2)
+        self.assertEqual(sum(1 for s, _ in db.executed if s.startswith("CREATE TABLE")), 3)
+        self.assertFalse(any(s.startswith("ALTER") for s, _ in db.executed))   # 新表不用补列
         self.assertEqual(db.turns()[0][11], "问")             # user_text
         self.assertTrue(any("连上了" in t and "TLS" in t for t in self.logs))
 
@@ -221,6 +248,125 @@ class ArchiveTests(unittest.TestCase):
         self.assertNotIn("p", note.replace("开：u@db:3306/d", ""))  # 密码不进日志
 
 
+OLD_COLUMNS = ALL_COLUMNS[:16]          # 808f19b 建的老表
+
+
+class MigrationAndNumcheckTests(unittest.TestCase):
+    def setUp(self):
+        self.clock = Clock()
+        self.logs = []
+
+    def make(self, db):
+        return Archive(CFG, connect=db, log=lambda t, **_: self.logs.append(t), clock=self.clock)
+
+    def test_old_table_gets_missing_columns_in_one_alter(self):
+        db = FakeDB(columns=OLD_COLUMNS + ["agent"])         # 补过一半也行
+        a = self.make(db)
+        a.submit(record(payload({"role": "user", "content": "问"}), REPLY))
+        a.drain()
+        [alter] = [q for q in db.sql if q.startswith("ALTER")]
+        want = [n for n, _ in ai_archive.NEW_TURN_COLUMNS if n != "agent"]
+        self.assertTrue(alter.startswith("ALTER TABLE ai_turns ADD COLUMN variant VARCHAR(64) NULL"), alter)
+        self.assertEqual(re.findall(r"ADD COLUMN (\w+)", alter), want)
+        self.assertTrue(any(q.startswith("SELECT COLUMN_NAME FROM information_schema.COLUMNS") for q in db.sql))
+        self.assertEqual(len(db.turns()), 1)
+        self.assertTrue(any("补了 7 列" in t for t in self.logs), self.logs)
+
+    def test_create_table_and_migration_list_agree(self):
+        create = ai_archive.SCHEMA[0]
+        for name, ddl in ai_archive.NEW_TURN_COLUMNS:
+            self.assertIn(f"  {name} {ddl},", create)
+
+    def test_alter_denied_drops_and_logs_distinct_line(self):
+        db = FakeDB(columns=OLD_COLUMNS, deny_alter=True)
+        a = self.make(db)
+        for _ in range(3):
+            a.submit(record(payload({"role": "user", "content": "问"}), REPLY))
+        a.drain()
+        self.assertEqual((len(db.turns()), a.dropped), (0, 3))
+        self.assertEqual(sum("加列失败" in t and "ALTER" in t for t in self.logs), 1, self.logs)
+        self.assertTrue(db.conns[0].closed)
+
+    def test_numcheck_runs_in_writer_and_lands_in_row(self):
+        db = FakeDB()
+        a = self.make(db)
+        tool = json.dumps({"range": {"strategy": {"check": "57%", "bet 33%": "43%"}}})
+        p = payload({"role": "user", "content": "翻牌 Ah7h2c 我 BB 怎么打"},
+                    {"role": "assistant", "content": None, "tool_calls": [CALL]},
+                    {"role": "tool", "tool_call_id": "c1", "content": tool})
+        r = record(p, {"choices": [{"message": {"role": "assistant", "content": "57% 过牌，43% 小注，大约 40% donk"}}],
+                       "usage": {"prompt_tokens": 900, "completion_tokens": 30, "prompt_cache_hit_tokens": 640,
+                                 "prompt_cache_miss_tokens": 260,
+                                 "completion_tokens_details": {"reasoning_tokens": 12}}},
+                   agent="2", variant="coach-a", locale="zh-Hans", turn="6F9619FF-8B86-D011-B42D-00C04FC964FF")
+        self.assertNotIn("ungrounded_numbers", r)              # 请求线程不算
+        a.submit(r)
+        # 只调工具、没有正文的回复：不核对 → NULL
+        a.submit(record(p, {"choices": [{"message": {"role": "assistant", "content": "", "tool_calls": [CALL]}}]}))
+        # 出错的：NULL
+        a.submit(record(p, None, status="net"))
+        a.drain()
+        row = db.turn_row(0)
+        self.assertEqual(json.loads(row["ungrounded_numbers"]), ["40%"])
+        self.assertEqual((row["agent"], row["variant"], row["locale"], row["turn"]),
+                         ("2", "coach-a", "zh-Hans", "6f9619ff-8b86-d011-b42d-00c04fc964ff"))
+        self.assertEqual((row["cache_hit_tokens"], row["cache_miss_tokens"], row["reasoning_tokens"]), (640, 260, 12))
+        self.assertIsNone(db.turn_row(1)["ungrounded_numbers"])
+        self.assertIsNone(db.turn_row(2)["ungrounded_numbers"])
+        self.assertIsNone(db.turn_row(2)["agent"])
+        self.assertFalse(any("40%" in t for t in self.logs))  # 核对出的数是回复内容，不进日志
+
+    def test_system_prompt_numbers_count_as_sources(self):
+        db = FakeDB()
+        a = self.make(db)
+        p = {"messages": [{"role": "system", "content": "near-indifferent: gap < 0.05bb"},
+                          {"role": "user", "content": "x"}], "tools": []}
+        a.submit(record(p, {"choices": [{"message": {"content": "差不到 0.05bb 算无差别"}}]}))
+        a.drain()
+        self.assertEqual(json.loads(db.turn_row()["ungrounded_numbers"]), [])
+
+    def test_numcheck_failure_is_null_not_drop(self):
+        db = FakeDB()
+        a = self.make(db)
+        r = record(payload({"role": "user", "content": "x"}), REPLY)
+        r["reply_text"], r["check_sources"] = "大约 40%", 5    # 让 ungrounded() 抛异常
+        a.submit(r)
+        a.drain()
+        self.assertEqual(len(db.turns()), 1)
+        self.assertIsNone(db.turn_row()["ungrounded_numbers"])
+
+    def test_agent_prompt_hash_uses_variant_text_without_locale(self):
+        sent = {"messages": [{"role": "system", "content": "PROMPT\nApp UI locale: de"}, {"role": "user", "content": "x"}],
+                "tools": TOOLS}
+        r = record(sent, system="PROMPT\n", agent="2", variant="coach-a", locale="de")
+        self.assertEqual(r["system_prompt"], "PROMPT\n")
+        self.assertEqual(r["prompt_hash"], ai_agent_registry.prompt_hash("PROMPT\n", TOOLS))
+        legacy = record(payload({"role": "user", "content": "1"}))
+        self.assertEqual(legacy["prompt_hash"], hashlib.sha256(
+            ("你是德州扑克教练" + "\n\0\n" + json.dumps(TOOLS, ensure_ascii=False, separators=(",", ":"))).encode()
+        ).hexdigest())                                          # 老记录的 hash 不变
+
+
+class FeedbackTests(unittest.TestCase):
+    def test_upsert_and_delete(self):
+        db = FakeDB()
+        a = Archive(CFG, connect=db, log=lambda *a, **_: None, clock=Clock())
+        conv, turn = CONV, "6F9619FF-8B86-D011-B42D-00C04FC964FF"
+        a.submit(ai_archive.make_feedback(atid="atid-1", conversation=conv, turn=turn, rating=1, reason=None, now=1e9))
+        a.submit(ai_archive.make_feedback(atid="atid-1", conversation=conv, turn=turn, rating=-1, reason=" 太长 ",
+                                          now=1e9 + 5))
+        a.submit(ai_archive.make_feedback(atid="atid-1", conversation=conv, turn=turn, rating=0, reason=None, now=1e9))
+        a.drain()
+        (k1, up1), (k2, up2), (k3, delete) = db.feedback()
+        self.assertEqual((k1, k2, k3), ("INSERT", "INSERT", "DELETE"))
+        self.assertEqual(up1[1:], ("atid-1", conv.lower(), turn.lower(), 1, None))
+        self.assertEqual(up2[1:], ("atid-1", conv.lower(), turn.lower(), -1, "太长"))
+        self.assertEqual(delete, ("atid-1", conv.lower(), turn.lower()))
+        self.assertIn("ON DUPLICATE KEY UPDATE", ai_archive.UPSERT_FEEDBACK)
+        self.assertIn("UNIQUE KEY one_per_turn (atid, conversation, turn)", ai_archive.SCHEMA[2])
+        self.assertEqual(db.turns(), [])
+
+
 class SinkThatBreaks:
     def submit(self, record):
         raise RuntimeError("坏了")
@@ -255,6 +401,18 @@ class ProxyArchiveTests(unittest.TestCase):
         self.assertEqual(json.loads(body), REPLY)
         self.assertEqual(dict(headers)["X-Gto-AI-Left"], "4")
         self.assertTrue(any("存档 记录没摘成" in t for t in self.logs))
+
+    def test_broken_archive_never_hurts_agent_reply_counts_or_feedback(self):
+        proxy = self.make(SinkThatBreaks(), lambda *a: (200, json.dumps(REPLY).encode()))
+        proxy.registry = ai_agent_registry.Registry(ai_agent_registry.DEFAULT_DIR, log=lambda *a, **_: None)
+        turn = "6F9619FF-8B86-D011-B42D-00C04FC964FF"
+        body, headers = proxy.chat({"messages": [{"role": "user", "content": "x"}]}, "atid-1", "pro",
+                                   agent="2", turn=turn, locale="en")
+        self.assertEqual(json.loads(body), REPLY)
+        self.assertEqual(dict(headers)["X-Gto-AI-Left"], "39")
+        self.assertEqual(proxy.feedback({"conversation": CONV, "turn": turn, "rating": 1}, "atid-1"), {"ok": True})
+        self.assertTrue(any("存档 记录没摘成" in t for t in self.logs))
+        self.assertTrue(any("反馈 没交给存档" in t for t in self.logs))
 
     def test_upstream_failures_are_archived_with_status(self):
         sink = Sink()

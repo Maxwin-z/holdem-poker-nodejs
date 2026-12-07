@@ -31,6 +31,7 @@ import time
 import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
@@ -1128,32 +1129,54 @@ class Handler(BaseHTTPRequestHandler):
         except SessionError as e:
             return self._send(e.status, {"ok": False, "error": e.message, "code": e.code})
 
-    def _ai(self, req):
-        """POST /api/ai/chat（ai_proxy.py）。谁能用：
+    def _ai_caller(self):
+        """AI 接口（chat / feedback / agent）的调用方：(atid, plan)。没带对 token 就回 403，返回 None。
         - 付费关着（本机开发）：都能用，记在 "local" 名下；
         - Caddy 认过的豁免账号（GTO_SESSION_EXEMPT）：算 Pro；
-        - 其余要带 X-Gto-Session，按 token 里的 plan 给次数。"""
-        if self.ai is None:
-            return self._send(404, {"ok": False, "error": "AI 问答没开"})
+        - 其余要带 X-Gto-Session，按 token 里的 plan。"""
         billing, user = self.billing, self.auth_user()
         if billing is None:
-            atid, plan = "local", "pro"
-        elif billing.is_exempt(user):
-            atid, plan = f"exempt:{user}", "pro"
-        else:
-            claims = billing.check_token(self.headers.get("X-Gto-Session", "").strip())
-            if claims is None:
-                return self._send(403, {"ok": False, "code": "session_required",
-                                        "error": "要先向服务器登记 App Store 账号（token 没带、过期或不对）"})
-            atid, plan = claims["atid"], claims["plan"]
+            return "local", "pro"
+        if billing.is_exempt(user):
+            return f"exempt:{user}", "pro"
+        claims = billing.check_token(self.headers.get("X-Gto-Session", "").strip())
+        if claims is None:
+            self._send(403, {"ok": False, "code": "session_required",
+                             "error": "要先向服务器登记 App Store 账号（token 没带、过期或不对）"})
+            return None
+        return claims["atid"], claims["plan"]
+
+    def _ai_call(self, fn):
+        """AI 关着回 404；调用方认不出回 403；fn(atid, plan) → (响应体, 响应头)，AIError 照原样回。"""
+        if self.ai is None:
+            return self._send(404, {"ok": False, "error": "AI 问答没开"})
+        caller = self._ai_caller()
+        if caller is None:
+            return
         try:
-            body, headers = self.ai.chat(req, atid, plan, conversation=self.headers.get("X-Gto-Conversation"))
+            body, headers = fn(*caller)
         except AIError as e:
             return self._send(e.status, e.body)
         except Exception:
             traceback.print_exc()
             return self._send(500, {"ok": False, "error": "AI 代理出错了"})
         return self._send(200, body, headers=headers)
+
+    def _ai(self, req):
+        """POST /api/ai/chat（ai_proxy.py；带 X-Gto-Agent 的合约见 ai_agent/2/CONTRACT.md §1）。"""
+        h = self.headers
+        return self._ai_call(lambda atid, plan: self.ai.chat(
+            req, atid, plan, conversation=h.get("X-Gto-Conversation"), agent=h.get("X-Gto-Agent"),
+            locale=h.get("X-Gto-Locale"), turn=h.get("X-Gto-Turn")))
+
+    def _ai_feedback(self, req):
+        """POST /api/ai/feedback（CONTRACT §1.6）：👍/👎，进存档，不计次数。"""
+        return self._ai_call(lambda atid, plan: (self.ai.feedback(req, atid), ()))
+
+    def _ai_agent(self, agent, query):
+        """GET /api/ai/agent/<n>（CONTRACT §1.5）：调试版直连和评测取同一份提示词、工具、参数。不计次数。"""
+        variant = (parse_qs(query).get("variant") or [None])[0]
+        return self._ai_call(lambda atid, plan: (self.ai.agent_info(agent, atid, variant), ()))
 
     def _throttled(self):
         """超限就回 429，返回 True。"""
@@ -1172,7 +1195,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self._throttled():
             return
-        path = self.path.split("?")[0]
+        path, _, query = self.path.partition("?")
+        if path.startswith("/api/ai/agent/"):
+            return self._ai_agent(path[len("/api/ai/agent/"):], query)
         if path in ("/", "/index.html"):
             page = HERE / "index.html"
             if not page.exists():
@@ -1190,7 +1215,7 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if path == "/api/ai/chat" and length > AI_MAX_BODY:
+            if path in ("/api/ai/chat", "/api/ai/feedback") and length > AI_MAX_BODY:
                 # 不大就读完再回（理由同下面的 429：没读完就关，对端看到的是连接重置）；大得离谱的直接关
                 if length <= 16 * AI_MAX_BODY:
                     self.rfile.read(length)
@@ -1216,6 +1241,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._session(req)
         if path == "/api/ai/chat":
             return self._ai(req)
+        if path == "/api/ai/feedback":
+            return self._ai_feedback(req)
         try:
             gate = self._gate(path, req)
         except Denied as d:
@@ -1361,8 +1388,17 @@ def main():
     if a is None:
         print("AI     关（没设 GTO_AI_KEY）：/api/ai/chat 回 404")
     else:
-        print(f"AI     开：{a.model} @ {a.endpoint}；Pro 每天 {a.pro_daily} 次、免费 {a.free_daily} 次"
-              f"（模型调用次数）；max_tokens {a.max_tokens}")
+        print(f"AI     开：{a.endpoint}")
+        reg = a.registry
+        if reg is not None and reg.config is not None:
+            print(f"AI     agent 提示词 {reg.root}：{reg.describe(reg.config)}（改文件自动热加载）")
+        else:
+            print(f"⚠️  AI agent 提示词 {reg.root if reg else '?'} 读不了（{reg.error if reg else '没有注册表'}）："
+                  "带 X-Gto-Agent 的请求回 503")
+        print(f"AI     agent：Pro 每天 {a.pro_daily_questions} 个问题、免费 {a.free_daily_questions} 个，"
+              f"每个问题最多 {a.turn_calls} 次模型调用")
+        print(f"AI     旧路（不带 X-Gto-Agent）：{a.model}，thinking 关，max_tokens {a.max_tokens}；"
+              f"Pro 每天 {a.pro_daily} 次、免费 {a.free_daily} 次（模型调用次数）")
         if b is None:
             print("⚠️  付费关着，AI 谁都能用（记在 local 名下）—— 只在本机这么跑")
         print(f"存档   {archive_note}")
