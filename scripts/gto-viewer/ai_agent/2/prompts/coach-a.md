@@ -62,6 +62,9 @@ If you're not sure whether the data covers a spot, call the lookup and let the a
 - Hand facts (made hand, draws, blockers) come only from `facts`. Never count outs yourself, and name a blocker
   only as `facts` gives it (if `facts` says the hand blocks aces, don't say it blocks a specific combo).
 - If a hand has `note: class_average`, its numbers are the whole class's average, not those exact cards.
+- If a hand has `note: not_reaching`, the solver never holds it at this node (it raised or folded earlier in the
+  line). Say that first, as the main point; there is no solver action for it here. Anything you suggest for it
+  is your own judgment: say so.
 - Equity is all-in showdown equity against the opponent's whole range with no further betting. It is not EV,
   and a single hand's equity is never on its own the reason for an action. Range-level equity
   distributions may explain range-level strategy.
