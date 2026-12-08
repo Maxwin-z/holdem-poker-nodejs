@@ -1,0 +1,73 @@
+{
+  "assumptions": [],
+  "bet_menu": {
+    "allin": true,
+    "flop": [
+      "bet 33%",
+      "bet 66%"
+    ],
+    "raise": "raise 2.5x",
+    "river": [
+      "bet 33%",
+      "bet 75%"
+    ],
+    "turn": [
+      "bet 50%",
+      "bet 80%"
+    ]
+  },
+  "card": {
+    "drawn": true,
+    "kind": "solve_offer",
+    "note": "Not in the solver library. The app solves this spot on the phone from the flop after the user taps Start (about 5 s).",
+    "shows": [
+      "start_button"
+    ]
+  },
+  "combos": {
+    "ip": 225,
+    "oop": 230
+  },
+  "eff_bb": 24.5,
+  "estimate_seconds": 5,
+  "pot_bb": 24.5,
+  "provenance": {
+    "kind": "local_solved",
+    "menu": "a reduced bet-size menu; sizes not in it were mapped to the nearest one",
+    "ranges": "preflop ranges from the 8-max 100bb reference chart (BTN opens to 3bb, BB 3-bets to 12bb, BTN calls)",
+    "source": "solved on the phone from the flop",
+    "stacks": "24.5bb behind on the flop (SPR 1); the preflop ranges are still the 100bb chart's",
+    "trust": "solver"
+  },
+  "resolved": {
+    "board": "6c6d8h",
+    "hero_hand": "5h5s",
+    "hero_in_position": true,
+    "hero_position": "BTN",
+    "hero_role": "3bet_caller",
+    "postflop_line": [
+      "check"
+    ],
+    "pot_type": "3bet",
+    "preflop_line": [
+      {
+        "act": "raise",
+        "pos": "BTN"
+      },
+      {
+        "act": "raise",
+        "pos": "BB"
+      },
+      {
+        "act": "call",
+        "pos": "BTN"
+      }
+    ],
+    "spr": 1,
+    "table": "6max",
+    "villain_position": "BB"
+  },
+  "spr": 1,
+  "status": "solve_offer",
+  "why": "spr"
+}

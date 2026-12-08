@@ -95,7 +95,10 @@ Upsert on `(atid, conversation, turn)` (the last tap wins; `rating: 0` deletes).
 
 ## 2. Tool arguments → App `Spot`
 
-The App extends `Spot` with optional `heroRole`, `boardIsExample`, `assumed` (old saves still decode).
+The App extends `Spot` with optional `heroRole`, `boardIsExample`, `assumed`, `spr` (old saves still decode).
+`spr` (postflop only) is the flop stack-to-pot ratio the user stated (or behind ÷ pot when they gave the flop pot and the stack left behind; `depth_bb` is only the stack before the hand); the library only has 100bb at its natural SPR,
+so a spot with `spr` (or with `depth_bb` more than 15bb from 100) is never looked up in the library: it goes to the
+on-device solve (§3.8 `solve_offer`) or comes back `unsupported` / `depth`.
 `assumed` may name table, seat, depth, role, pot-type and preflop-line defaults. `board` (unless
 `board_is_example` is true), `hero_hand` and `postflop_line` must come from the user: a lookup that lists any of
 them in `assumed` returns `error` / `bad_arguments` naming the fields, is not drawn, and does not change the
@@ -163,7 +166,7 @@ Rules for every status:
 ### 3.2 Common blocks
 
 ```json
-"card": {"drawn": true, "kind": "preflop|postflop|chart|equity|river_offer|question|not_in_library|blocked|error",
+"card": {"drawn": true, "kind": "preflop|postflop|chart|equity|river_offer|solve_offer|question|not_in_library|blocked|error",
          "shows": ["range_strategy", "hand_strategy", "hands", "chart", "pages", "equity", "options"],
          "note": "The user sees these numbers on the card; don't read them out."}
 
@@ -187,6 +190,7 @@ Rules for every status:
 | `reference_alternative` | reference | Result of `use_alternative`. `borrowed_from`, `differs` copied from the alternative. Card label "Reference · different spot". |
 | `river_solved` | solver | River solved on the phone from exact library ranges. |
 | `river_solved_approx` | reference | River solved on the phone, start ranges from a borrowed tree. |
+| `local_solved` | solver | Not in the library; solved on the phone **from the flop** after a `solve_offer`. `ranges`: the 8-max 100bb reference chart's line between the two seats; `menu`: a reduced bet menu; `stacks` when the stack depth / SPR differs from the chart's; `exploitability_pct_pot`; `note` when it stopped at the time limit. |
 | `computed` | exact | `equity` tool, facts. |
 
 ### 3.3 `status: "result"`
@@ -309,6 +313,13 @@ would be written into that spot field (arrays for `postflop_line` / `preflop_lin
  "resolved": {...}, "provenance": {...}, "pot_bb": 18.5, "combos": {"oop": 210, "ip": 180},
  "river_menu": ["bet 75%", "bet 150%", "raise 2.5x", "allin"]}
 
+{"status": "solve_offer", "why": "not_in_library|depth|spr",
+ "card": {"drawn": true, "kind": "solve_offer", "shows": ["start_button"],
+  "note": "Not in the solver library. The app solves this spot on the phone from the flop after the user taps Start (about 5 s)."},
+ "resolved": {...}, "provenance": {"kind": "local_solved", ...}, "pot_bb": 24.5, "eff_bb": 24.5, "spr": 1,
+ "combos": {"oop": 230, "ip": 225}, "bet_menu": {"flop": ["bet 33%", "bet 66%"], "turn": [...], "river": [...],
+ "raise": "raise 2.5x", "allin": true}, "estimate_seconds": 5, "assumptions": [...]}
+
 {"status": "blocked", "reason_code": "daily_spots|pro_required",
  "card": {"drawn": true, "kind": "blocked", "shows": ["upgrade_button"]}}
 
@@ -316,6 +327,17 @@ would be written into that spot field (arrays for `postflop_line` / `preflop_lin
 ```
 
 Unknown tool name → `error` / `bad_arguments`.
+
+**`solve_offer`** (postflop only, deterministic): the spot is not in the library (`not_in_library`), or its stacks
+are not the library's (`depth`, `spr`), **and** the 8-max reference chart has a two-player line for these seats,
+pot type and roles, **and** the solve budget says the full flop tree fits the phone's time limit (standard menu,
+else the reduced one; the user's setting, default 60 s). The phone always solves from the flop and walks
+`postflop_line` and the later board cards to the asked node. When the seats are not given: if every candidate line
+fits, `need_info` asks for the seat; if only some fit, the result stays `unsupported` and `reason` lists the seat
+pairs that could be solved. When nothing fits, the result is the usual `unsupported` (with the same alternatives)
+and `reason` says why the phone can't solve it either (too big for the time limit / no chart line / all-in
+preflop at this depth / no heads-up chart). After Start, the result arrives as `[App] solved_on_phone` + a
+`status: result` with `provenance.kind: "local_solved"`.
 
 ### 3.9 Free quota
 
@@ -361,7 +383,9 @@ sends one more call with this message appended, executes no tool calls from that
 [App] tool_limit {"note":"No more tool calls this turn. Answer now from the results above; say what you could not look up."}
 ```
 
-The App draws the card for an `options_resolved` / `river_solved` / `changed` result **before** the model call.
+`[App] solved_on_phone` works like `river_solved` for a `solve_offer` (the result JSON follows on the next line).
+
+The App draws the card for an `options_resolved` / `river_solved` / `solved_on_phone` / `changed` result **before** the model call.
 
 ### 4.2 D1 — "Coach's take" bubble label (deterministic)
 
@@ -371,7 +395,7 @@ items appended since that action. The final assistant text bubble of the run is 
 1. its text (after removing the `>>` line) is non-empty and longer than 40 characters, and
 2. *E* contains no result card (preflop / postflop / chart / equity — including `reference_alternative` and
    river results), and
-3. no tool call in this run returned `need_info`, `river_offer`, `blocked` or `error`, and *E* contains no
+3. no tool call in this run returned `need_info`, `river_offer`, `solve_offer`, `blocked` or `error`, and *E* contains no
    question / river offer / blocked / error item. An `error` whose `reason_code` is `bad_arguments` (the model's
    own malformed call; not drawn) does not count.
 

@@ -22,7 +22,11 @@
               },
               "depth_bb": {
                 "type": "number",
-                "description": "Effective stack in big blinds, only if the user said it."
+                "description": "Effective stack in big blinds before the hand started, only if the user said it. Not the stack left behind on the flop (that is spr)."
+              },
+              "spr": {
+                "type": "number",
+                "description": "Stack-to-pot ratio on the flop, if the user said it (\"SPR 1\") or gave the pot and the stack left behind on the flop (behind ÷ pot). Don't convert it to depth_bb."
               },
               "players_to_flop": {
                 "type": "integer",
@@ -188,7 +192,11 @@
               },
               "depth_bb": {
                 "type": "number",
-                "description": "Effective stack in big blinds, only if the user said it."
+                "description": "Effective stack in big blinds before the hand started, only if the user said it. Not the stack left behind on the flop (that is spr)."
+              },
+              "spr": {
+                "type": "number",
+                "description": "Stack-to-pot ratio on the flop, if the user said it (\"SPR 1\") or gave the pot and the stack left behind on the flop (behind ÷ pot). Don't convert it to depth_bb."
               },
               "players_to_flop": {
                 "type": "integer",
